@@ -1,0 +1,63 @@
+(---------------------------------------------------------------------)
+(                                                                     )
+(    NC DRILL Log                                                     )
+(                                                                     )
+(    Drawing          : cds_routed_25.1.brd                           )
+(    Software Version : 25.1P001                                      )
+(    Date/Time        : Thu Nov 19 22:52:20 2026                      )
+(                                                                     )
+(---------------------------------------------------------------------)
+
+
+
+ Processing NC Parameters file 'nc_param.txt' ...
+
+ WARNING(SPMHMF-325): No NC Parameters file found under the search path defined 
+in environment variable 'ncdpath' ... using defaults.
+
+ NC PARAMETERS
+ -------------
+
+ FORMAT   		2.3
+ MACHINE-OFFSET		x:0.00000	y:0.00000   (inch)
+ FEEDRATE		1
+ COORDINATES		ABSOLUTE
+ OUTPUT-UNITS		ENGLISH
+ TOOL-ORDER		INCREASING
+ REPEAT-CODES		YES
+ SUPPRESS-LEAD-ZEROES	NO
+ SUPPRESS-TRAIL-ZEROES	NO
+ SUPPRESS-EQUAL		NO
+ TOOL-SELECT		NO
+ HEADER			none
+ LEADER			12
+ CODE			ASCII
+ SEPARATE		NO
+ SEPARATE-ROUTING	NO
+ OPTIMIZE_DRILLING	NO
+ ENHANCED_EXCELLON	NO
+ SCALE			1.000000
+
+ WARNING(SPMHMF-360): Design precision is greater than that of the drill output file data.
+ WARNING(SPMHMF-361): Data rounding errors are very possible.
+
+
+ Drill files being output to directory 'D:/work_space/Research/Junchi Yan/cadence/pcb-editor/04_Manufacturing/out' ...
+
+
+
+     'cds_routed_25-1-4.1' created for holes connecting TOP and BOTTOM
+     -----------------------------------------------------------------
+
+           Num     Size      +/- Tolerance     Plating   Quantity
+
+            1.  13.0000    0.0000/  0.0000      PLATED        390
+            2.  35.0000    0.0000/  0.0000      PLATED         80
+            3.  36.0000    0.0000/  0.0000      PLATED         10
+            4.  42.0000    0.0000/  0.0000      PLATED         50
+            5.  96.0000    0.0000/  0.0000  NON_PLATED          4
+
+     ---- Total holes:                                        534
+
+     ---- Total head travel:              33.50 feet (10.21 meters)
+

@@ -1,0 +1,268 @@
+# PCB harness routing operator spec (v0.1)
+# 目标：把"LLM 决策"和"几何执行"隔开。LLM 只调 llm_api 里的动词；
+# operators 是控制器内部可编排的微算子。
+
+version: 0.1
+
+principles:
+  - "LLM 输出 guide（拓扑/层/走廊），不输出坐标。"
+  - "执行器说成功不算数，验证器说了算。"
+  - "每个阶段是一个事务：checkpoint -> execute -> verify -> commit|rollback。"
+  - "代价权重在阶段开始时冻结，阶段之间才允许调整。"
+  - "fanout 前置；等长空间在全局规划阶段预留。"
+
+llm_api:
+  - name: get_state
+    args: [scope]
+    returns: state_summary
+  - name: plan
+    args: [strategy, weights, budget]
+    returns: plan_result
+  - name: execute
+    args: [phase, scope, budget]
+    returns: phase_result
+  - name: repair
+    args: [scope, kind, radius]
+    returns: repair_result
+  - name: tune
+    args: [scope, target]
+    returns: tune_result
+  - name: verify
+    args: [checks]
+    returns: verification_report
+  - name: rollback
+    args: [checkpoint_id]
+  - name: commit
+    args: []
+  - name: relax
+    args: [constraint, delta]
+    requires_human: true
+  - name: escalate
+    args: [reason, evidence]
+
+operators:
+  # ---------- perceive ----------
+  - id: perceive.snapshot
+    layer: perceive
+    deterministic: true
+    inputs: [design]
+    outputs: [state_summary]
+    notes: "只读；输出压缩状态，不含几何明细。"
+
+  - id: perceive.congestion
+    layer: perceive
+    inputs: [design, grid_step]
+    outputs: [per_layer_capacity, demand, hotspots]
+
+  - id: perceive.escape_feasibility
+    layer: perceive
+    inputs: [components, pitch_threshold]
+    outputs: [feasible_pins, blocked_pins, est_vias]
+    failure_modes: [channel_insufficient, padstack_missing]
+
+  - id: perceive.length_gap
+    layer: perceive
+    inputs: [nets, length_rules]
+    outputs: [deficit_mm_per_net, tune_regions_needed]
+
+  # ---------- plan ----------
+  - id: plan.order
+    layer: plan
+    inputs: [nets, criticality, weights]
+    outputs: [net_sequence]
+    notes: "score = w1*criticality + w2*(1/slack) + w3*difficulty + w4*length_sensitivity"
+
+  - id: plan.layers
+    layer: plan
+    inputs: [stackup, nets, direction_policy]
+    outputs: [layer_assignment]
+    failure_modes: [layer_count_insufficient]
+
+  - id: plan.escape_pattern
+    layer: plan
+    inputs: [pins, pattern_library, via_budget]
+    outputs: [pin_to_pattern, pin_to_channel]
+    notes: "最小费用二分匹配：via 数 + 绕行 + 层冲突"
+
+  - id: plan.bundle
+    layer: plan
+    inputs: [nets, net_sequence, semantic_groups]
+    outputs: [bundles, intra_bundle_order]
+    failure_modes: [bundle_too_wide]
+
+  - id: plan.corridor
+    layer: plan
+    inputs: [bundles, congestion, obstacles]
+    outputs: [guides]
+    notes: "guide = {net, layer_seq, waypoints[], corridor_width}"
+
+  - id: plan.tune_space
+    layer: plan
+    inputs: [nets_with_length_rules, free_area]
+    outputs: [tune_regions]
+    notes: "必须在详布前执行，否则等长阶段无空间。"
+
+  - id: plan.via_budget
+    layer: plan
+    inputs: [nets, max_via_count_rules]
+    outputs: [per_net_via_budget]
+
+  # ---------- execute ----------
+  - id: exec.fanout
+    layer: execute
+    inputs: [component, pattern, via_budget]
+    outputs: [fanout_geometry, vias]
+    preconditions: [escape_feasible]
+    failure_modes: [no_channel, via_conflict, drc]
+
+  - id: exec.route_net
+    layer: execute
+    inputs: [net, guide, width, allowed_layers]
+    outputs: [segments, vias]
+    failure_modes: [no_path, drc_conflict]
+
+  - id: exec.route_multipin
+    layer: execute
+    inputs: [net, pins, topology]
+    outputs: [tree_segments, vias]
+    failure_modes: [steiner_point_unreachable]
+
+  - id: exec.route_bundle
+    layer: execute
+    inputs: [bundle, guide, pitch, attachment_weight]
+    outputs: [segments_per_net, vias]
+    failure_modes: [corner_spacing_collapse, width_exceeded]
+
+  - id: exec.route_diffpair
+    layer: execute
+    inputs: [pair, guide, gap, layer_pair]
+    outputs: [segments, vias, skew]
+    failure_modes: [gap_violation, skew_exceeded]
+
+  - id: exec.via_insert
+    layer: execute
+    inputs: [net, layer_pair, padstack_set]
+    outputs: [vias]
+    failure_modes: [no_legal_padstack]
+
+  - id: exec.via_legalize
+    layer: execute
+    inputs: [vias, penalty_areas]
+    outputs: [moved_vias]
+    failure_modes: [no_free_slot]
+
+  - id: exec.shove
+    layer: execute
+    inputs: [scope, max_push_distance]
+    outputs: [displaced_geometry]
+    failure_modes: [push_avalanche]
+
+  - id: exec.ripup
+    layer: execute
+    inputs: [scope, radius]
+    outputs: [removed_nets]
+    failure_modes: [over_removal]
+
+  - id: exec.tune_accordion
+    layer: execute
+    inputs: [net, target_len, region]
+    outputs: [tuned_geometry]
+    failure_modes: [space_insufficient, drc]
+
+  - id: exec.tune_phase
+    layer: execute
+    inputs: [pair, target_skew]
+    outputs: [tuned_geometry]
+    failure_modes: [space_insufficient]
+
+  - id: exec.gloss
+    layer: execute
+    inputs: [scope, merge_collinear, miter_45]
+    outputs: [smoothed_geometry]
+    failure_modes: [drc_regression]
+
+  - id: exec.center
+    layer: execute
+    inputs: [scope]
+    outputs: [centered_geometry]
+    failure_modes: [channel_too_narrow]
+
+  - id: exec.spread
+    layer: execute
+    inputs: [scope, min_gap]
+    outputs: [spread_geometry]
+    failure_modes: [space_insufficient]
+
+  - id: exec.pour
+    layer: execute
+    inputs: [region, net, clearance]
+    outputs: [shape]
+    failure_modes: [isolated_island, thermal_insufficient]
+
+  - id: exec.void
+    layer: execute
+    inputs: [shape, keepouts, clearance]
+    outputs: [voids]
+
+  - id: exec.testpoint
+    layer: execute
+    inputs: [net, side, grid]
+    outputs: [testpoints]
+    failure_modes: [no_landing_site]
+
+  # ---------- verify (authoritative) ----------
+  - id: verify.connectivity
+    layer: verify
+    outputs: [open_nets, shorts]
+    severity: blocking
+
+  - id: verify.drc
+    layer: verify
+    outputs: [violations_by_class]
+    severity: blocking
+    notes: "Allegro 侧必须先 axlDRCUpdate，列表是缓存。"
+
+  - id: verify.length_skew
+    layer: verify
+    outputs: [per_net_length, per_group_skew]
+    severity: blocking_if_constrained
+
+  - id: verify.impedance
+    layer: verify
+    outputs: [per_net_z0, deviation]
+
+  - id: verify.return_path
+    layer: verify
+    outputs: [plane_discontinuities]
+
+  - id: verify.dfm
+    layer: verify
+    outputs: [annular_ring, aspect_ratio, mask_sliver]
+
+  # ---------- control ----------
+  - id: run.pipeline
+    layer: control
+    inputs: [phase_schedule, budgets]
+    outputs: [trace]
+
+  - id: run.negotiate
+    layer: control
+    inputs: [max_iters, alpha, beta, gamma]
+    outputs: [negotiation_trace]
+    notes: "present = base + alpha*usage/cap + beta*history; history += gamma*overflow"
+
+  - id: run.checkpoint
+    layer: control
+    outputs: [checkpoint_id]
+    notes: "对应 Allegro 的 bestsave：保留历史最优，而不是只保留当前。"
+
+  - id: run.rollback
+    layer: control
+    inputs: [checkpoint_id]
+
+safe_defaults:
+  max_passes: 40
+  max_llm_calls_per_board: 12
+  ripup_radius_cells: 3
+  tune_min_clearance_factor: 1.5
+  freeze_weights_within_phase: true

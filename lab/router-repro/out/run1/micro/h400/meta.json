@@ -1,0 +1,13 @@
+﻿{
+    "clean_count":  2,
+    "run_id":  1,
+    "config":  "h400",
+    "route_budget":  50,
+    "design":  "micro.dsn",
+    "status":  "exited",
+    "rte_sha256":  "E118B9CB56500CBEE10AA66A988E120F25423A6807B652CC41B74914B2479B6B",
+    "route_second":  null,
+    "mode":  "micro",
+    "height":  400,
+    "bestwir_writes":  5
+}

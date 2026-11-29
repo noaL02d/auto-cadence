@@ -1,0 +1,311 @@
+{
+  "runId": "58c2d3c977d1",
+  "profileId": "cli-showcase-131113",
+  "status": "Succeeded",
+  "startedAt": "2026-11-27T13:11:30.1045374+08:00",
+  "endedAt": "2026-11-27T13:11:40.1988336+08:00",
+  "runDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e",
+  "files": [
+    {
+      "inputPath": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\router-queue-214213\\sample-a.dsn",
+      "workDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a",
+      "status": "Succeeded",
+      "currentStep": null,
+      "startedAt": "2026-11-27T13:11:30.1190026+08:00",
+      "endedAt": "2026-11-27T13:11:35.4945874+08:00",
+      "steps": [
+        {
+          "stepId": "router-plan",
+          "name": "Router stages",
+          "status": "Succeeded",
+          "attempt": 0,
+          "exitCode": 2068607060,
+          "seconds": 5.37,
+          "message": "status=success completion=100 unconnected=0 vias=123 product=Allegro PCB Router 256U L with ADV and DFM Option and HP Option productVerified=True",
+          "artifacts": [
+            "router.do",
+            "router.stdout.txt",
+            "router.stderr.txt",
+            "final.sts",
+            "final.rte",
+            "11271311.did",
+            "router-result.json"
+          ]
+        }
+      ],
+      "artifacts": [
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\router.do",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\router.stdout.txt",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\router.stderr.txt",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\final.sts",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\final.rte",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\11271311.did",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\router-result.json"
+      ],
+      "routerResult": {
+        "runId": "6233c4beb95a",
+        "status": "success",
+        "requestedProduct": "Allegro PCB Router",
+        "selectedProduct": "Allegro PCB Router 256U L with ADV and DFM Option and HP Option",
+        "productSelectionVerified": true,
+        "exitCode": 2068607060,
+        "completion": 100,
+        "unconnected": 0,
+        "vias": 123,
+        "actualManhattanRatio": 1.0815,
+        "passes": [
+          {
+            "name": "Bus",
+            "number": 0,
+            "conflicts": 0,
+            "clear": 0,
+            "fail": 0,
+            "unrouted": 149,
+            "vias": 0
+          },
+          {
+            "name": "Fanout",
+            "number": 1,
+            "conflicts": 0,
+            "clear": 0,
+            "fail": 0,
+            "unrouted": 109,
+            "vias": 117
+          },
+          {
+            "name": "Route",
+            "number": 2,
+            "conflicts": 78,
+            "clear": 8,
+            "fail": 0,
+            "unrouted": 0,
+            "vias": 122
+          },
+          {
+            "name": "Route",
+            "number": 3,
+            "conflicts": 21,
+            "clear": 1,
+            "fail": 0,
+            "unrouted": 0,
+            "vias": 130
+          },
+          {
+            "name": "Route",
+            "number": 4,
+            "conflicts": 7,
+            "clear": 0,
+            "fail": 0,
+            "unrouted": 0,
+            "vias": 131
+          },
+          {
+            "name": "Route",
+            "number": 5,
+            "conflicts": 0,
+            "clear": 0,
+            "fail": 0,
+            "unrouted": 0,
+            "vias": 135
+          },
+          {
+            "name": "Clean",
+            "number": 6,
+            "conflicts": 0,
+            "clear": 0,
+            "fail": 0,
+            "unrouted": 0,
+            "vias": 125
+          },
+          {
+            "name": "Clean",
+            "number": 7,
+            "conflicts": 0,
+            "clear": 0,
+            "fail": 0,
+            "unrouted": 0,
+            "vias": 123
+          }
+        ],
+        "warnings": [
+          "specctra exit code=2068607060; validated status file took precedence",
+          "product=Allegro PCB Router 256U L with ADV and DFM Option and HP Option; highest Router tier verified"
+        ],
+        "artifacts": [
+          "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\router.do",
+          "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\router.stdout.txt",
+          "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\router.stderr.txt",
+          "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\final.sts",
+          "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\final.rte",
+          "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\11271311.did",
+          "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\router-result.json"
+        ],
+        "doFile": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\router.do",
+        "statusFile": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\final.sts",
+        "routeFile": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\final.rte",
+        "stdout": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\router.stdout.txt",
+        "stderr": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\router.stderr.txt",
+        "didFile": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\11271311.did"
+      }
+    },
+    {
+      "inputPath": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\router-queue-214213\\sample-b.dsn",
+      "workDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b",
+      "status": "Succeeded",
+      "currentStep": null,
+      "startedAt": "2026-11-27T13:11:35.4968715+08:00",
+      "endedAt": "2026-11-27T13:11:40.1986412+08:00",
+      "steps": [
+        {
+          "stepId": "router-plan",
+          "name": "Router stages",
+          "status": "Succeeded",
+          "attempt": 0,
+          "exitCode": 2068607060,
+          "seconds": 4.7,
+          "message": "status=success completion=100 unconnected=0 vias=123 product=Allegro PCB Router 256U L with ADV and DFM Option and HP Option productVerified=True",
+          "artifacts": [
+            "router.do",
+            "router.stdout.txt",
+            "router.stderr.txt",
+            "final.sts",
+            "final.rte",
+            "11271311.did",
+            "router-result.json"
+          ]
+        }
+      ],
+      "artifacts": [
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\router.do",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\router.stdout.txt",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\router.stderr.txt",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\final.sts",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\final.rte",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\11271311.did",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\router-result.json"
+      ],
+      "routerResult": {
+        "runId": "0e3923e3e786",
+        "status": "success",
+        "requestedProduct": "Allegro PCB Router",
+        "selectedProduct": "Allegro PCB Router 256U L with ADV and DFM Option and HP Option",
+        "productSelectionVerified": true,
+        "exitCode": 2068607060,
+        "completion": 100,
+        "unconnected": 0,
+        "vias": 123,
+        "actualManhattanRatio": 1.0815,
+        "passes": [
+          {
+            "name": "Bus",
+            "number": 0,
+            "conflicts": 0,
+            "clear": 0,
+            "fail": 0,
+            "unrouted": 149,
+            "vias": 0
+          },
+          {
+            "name": "Fanout",
+            "number": 1,
+            "conflicts": 0,
+            "clear": 0,
+            "fail": 0,
+            "unrouted": 109,
+            "vias": 117
+          },
+          {
+            "name": "Route",
+            "number": 2,
+            "conflicts": 78,
+            "clear": 8,
+            "fail": 0,
+            "unrouted": 0,
+            "vias": 122
+          },
+          {
+            "name": "Route",
+            "number": 3,
+            "conflicts": 21,
+            "clear": 1,
+            "fail": 0,
+            "unrouted": 0,
+            "vias": 130
+          },
+          {
+            "name": "Route",
+            "number": 4,
+            "conflicts": 7,
+            "clear": 0,
+            "fail": 0,
+            "unrouted": 0,
+            "vias": 131
+          },
+          {
+            "name": "Route",
+            "number": 5,
+            "conflicts": 0,
+            "clear": 0,
+            "fail": 0,
+            "unrouted": 0,
+            "vias": 135
+          },
+          {
+            "name": "Clean",
+            "number": 6,
+            "conflicts": 0,
+            "clear": 0,
+            "fail": 0,
+            "unrouted": 0,
+            "vias": 125
+          },
+          {
+            "name": "Clean",
+            "number": 7,
+            "conflicts": 0,
+            "clear": 0,
+            "fail": 0,
+            "unrouted": 0,
+            "vias": 123
+          }
+        ],
+        "warnings": [
+          "specctra exit code=2068607060; validated status file took precedence",
+          "product=Allegro PCB Router 256U L with ADV and DFM Option and HP Option; highest Router tier verified"
+        ],
+        "artifacts": [
+          "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\router.do",
+          "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\router.stdout.txt",
+          "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\router.stderr.txt",
+          "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\final.sts",
+          "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\final.rte",
+          "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\11271311.did",
+          "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\router-result.json"
+        ],
+        "doFile": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\router.do",
+        "statusFile": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\final.sts",
+        "routeFile": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\final.rte",
+        "stdout": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\router.stdout.txt",
+        "stderr": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\router.stderr.txt",
+        "didFile": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\11271311.did"
+      }
+    }
+  ],
+  "errors": [],
+  "artifacts": [
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\router.do",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\router.stdout.txt",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\router.stderr.txt",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\final.sts",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\final.rte",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\11271311.did",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\001_sample-a\\router-result.json",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\router.do",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\router.stdout.txt",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\router.stderr.txt",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\final.sts",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\final.rte",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\11271311.did",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cli-showcase-results\\20261127_131130_cli-showcase-131113_35d80e\\002_sample-b\\router-result.json"
+  ]
+}

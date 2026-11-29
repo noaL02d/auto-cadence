@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "id": "quick-flow",
+  "name": "\u5FEB\u6377\u6D41\u7A0B",
+  "version": "1.0.0",
+  "description": "User workflow",
+  "appliesTo": [],
+  "defaults": {
+    "product": "",
+    "outputDirectory": "runs",
+    "stepTimeoutSeconds": 120,
+    "continueOnError": false,
+    "inputMode": "copy",
+    "inputName": "design.brd"
+  },
+  "windows": [],
+  "steps": [],
+  "pipeline": {},
+  "errorPolicy": {
+    "rules": [
+      {
+        "id": "default",
+        "priority": 100,
+        "category": "*",
+        "defaultAction": "pause-for-user",
+        "allowedActions": [
+          "pause-for-user",
+          "skip-file",
+          "abort-run"
+        ],
+        "maxRetries": 0,
+        "requiresConfirmation": false
+      }
+    ]
+  },
+  "assets": []
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "cadence.router",
+  "name": "Cadence PCB Router",
+  "version": "1.0.0",
+  "description": "通过独立的 Router 配置执行 SPECCTRA 自动布线。",
+  "runner": "router",
+  "configKind": "router",
+  "inputs": {
+    "INPUT": {
+      "kind": "file",
+      "format": "specctra-dsn",
+      "extensions": [".dsn"],
+      "required": true
+    }
+  },
+  "outputs": {
+    "OUTPUT": {
+      "kind": "directory",
+      "required": true
+    }
+  }
+}

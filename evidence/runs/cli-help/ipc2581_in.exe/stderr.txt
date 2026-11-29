@@ -1,0 +1,2 @@
+Switch 'h' is invalid.
+Valid switches: [oifxgl]

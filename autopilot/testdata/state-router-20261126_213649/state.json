@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "selectedWorkflow": "proof-route",
+  "config": {
+    "versionIssueAction": "ask",
+    "resultPathMode": "absolute",
+    "resultRoot": "runs",
+    "continueOnError": true
+  }
+}

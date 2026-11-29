@@ -1,0 +1,72 @@
+[
+  {
+    "case": "ping",
+    "expr": "\"pong\"",
+    "result": "\"pong\"",
+    "ok": true,
+    "ms": 16
+  },
+  {
+    "case": "version_id",
+    "expr": "axlVersionIdGet()",
+    "result": "1795105308",
+    "ok": true,
+    "ms": 15
+  },
+  {
+    "case": "components",
+    "expr": "(length (axlDBGetDesign)->components)",
+    "result": "56",
+    "ok": true,
+    "ms": 16
+  },
+  {
+    "case": "nets",
+    "expr": "(length (axlDBGetDesign)->nets)",
+    "result": "110",
+    "ok": true,
+    "ms": 15
+  },
+  {
+    "case": "drc",
+    "expr": "axlDRCGetCount()",
+    "result": "0",
+    "ok": true,
+    "ms": 17
+  },
+  {
+    "case": "first_component",
+    "expr": "(car (axlDBGetDesign)->components)->name",
+    "result": "\"R5\"",
+    "ok": true,
+    "ms": 14
+  },
+  {
+    "case": "unknown_property",
+    "expr": "(axlDBGetDesign)->texts",
+    "result": "nil",
+    "ok": true,
+    "ms": 15
+  },
+  {
+    "case": "create_text",
+    "expr": "(axlDBCreateText \"CDX_BRIDGE_DEMO\" 50:50 \"2\" \"BOARD GEOMETRY/SILKSCREEN_TOP\")",
+    "result": "((dbid:000001D31C96E980) nil)",
+    "ok": true,
+    "ms": 16
+  },
+  {
+    "case": "delete_text",
+    "expr": "(axlDeleteObject (car (axlDBCreateText \"CDX_BRIDGE_TMP\" 60:60 \"2\" \"BOARD GEOMETRY/SILKSCREEN_TOP\")))",
+    "result": "t",
+    "ok": true,
+    "ms": 15
+  },
+  {
+    "case": "bad_expr",
+    "expr": "(1 + ",
+    "result": "ERROR (\"lineread/read\" 1 t nil (\"*Error* lineread/read: syntax error encountered in input at line 1 column 5 in file *stdin*\"))",
+    "ok": false,
+    "ms": 14
+  }
+]

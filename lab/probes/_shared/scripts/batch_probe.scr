@@ -1,0 +1,3 @@
+skill load("D:/work_space/Research/Junchi Yan/cadence/_shared/scripts/cdx_probe.il")
+skill cdxProbe("D:/work_space/Research/Junchi Yan/cadence/apd/02_SKILL/out/batch_probe.txt")
+exit

@@ -1,0 +1,180 @@
+{
+  "eventId": "ea0aff6678",
+  "runId": "2576caae9eb8",
+  "file": null,
+  "step": null,
+  "kind": "run-started",
+  "message": "OrCAD X \u6253\u5F00\u8BBE\u8BA1\u6587\u4EF6 :: 1 file(s)",
+  "time": "2026-11-26T00:50:30.0490969+08:00",
+  "error": null
+}
+{
+  "eventId": "0a3beaed0e",
+  "runId": "2576caae9eb8",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+  "step": null,
+  "kind": "file-started",
+  "message": "file started",
+  "time": "2026-11-26T00:50:30.0668045+08:00",
+  "error": null
+}
+{
+  "eventId": "72e7b78b0c",
+  "runId": "2576caae9eb8",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\design.brd",
+  "step": "launch-orcad-file",
+  "kind": "step-started",
+  "message": "attempt 1",
+  "time": "2026-11-26T00:50:30.0685105+08:00",
+  "error": null
+}
+{
+  "eventId": "64e8bfefe5",
+  "runId": "2576caae9eb8",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\design.brd",
+  "step": "launch-orcad-file",
+  "kind": "step-finished",
+  "message": "Succeeded in 1.32s launched pid=12164 hwnd=852144",
+  "time": "2026-11-26T00:50:31.3889921+08:00",
+  "error": null
+}
+{
+  "eventId": "4bad145884",
+  "runId": "2576caae9eb8",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\design.brd",
+  "step": "select-orcad-product",
+  "kind": "step-started",
+  "message": "attempt 1",
+  "time": "2026-11-26T00:50:31.3909453+08:00",
+  "error": null
+}
+{
+  "eventId": "b48d806ddc",
+  "runId": "2576caae9eb8",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\design.brd",
+  "step": "select-orcad-product",
+  "kind": "step-finished",
+  "message": "Succeeded in 0.35s selected product=OrCAD X Professional Plus",
+  "time": "2026-11-26T00:50:31.7445649+08:00",
+  "error": null
+}
+{
+  "eventId": "826811fe29",
+  "runId": "2576caae9eb8",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\design.brd",
+  "step": "wait-orcad-design",
+  "kind": "step-started",
+  "message": "attempt 1",
+  "time": "2026-11-26T00:50:31.7451647+08:00",
+  "error": null
+}
+{
+  "eventId": "ab8848cf59",
+  "runId": "2576caae9eb8",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\design.brd",
+  "step": "wait-orcad-design",
+  "kind": "step-finished",
+  "message": "Succeeded in 1.71s hwnd=1507372 title=OrCAD X Professional Plus",
+  "time": "2026-11-26T00:50:33.4564756+08:00",
+  "error": null
+}
+{
+  "eventId": "9932886632",
+  "runId": "2576caae9eb8",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\design.brd",
+  "step": "settle-orcad-design",
+  "kind": "step-started",
+  "message": "attempt 1",
+  "time": "2026-11-26T00:50:33.4575093+08:00",
+  "error": null
+}
+{
+  "eventId": "76bf95df17",
+  "runId": "2576caae9eb8",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\design.brd",
+  "step": "settle-orcad-design",
+  "kind": "step-finished",
+  "message": "Succeeded in 12.02s waited 12000ms",
+  "time": "2026-11-26T00:50:45.4738075+08:00",
+  "error": null
+}
+{
+  "eventId": "97db75963a",
+  "runId": "2576caae9eb8",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\design.brd",
+  "step": "dump-orcad-design-ui",
+  "kind": "step-started",
+  "message": "attempt 1",
+  "time": "2026-11-26T00:50:45.4748381+08:00",
+  "error": null
+}
+{
+  "eventId": "afa00f56e3",
+  "runId": "2576caae9eb8",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\design.brd",
+  "step": "dump-orcad-design-ui",
+  "kind": "step-finished",
+  "message": "Succeeded in 21.25s uia elements=414",
+  "time": "2026-11-26T00:51:06.722827+08:00",
+  "error": null
+}
+{
+  "eventId": "91143f8d22",
+  "runId": "2576caae9eb8",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\design.brd",
+  "step": "capture-orcad-design",
+  "kind": "step-started",
+  "message": "attempt 1",
+  "time": "2026-11-26T00:51:06.7236782+08:00",
+  "error": null
+}
+{
+  "eventId": "047b174a9b",
+  "runId": "2576caae9eb8",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\design.brd",
+  "step": "capture-orcad-design",
+  "kind": "step-finished",
+  "message": "Succeeded in 0.18s captured",
+  "time": "2026-11-26T00:51:06.9009045+08:00",
+  "error": null
+}
+{
+  "eventId": "6da9b201b2",
+  "runId": "2576caae9eb8",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\design.brd",
+  "step": "close-orcad-design",
+  "kind": "step-started",
+  "message": "attempt 1",
+  "time": "2026-11-26T00:51:06.9017764+08:00",
+  "error": null
+}
+{
+  "eventId": "11caf372c5",
+  "runId": "2576caae9eb8",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\design.brd",
+  "step": "close-orcad-design",
+  "kind": "step-finished",
+  "message": "Succeeded in 0.06s window/process closed",
+  "time": "2026-11-26T00:51:06.9603154+08:00",
+  "error": null
+}
+{
+  "eventId": "42ce5236f0",
+  "runId": "2576caae9eb8",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+  "step": null,
+  "kind": "file-finished",
+  "message": "Succeeded",
+  "time": "2026-11-26T00:51:06.9632143+08:00",
+  "error": null
+}
+{
+  "eventId": "80fbf6655a",
+  "runId": "2576caae9eb8",
+  "file": null,
+  "step": null,
+  "kind": "run-finished",
+  "message": "Succeeded",
+  "time": "2026-11-26T00:51:06.9669701+08:00",
+  "error": null
+}

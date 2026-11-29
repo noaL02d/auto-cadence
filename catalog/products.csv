@@ -1,0 +1,8 @@
+﻿product_id,product,version,install_root,license_server,status,notes
+SPB25.1,Cadence OrCAD X and Allegro X 25.1,25.1-2025; GUI 25.1-2025-P001,D:\software\Cadence\SPB_25.1,5280@localhost,installed,本机唯一安装的 Cadence 产品包；不包含 Virtuoso、Innovus 等 IC 产品。
+ALLEGRO-X,Allegro X Products / Allegro X,25.1,D:\software\Cadence\SPB_25.1,5280@localhost,installed,PCB Editor、Router、Allegro 工具、制造与数据交换。
+ALLEGRO-EDM,Allegro X Products / Allegro X EDM and Pulse,25.1,D:\software\Cadence\SPB_25.1,5280@localhost,installed,EDM/Pulse 项目与数据管理组件；需单独验证服务与授权。
+APD,Allegro X Products / Allegro X Advanced Package Designer,25.1,D:\software\Cadence\SPB_25.1,5280@localhost,installed,APD、SiP Layout、封装基板、Wirebond、Die stack。
+ORCAD-X,OrCAD X Products / OrCAD X,25.1,D:\software\Cadence\SPB_25.1,5280@localhost,installed,OrCAD X Standard / Professional / Professional Plus / Presto。
+CAPTURE-CIS,OrCAD X Products / OrCAD X Capture CIS,25.1,D:\software\Cadence\SPB_25.1,5280@localhost,installed,Capture、CIS、原理图、网表、BOM、跨探测。
+PSPICE,OrCAD X Products / PSpice,25.1,D:\software\Cadence\SPB_25.1,5280@localhost,installed,PSpice AD、PSpice AA、波形与模型工具。

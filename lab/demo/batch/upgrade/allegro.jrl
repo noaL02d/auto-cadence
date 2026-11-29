@@ -1,0 +1,30 @@
+\t (00:00:06) allegro 25.1 P001 (4349869) [9/14/2025] Windows SPB 64-bit Edition
+\t (00:00:06)     Journal start - Sat Nov 21 14:29:06 2026
+\t (00:00:06)         Host=LITARIA_TX5PRO User=bikuh Pid=5188 CPUs=32
+\t (00:00:06) CmdLine= D:\software\Cadence\SPB_25.1\tools\bin\allegro.exe old.brd -s probe.scr
+\t (00:00:06) 
+\t (00:00:06) Loading axlcore.cxt 
+\t (00:00:09) 正在打开现有设计...
+\i (00:00:09) QtSignal SPBFoldDockArea FoldAreaTabWidget currentChanged old
+\d (00:00:09) 设计已打开：D:/work_space/Research/Junchi Yan/cadence/demo/batch/upgrade/old.brd
+\t (00:00:10) 绘制栅格时采用间隔 200.00, 200.00 以增强可视性。
+\i (00:00:10) trapsize 13557
+\i (00:00:10) trapsize 13946
+\t (00:00:10) 绘制栅格时采用间隔 200.00, 200.00 以增强可视性。
+\i (00:00:10) trapsize 13633
+\i (00:00:10) trapsize 15363
+\i (00:00:10) replay probe.scr 
+\i (00:00:10) skill 'load("D:/cdx_batch/probe.il")' 
+\t (00:00:10) t
+\i (00:00:10) skill 'cdxBatchProbe("D:/cdx_batch/probe.txt")' 
+\t (00:00:10) t
+\i (00:00:10) exit 
+\t (00:00:12) Lic Summary:
+[14:29:11.377336] Cdslmd servers:
+[14:29:11.901708] Feature usage summary:
+[14:29:11.901709] Allegro_X_Designer_Layout_plus  
+[14:29:11.901710] Allegro_PCB_HighSpeed_Option  
+[14:29:11.901711] PCB_design_studio  
+[14:29:11.901716] Allegro_X_Designer_plus  
+[14:29:11.901716] Allegro_performance  
+\t (00:00:12)     Journal end - Sat Nov 21 14:29:11 2026

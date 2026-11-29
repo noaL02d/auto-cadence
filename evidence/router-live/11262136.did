@@ -1,0 +1,11 @@
+# Cadence Design Systems, Inc.
+# Allegro PCB Router Automatic Router
+# Allegro PCB Router v25-1-0 made 2025/08/25 at 12:48:59
+# Running on host 
+# 
+#            Command Line Parameters
+#            -----------------------
+# Design File Name : .\lesson1.dsn
+# No "-do" or "-docmd" switches specified on command line.
+# Status File Name : .\monitor.sts
+select_product  Allegro PCB Router 6U with ADV and DFM Option and HP Option

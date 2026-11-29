@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GUI automation verification</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--text:#e6e8ec;--muted:#9ca3af;--accent:#7cc4ff;--line:#2a2f3a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 "Microsoft YaHei","Segoe UI",sans-serif}
+.topbar{position:sticky;top:0;z-index:5;display:flex;gap:18px;padding:12px 24px;background:#0f1115ee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.topbar a{color:var(--accent);text-decoration:none}.topbar a:hover{text-decoration:underline}
+main{max-width:1080px;margin:0 auto;padding:28px 28px 80px}
+h1{font-size:2rem;line-height:1.25;margin-top:.4rem}h2{margin-top:2rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}
+a{color:var(--accent)}code{background:#202634;padding:.12em .32em;border-radius:4px}
+pre{background:#11151d;border:1px solid var(--line);padding:14px;overflow:auto;border-radius:8px}
+table{border-collapse:collapse;width:100%;margin:16px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top}
+th{background:#1e2430;text-align:left}blockquote{border-left:4px solid var(--accent);margin:16px 0;padding:4px 16px;color:var(--muted);background:#151922}
+img{max-width:100%;height:auto}
+.mermaid{overflow:auto;margin:16px 0;padding:12px;background:#11151d;border:1px solid var(--line);border-radius:8px}
+</style>
+</head>
+<body><div class="topbar">
+  <a href="../../index.html">Cadence 手册</a>
+  <a href="../../manual/00_overview/README.html">总览</a>
+  <a href="../../catalog/features.csv">功能目录</a>
+  <a href="../../evidence/results.csv">实测矩阵</a>
+</div><main><h1 id="gui-automation-verification">GUI automation verification</h1>
+<p>Date: 2026-11-27</p>
+<h2 id="environment">Environment</h2>
+<ul>
+<li>Cadence SPB 25.1</li>
+<li>Windows display scale: 150% / 144 DPI</li>
+<li>OrCAD X Professional Plus</li>
+<li>Allegro Enterprise PCB Designer</li>
+</ul>
+<h2 id="results">Results</h2>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Procedure</th>
+<th>Result</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Window discovery</td>
+<td><code>cadence-auto gui windows</code></td>
+<td>Pass</td>
+<td>live window metadata</td>
+</tr>
+<tr>
+<td>OrCAD product selection</td>
+<td>UIA list selection + OK</td>
+<td>Pass</td>
+<td><code>gui-orcadx-main.png</code></td>
+</tr>
+<tr>
+<td>OrCAD recent design</td>
+<td>OCR locate <code>design.brd</code>, double activation</td>
+<td>Pass</td>
+<td><code>gui-orcadx-design.png</code></td>
+</tr>
+<tr>
+<td>Allegro product selection</td>
+<td>UIA selection + Select button</td>
+<td>Pass</td>
+<td>live product dialog</td>
+</tr>
+<tr>
+<td>Menu read</td>
+<td><code>gui tree --type MenuItem</code></td>
+<td>Pass</td>
+<td>live menu inventory</td>
+</tr>
+<tr>
+<td>Menu open</td>
+<td>UIA real click and <code>Alt+mnemonic</code> fallback</td>
+<td>Pass</td>
+<td><code>gui-allegro-file-menu.png</code></td>
+</tr>
+<tr>
+<td>Submenu click</td>
+<td>UIA click <code>File Viewer...</code></td>
+<td>Pass</td>
+<td><code>Select File to View</code> window</td>
+</tr>
+<tr>
+<td>OCR popup</td>
+<td>OCR active process popups and adjust coordinates</td>
+<td>Pass</td>
+<td>OCR click of <code>File Viewer...</code></td>
+</tr>
+<tr>
+<td>OCR click</td>
+<td><code>gui click-text --text File</code></td>
+<td>Pass</td>
+<td>File menu opened</td>
+</tr>
+<tr>
+<td>Template match</td>
+<td><code>TemplateMatch</code> on toolbar region</td>
+<td>Pass</td>
+<td>box <code>89,30,150,32</code></td>
+</tr>
+<tr>
+<td>Feature match</td>
+<td><code>FeatureMatch</code> on same region</td>
+<td>Pass</td>
+<td>box <code>88,29,150,32</code></td>
+</tr>
+<tr>
+<td>Allegro SKILL</td>
+<td><code>gui skill --expr &quot;1+1&quot;</code></td>
+<td>Pass</td>
+<td>log output <code>2</code></td>
+</tr>
+<tr>
+<td>OrCAD Tcl</td>
+<td><code>gui tcl --text &quot;puts HELLO_CODEX&quot;</code></td>
+<td>Pass</td>
+<td>OCR readback <code>HELLO_CODEX</code></td>
+</tr>
+<tr>
+<td>Command readback</td>
+<td><code>gui ocr --text &quot;invalid command&quot;</code></td>
+<td>Pass</td>
+<td>OCR score 0.995</td>
+</tr>
+<tr>
+<td>Screenshot</td>
+<td><code>gui screenshot --out ...</code></td>
+<td>Pass</td>
+<td>multiple PNG artifacts</td>
+</tr>
+<tr>
+<td>Normalized click</td>
+<td>current client-relative <code>--x/--y</code></td>
+<td>Pass</td>
+<td>OrCAD Command pane focused</td>
+</tr>
+</tbody>
+</table>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Window-relative and UIA-relative coordinates are recalculated on every call.</li>
+<li>OCR also inspects same-process popup windows because Qt menu popups are separate
+layered windows and are not included in the parent's <code>PrintWindow</code> screenshot.</li>
+<li>Large CAD canvases can expose thousands of drawing elements through a third-party
+UI Automation provider. Use a <code>--type</code>, <code>--name</code>, or OCR selector for latency-sensitive operations.</li>
+</ul>
+</main>
+<script type="module">
+try {
+  const mermaid = (await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")).default;
+  const codeBlocks = Array.from(document.querySelectorAll("pre code.language-mermaid"));
+  codeBlocks.forEach((code) => {
+    const host = document.createElement("div");
+    host.className = "mermaid";
+    host.textContent = code.textContent;
+    code.parentElement.replaceWith(host);
+  });
+  mermaid.initialize({ startOnLoad: false, theme: "dark" });
+  await mermaid.run({ nodes: Array.from(document.querySelectorAll(".mermaid")) });
+} catch (error) {
+  console.warn("Mermaid unavailable; showing source blocks.", error);
+}
+</script>
+</body>
+</html>

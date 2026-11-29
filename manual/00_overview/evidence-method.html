@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>证据方法</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--text:#e6e8ec;--muted:#9ca3af;--accent:#7cc4ff;--line:#2a2f3a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 "Microsoft YaHei","Segoe UI",sans-serif}
+.topbar{position:sticky;top:0;z-index:5;display:flex;gap:18px;padding:12px 24px;background:#0f1115ee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.topbar a{color:var(--accent);text-decoration:none}.topbar a:hover{text-decoration:underline}
+main{max-width:1080px;margin:0 auto;padding:28px 28px 80px}
+h1{font-size:2rem;line-height:1.25;margin-top:.4rem}h2{margin-top:2rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}
+a{color:var(--accent)}code{background:#202634;padding:.12em .32em;border-radius:4px}
+pre{background:#11151d;border:1px solid var(--line);padding:14px;overflow:auto;border-radius:8px}
+table{border-collapse:collapse;width:100%;margin:16px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top}
+th{background:#1e2430;text-align:left}blockquote{border-left:4px solid var(--accent);margin:16px 0;padding:4px 16px;color:var(--muted);background:#151922}
+img{max-width:100%;height:auto}
+.mermaid{overflow:auto;margin:16px 0;padding:12px;background:#11151d;border:1px solid var(--line);border-radius:8px}
+</style>
+</head>
+<body><div class="topbar">
+  <a href="../../index.html">Cadence 手册</a>
+  <a href="../../manual/00_overview/README.html">总览</a>
+  <a href="../../catalog/features.csv">功能目录</a>
+  <a href="../../evidence/results.csv">实测矩阵</a>
+</div><main><h1 id="section">证据方法</h1>
+<h2 id="section-1">一个用例至少保留什么</h2>
+<ol>
+<li>输入副本路径和 SHA-256。</li>
+<li>产品/应用/版本/产品档位。</li>
+<li>完整命令或 GUI 操作序列。</li>
+<li>stdout、stderr、GUI 错误文本或截图。</li>
+<li>退出码、耗时、期望产物与实际产物。</li>
+<li>产物大小/哈希和失败解释。</li>
+</ol>
+<h2 id="section-2">状态定义</h2>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>verified</td>
+<td>在本机执行并观察到期望结果/产物</td>
+</tr>
+<tr>
+<td>partial</td>
+<td>启动了或完成一部分，但未达到完整目标</td>
+</tr>
+<tr>
+<td>blocked</td>
+<td>许可、服务、输入或求解器阻断，已保留错误</td>
+</tr>
+<tr>
+<td>not-applicable</td>
+<td>内部组件/安装器/不适用于当前范围</td>
+</tr>
+<tr>
+<td>indexed</td>
+<td>只进入目录，尚未独立实测</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-3">本手册的证据层次</h2>
+<ul>
+<li><strong>产品级</strong>：启动框、主窗口、版本、许可错误。</li>
+<li><strong>功能级</strong>：样本设计上的读写、分析、导出或报告。</li>
+<li><strong>接口级</strong>：CLI 参数、SKILL 返回值、文件格式和错误码。</li>
+<li><strong>回归级</strong>：同一输入重复运行后的产物差异。</li>
+</ul>
+<h2 id="section-4">不能做的推断</h2>
+<ul>
+<li>看到菜单项，不等于该档位有许可。</li>
+<li>看到产品框，不等于能打开设计。</li>
+<li>生成了空文件，不等于导出成功。</li>
+<li>退出码为 0，不保证内容完整；退出码非 0，也可能已生成可用文件。</li>
+<li>启动器是壳，不代表引擎在壳进程里。</li>
+</ul>
+</main>
+<script type="module">
+try {
+  const mermaid = (await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")).default;
+  const codeBlocks = Array.from(document.querySelectorAll("pre code.language-mermaid"));
+  codeBlocks.forEach((code) => {
+    const host = document.createElement("div");
+    host.className = "mermaid";
+    host.textContent = code.textContent;
+    code.parentElement.replaceWith(host);
+  });
+  mermaid.initialize({ startOnLoad: false, theme: "dark" });
+  await mermaid.run({ nodes: Array.from(document.querySelectorAll(".mermaid")) });
+} catch (error) {
+  console.warn("Mermaid unavailable; showing source blocks.", error);
+}
+</script>
+</body>
+</html>

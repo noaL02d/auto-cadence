@@ -1,0 +1,449 @@
+﻿family,command_count,sample_commands,description_status
+f,467,feedback; fdcheck; filemgr; findfilter; findprop; flipdesign; fix; form,family index only; see individual command rows
+pop,102,pop_add; pop_addrect; pop_apply; pop_bbdrill; pop_change_layer; pop_align; pop_alt_module; pop_alt_symbol,family index only; see individual command rows
+symed,51,symed_add_comp; symed_add_driver; symed_add_grid; symed_add_keepout; symed_add_pin; symed_align_driver; symed_align_pins; symed_change_bump,family index only; see individual command rows
+shape,45,shape_copy_layers; shape_lower_priority; shape_add; shape_add_circle; shape_add_rect; shape_app_add; shape_app_add_circle; shape_app_add_rect,family index only; see individual command rows
+rf,40,rf_ac_assemble; rf_ac_delete; rf_ac_disassemble; rf_ac_init; rf_ac_setup; rf_add_component; rf_add_connect; rf_any_angle_bend,family index only; see individual command rows
+s,32,save; script; scriptmode; sctab; set; settoggle; setwindow; shadow,family index only; see individual command rows
+wbedit,31,wbedit_add; wbedit_add_channel; wbedit_add_guide; wbedit_add_unwired; wbedit_assign_ring; wbedit_auto_bond; wbedit_best_path; wbedit_center_wires,family index only; see individual command rows
+p,29,packagepi; pnc; padeditcur; padeditdb; padeditlib; parallel; paste; parasitics,family index only; see individual command rows
+add,27,add_arc; add_codesign_die; add_codesign_pkg; add_connect; add_d2d_vias; add_rarc; add_circle; add_fillet,family index only; see individual command rows
+signal,27,signal_setup; signal_3dmodel; signal_atimes; signal_audit; signal_audit; signal_bus_setup; signal_bus_sim; signal_demiaudit,family index only; see individual command rows
+rplan,25,rplan_blank; rplan_blank_all; rplan_bundled_blank; rplan_bundled_blank_all; rplan_bundled_show; rplan_bundled_show_all; rplan_bundled_toggle; rplan_commit,family index only; see individual command rows
+r,24,ratbundle; ratsnest; readme; readonly; record; recordmacro; redisplay; redo,family index only; see individual command rows
+view3d,20,view3d_back; view3d_bottom; view3d_boundingbox; view3d_default_colors; view3d_front; view3d_left; view3d_nocomp; view3d_noetch,family index only; see individual command rows
+d,19,dbdoctor; dbdump; dbgroup; dbgrouptype; dbstat; degas; dehilight; delete,family index only; see individual command rows
+place,17,place_area_design; place_area_room; place_area_window; place_area_list; place_auto_bottomgrid; place_auto_topgrid; place_manual; place_execute,family index only; see individual command rows
+wirebond,17,wirebond_add; wirebond_add_nonstandard; wirebond_bond_leads; wirebond_edit; wirebond_export; wirebond_import; wirebond_lock; wirebond_unlock,family index only; see individual command rows
+a,16,a2dxf; about; acroread; aibt; aidt; aipt; alias; allegro,family index only; see individual command rows
+c,16,cancel; cd; change; class; clpCopy; clpcopy; clppaste; cmgr,family index only; see individual command rows
+fse,16,fse_arc_tangent; fse_break_delete; fse_edge_move; fse_edge_spread; fse_edge_stretch; fse_end_connect; fse_seg_tangent; fse_shape_chamfer,family index only; see individual command rows
+x,16,xcomp; xdbgroup; xdbgrouptype; xdehilite; xdevsym; xdevtype; xfindprop; xfunc,family index only; see individual command rows
+create,15,create_coupons; create_bounding_shape; create_detail; create_devices; create_device; create_fanout; create_module; create_net,family index only; see individual command rows
+bundle,14,bundle_blank; bundle_blank_all; bundle_blank_unselected; bundle_create; bundle_delete; bundle_edit; bundle_import; bundle_properties,family index only; see individual command rows
+flow,14,flow_copy; flow_create; flow_default; flow_move; flow_rat_layer_control; flow_sequence; flow_slide; flow_vertex,family index only; see individual command rows
+rats,14,rats_all; rats_blank; rats_bundled_blank_all; rats_bundled_show_all; rats_end_inview; rats_component; rats_layer; rats_net,family index only; see individual command rows
+define,12,define_bbvia; define_grid; define_ipc_spec; define_list; define_layersets; define_materials; define_materials_legacy; define_property,family index only; see individual command rows
+form.icpkgse,12,form.icpkgse_select.BGA; form.icpkgse_edit.BGA; form.icpkgse_finish.BGA; form.icpkgse_select.Die; form.icpkgse_select.Tile; form.icpkgse_edit.Tile; form.icpkgse_finish.Tile; form.icpkgse_edit.Die,family index only; see individual command rows
+form.wb,12,form.wb_assign_ring; form.wb_import; form.wb_export; form.wb_report; form.wb_routing_channel; form.wb_wire_profiles; form.wb_wire_profiles.analysis; form.wb_padstack,family index only; see individual command rows
+t,12,tab; techfile; text; tldelay; tldphys; thieving; toggle; toolset,family index only; see individual command rows
+e,11,echo; ecadmcad; edit; enved; emcontrol; esc; etchback; etchedit,family index only; see individual command rows
+assign,10,assign_multi_nets; assign_color; assign_net; assign_refdes; assign_region; assign_route_layer; assign_plating_layer; assign_port,family index only; see individual command rows
+cdsdoc,10,cdsdoc_allegro_allegrolaunch; cdsdoc_allegro_AllegroPN; cdsdoc_search; cdsdoc_specctraquest_SqPN; cdsdoc_specctraquest_sqdml; cdsdoc_allegro_PCBmigration; cdsdoc_allegro_DEFAULT; cdsdoc_allegro_PropRef,family index only; see individual command rows
+delete,10,delete_all_rulers; delete_by_rectangle; delete_by_line; delete_component; delete_fillet; delete_legacy_vs; delete_taper; delete_vertex,family index only; see individual command rows
+i,10,iangle; iapick; ifnvar; ifp; ifvar; images; ipick; ipicky,family index only; see individual command rows
+n,10,ncroute; nctape; net; netin; netout; netrev; new; next,family index only; see individual command rows
+zoom,10,zoom_all; zoom_center; zoom_fit; zoom_in; zoom_out; zoom_points; zoom_previous; zoom_selection,family index only; see individual command rows
+b,9,back; backingstore; baf; batch; bbvia; bmscheck; bmpflush; bpa,family index only; see individual command rows
+emc,9,emc_audit; emc_auditrep; emc_autoprop; emc_execrep; emc_execute; emc_init; emc_manprop; emc_results,family index only; see individual command rows
+form.glp,9,form.glp_arc; form.glp_center; form.glp_layer; form.glp_entry; form.glp_fillet; form.glp_smooth; form.glp_viaelim; form.glp_cleanup,family index only; see individual command rows
+m,9,mail; mirror; modpaste; move; movewindow; multpadedit; muconnect; muserver,family index only; see individual command rows
+pulse,9,pulse_commit; pulse_designs; pulse_getrevisions; pulse_lock; pulse_print_current; pulse_print_versions; pulse_version_control; pulse_unlock,family index only; see individual command rows
+rename,9,rename_area_design; rename_area_room; rename_area_window; rename_area_list; rename_execute; rename_padstack; rename_param; rename_padstack,family index only; see individual command rows
+swap,9,swap_area_design; swap_area_list; swap_area_room; swap_area_window; swap_components; swap_execute; swap_functions; swap_param,family index only; see individual command rows
+testprep,9,testprep_automatic; testprep_createfixture; testprep_density; testprep_fix; testprep_manual; testprep_ncdrill; testprep_prmed; testprep_properties,family index only; see individual command rows
+world,9,world_cancel; world_done; world_drawing2port; world_find_next; world_find_previous; world_move; world_oops; world_resize,family index only; see individual command rows
+die,8,die_abstract_export; die_escape_gen; die_editor; die_generator; die_in; die_properties; die_text_in; die_text_out,family index only; see individual command rows
+form.nc,8,form.nc_backdrill_pairQuestion; form.nc_backdrill; form.nc_drillcustomization; form.nc_drillreport; form.nc_drilllegend; form.nc_parameters; form.nc_route; form.nc_drill,family index only; see individual command rows
+g,8,gbplot; genfeedformat; generaledit; genrad; gloss; group; groupedit; guideport,family index only; see individual command rows
+keepout,8,keepout_component; keepout_gloss; keepout_package; keepout_probe; keepout_router; keepout_shape; keepout_via; keepout_wire,family index only; see individual command rows
+showhide,8,showhide_dcm; showhide_find; showhide_options; showhide_text; showhide_view; showhide_views1; showhide_vis; showhide_workflow,family index only; see individual command rows
+u,8,uiresources; unalias; unassign; unbutton; undo; unfix; uprev; unset,family index only; see individual command rows
+auto,7,auto_assign_net; auto_assign_pinuse; auto_assign_wirebond; auto_connect; auto_create_net; auto_define_bbvia; auto_route,family index only; see individual command rows
+change,7,change_class; change_font; change_radius; change_layer; change_shape_size; change_void_size; change_width,family index only; see individual command rows
+form.text,7,form.text_win.edit_prop; form.text_win.viewlog.; form.text_win.gre_view_errors; form.text_win.HelpExecuteReport; form.text_win.HelpVerifyReport; form.text_win.report8; form.text_win.netAudit,family index only; see individual command rows
+gloss,7,gloss_area_design; gloss_area_room; gloss_area_window; gloss_area_highlight; gloss_area_list; gloss_execute; gloss_param,family index only; see individual command rows
+layer,7,layer_compare_batch; layer_compare_diff; layer_estimation; layer_priority; layer_compare; layer_compare; layer_diff_walker,family index only; see individual command rows
+refresh,7,refresh_padstack; refresh_padstack_batch; refresh_symbol_batch; refresh_symbol; refresh_syminst; refresh_via_structure; refresh_workflow,family index only; see individual command rows
+show,7,show_allpanes; show_element; show_measure; show_parasitic; show_property; show_waived_drcs; show_rlc,family index only; see individual command rows
+bga,6,bga_editor; bga_generator; bga_text_in; bga_text_out; bga_export; bga_abstract_import,family index only; see individual command rows
+cns,6,cns_dummy_net; cns_electrical; cns_cmmodes; cns_onlinedrc; cns_onlinedfmdrc; cns_show,family index only; see individual command rows
+dbp,6,dbp_report; dbp_report_bondfinger; dbp_report_bondpad; dbp_report_die; dbp_report_package; dbp_report_net,family index only; see individual command rows
+derive,6,derive_assignment; derive_connectivity; derive_connectivity_all; derive_connectivity_figures; derive_connectivity_lines; derive_connectivity_pins,family index only; see individual command rows
+form.data,6,form.data_browser_quickview; form.data_browser.symedPin; form.data_browser_quickview.fppkgbrows.hlp; form.data_browser.?dxf_outline_data; form.data_bro; form.data_browser,family index only; see individual command rows
+form.lef,6,form.lef_layers; form.lef_libEditor1.NEW_LIB_MANAGER; form.lef_libEditor1.LEF_PIN_PARAM_NEW_LIB_MANAGER; form.lef_libEditor1.LEF_PIN_PARAM_NEW_LIB_MANAGER; form.lef_libEditor1.DEF_IN_NEW_LIB_MANAGER; form.lef_libEditor1.DEF_OUT_NEW_LIB_MANAGER,family index only; see individual command rows
+form.plc,6,form.plc_manual; form.plc_rep_create_long; form.plc_rep_create_short; form.plc_rep_create_exchrefdes; form.plc_rep_unmatched; form.plc_selnet,family index only; see individual command rows
+form.testprep,6,form.testprep_automatic; form.testprep_density; form.testprep_fix; form.testprep_fixture; form.testprep_parameters; form.testprep_resequence,family index only; see individual command rows
+image,6,image_restore_last; image_restore_userdefined; image_restore_v1; image_restore_v2; image_restore_v3; image_restore_v4,family index only; see individual command rows
+net,6,net_delay_report; net_logic; net_schedule; net_short; net_list_in; net_properties,family index only; see individual command rows
+window,6,window_center; window_fit; window_in; window_out; window_points; window_world,family index only; see individual command rows
+cmgr,5,cmgr_elec; cmgr_phys; cmgr_spac; cmgr_snspac; cmgr_xprobe,family index only; see individual command rows
+form.acon,5,form.acon_contour_pec; form.acon_linespace; form.acon_working_layers; form.acon_viaspace; form.acon_ml,family index only; see individual command rows
+form.awb,5,form.awb_filter; form.awb_tier_simple; form.awb_tier_specifications; form.awb_refpins; form.awb_finish,family index only; see individual command rows
+form.cns,5,form.cns_dummy_net; form.cns_modes; form.cns_ecset; form.cns_lyrset; form.cns_diffcalc,family index only; see individual command rows
+form.gpln,5,form.gpln_status.plan_status; form.gpln_status.plan_progress; form.gpln_status.planspatial_progress; form.gpln_status.planaccurate_progress; form.gpln_status.optimize_progress,family index only; see individual command rows
+h,5,helpcmd; help; hilight; history; http,family index only; see individual command rows
+label,5,label_device; label_part; label_refdes; label_tolerance; label_value,family index only; see individual command rows
+o,5,oops; open; opencd; options; osdelete,family index only; see individual command rows
+update,5,update_codesign_die; update_codesign_pkg; update_package; update_pcell_symbols; update_rf_drcs,family index only; see individual command rows
+aibt,4,aibt_routetrunk; aibt_deletebreakout; aibt_trimtobreakout; aibt_single,family index only; see individual command rows
+design,4,design_summary_report; design_sync; design_wizard; design_compare,family index only; see individual command rows
+form,4,form_next; form_prev; form_lib_browser; form_padstack,family index only; see individual command rows
+form.auto,4,form.auto_pinuse_assign; form.auto_wb; form.auto_bbvia; form.auto_net_assign,family index only; see individual command rows
+form.icp,4,form.icp_abstract_write; form.icp_die_props; form.icp_pkg_overlay_write; form.icp_vs_rf,family index only; see individual command rows
+form.symbol,4,form.symbol_update_spreadsheet; form.symbol_spreadsheet; form.symbol_update_spreadsheet; form.symbol_update_spreadsheet,family index only; see individual command rows
+form.variant,4,form.variant_asmbly; form.variant_bom; form.variant_asmbly; form.variant_bom,family index only; see individual command rows
+fsp,4,fsp_load_database; fsp_auto_pinswap; fsp_manual_pinswap; fsp_synchronize,family index only; see individual command rows
+idf,4,idf_in_batch; idf_out_batch; idf_in; idf_out,family index only; see individual command rows
+keepin,4,keepin_component; keepin_package; keepin_photo; keepin_router,family index only; see individual command rows
+load,4,load_gerber; load_photoplot; load_plot; load_stream,family index only; see individual command rows
+move,4,move_vertex; move_shape_segment; move_shape_vertex; move_shape_vertex,family index only; see individual command rows
+package,4,package_symbol_wizard; package_height; package_bound; package_integrity,family index only; see individual command rows
+replace,4,replace_via_with_via_structure; replace_padstack; replace_temp_devices; replace_temp_symbols,family index only; see individual command rows
+techfile,4,techfile_compare; techfile_import; techfile_in; techfile_out,family index only; see individual command rows
+unrats,4,unrats_all; unrats_component; unrats_net; unrats_outside_partition,family index only; see individual command rows
+v,4,version; vertex; vi; viewlog,family index only; see individual command rows
+1,3,131332; 12345; 1008,family index only; see individual command rows
+3d,3,3d_export; 3d_export_ui; 3d_model_export,family index only; see individual command rows
+align,3,align_components; align_groups; align_modules,family index only; see individual command rows
+allegro,3,allegro_component; allegro_downrev_library; allegro_plot,family index only; see individual command rows
+board,3,board_keepout; board_outline; board_plane,family index only; see individual command rows
+colorview,3,colorview_create; colorview_load; colorview_restore,family index only; see individual command rows
+component,3,component_assign; component_fix; component_height,family index only; see individual command rows
+compose,3,compose_symbol_from_geometry; compose_line; compose_shape,family index only; see individual command rows
+custom,3,custom_datatips; custom_smooth; custom_route,family index only; see individual command rows
+detune,3,detune_both; detune_phase; detune_timing,family index only; see individual command rows
+dfa,3,dfa_dlg; dfa_spreadsheet; dfa_update,family index only; see individual command rows
+ecl,3,ecl_param; ecl_schedule; ecl_terminator,family index only; see individual command rows
+editpad,3,editpad_boundary; editpad_restore; editpad_restore_all,family index only; see individual command rows
+extend,3,extend_segments; extend_shape_segment; extend_shape_segment,family index only; see individual command rows
+file,3,file_property; file_register; file_unregister,family index only; see individual command rows
+film,3,film_area; film_param; film_res,family index only; see individual command rows
+find,3,find_by_name; find_by_query; find_control,family index only; see individual command rows
+form.allegro,3,form.allegro_plot; form.allegro_plot_g; form.allegro_plot_opt,family index only; see individual command rows
+form.batch,3,form.batch_drc; form.batch_layer_compare; form.batch_layer_compare,family index only; see individual command rows
+form.dfa,3,form.dfa_update; form.dfa_symbrwse; form.dfa_symgroups,family index only; see individual command rows
+form.ipc2581,3,form.ipc2581_out; form.ipc2581_in; form.ipc2581_vis,family index only; see individual command rows
+form.l,3,form.l_color; form.l_gloss; form.l_xsect,family index only; see individual command rows
+form.partition,3,form.partition_manager; form.partition_notes; form.partition_softnet,family index only; see individual command rows
+form.purge,3,form.purge_unused_items.COMP; form.purge_unused_items.NET; form.purge_unused_items.TIER,family index only; see individual command rows
+form.stream,3,form.stream_padstack; form.stream_out; form.stream_out_cnv,family index only; see individual command rows
+form.tech,3,form.tech_in; form.tech_out; form.tech_comp,family index only; see individual command rows
+icp,3,icp_abstract_write; icp_pkg_overlay_write; icp_pkg_router,family index only; see individual command rows
+import,3,import_codesign_die; import_codesign_pkg; import_file_manager,family index only; see individual command rows
+ipc2581,3,ipc2581_compare; ipc2581_in; ipc2581_out,family index only; see individual command rows
+model,3,model_editor; model_editor; model_integrity,family index only; see individual command rows
+ncdrill,3,ncdrill_customization; ncdrill_legend; ncdrill_param,family index only; see individual command rows
+offset,3,offset_via_gen; offset_copy; offset_move,family index only; see individual command rows
+pbar,3,pbar_check; pbar_create; pbar_delete,family index only; see individual command rows
+property,3,property_edit; property_edit_-net_data; property_edit_-net_space,family index only; see individual command rows
+q,3,quickplace; quit; qvupdate,family index only; see individual command rows
+set,3,set_checked_workflow; set_default_layers; set_executed_workflow,family index only; see individual command rows
+silkscreen,3,silkscreen_audit; silkscreen_execute; silkscreen_param,family index only; see individual command rows
+specctra,3,specctra_checks; specctra_in; specctra_out,family index only; see individual command rows
+stream,3,stream_out; stream_out_cnv; stream_padstacks,family index only; see individual command rows
+trim,3,trim_shape_vertex; trim_shape_vertices; trim_segments,family index only; see individual command rows
+via,3,via_array; via_align; via_assign_net,family index only; see individual command rows
+w,3,wbedit; workflow; write,family index only; see individual command rows
+Pcbcompare,2,Pcbcompare_filter; Pcbcompare_find,family index only; see individual command rows
+adv,2,adv_degas; adv_nonstandard_fillets,family index only; see individual command rows
+aif,2,aif_in; aif_out,family index only; see individual command rows
+annotation,2,annotation_in; annotation_out,family index only; see individual command rows
+assemrules,2,assemrules_custom; assemrules_standard,family index only; see individual command rows
+batch,2,batch_drc; batch_layer_compare,family index only; see individual command rows
+bend,2,bend_area_create; bend_area_edit,family index only; see individual command rows
+bond,2,bond_wire_length; bond_wire_location,family index only; see individual command rows
+brd,2,brd_export; brd_import,family index only; see individual command rows
+config,2,config_package_type; config_substrate_layers,family index only; see individual command rows
+copy,2,copy_fanout; copy_component,family index only; see individual command rows
+csvpin,2,csvpin_in; csvpin_out,family index only; see individual command rows
+datatips,2,datatips_toggle; datatips_customization,family index only; see individual command rows
+deassign,2,deassign_net; deassign_color,family index only; see individual command rows
+def,2,def_in; def_out,family index only; see individual command rows
+dia,2,dia_check; dia_compare,family index only; see individual command rows
+dimension,2,dimension_angular; dimension_edit,family index only; see individual command rows
+disband,2,disband_group; disband_via_structure,family index only; see individual command rows
+display,2,display_drc; display_toolbar_param,family index only; see individual command rows
+draft,2,draft_chamfer; draft_fillet,family index only; see individual command rows
+drag,2,drag_start; drag_stop,family index only; see individual command rows
+drc,2,drc_update; drc_window,family index only; see individual command rows
+dxf,2,dxf_in; dxf_out,family index only; see individual command rows
+edit,2,edit_nets; edit_parts,family index only; see individual command rows
+export,2,export_all_structures; export_creoview,family index only; see individual command rows
+form.add,2,form.add_iposer; form.add_spacer,family index only; see individual command rows
+form.apt,2,form.apt_stations; form.apt_wheels,family index only; see individual command rows
+form.brd,2,form.brd_pad_rep; form.brd_wizard,family index only; see individual command rows
+form.browse.Audit,2,form.browse.Audit_Library; form.browse.Audit_Libraries,family index only; see individual command rows
+form.cust,2,form.cust_views; form.cust_toolbars,family index only; see individual command rows
+form.dc,2,form.dc_plane_generator; form.dc_rail_generator,family index only; see individual command rows
+form.dia,2,form.dia_check_ui; form.dia_compare_ui,family index only; see individual command rows
+form.die,2,form.die_replace_wb; form.die_replace_fc,family index only; see individual command rows
+form.idf,2,form.idf_in; form.idf_out,family index only; see individual command rows
+form.idx,2,form.idx_in; form.idx_out,family index only; see individual command rows
+form.interface,2,form.interface_export; form.interface_import,family index only; see individual command rows
+form.iwb,2,form.iwb_add; form.iwb_tier_specifications,family index only; see individual command rows
+form.layer,2,form.layer_compare; form.layer_diff_walker,family index only; see individual command rows
+form.lefCmlOptions.DEF,2,form.lefCmlOptions.DEF_IN_LIB_MANAGER_OPTIONS_FORM; form.lefCmlOptions.DEF_OUT_LIB_MANAGER_OPTIONS_FORM,family index only; see individual command rows
+form.lefdeflopad,2,form.lefdeflopad_dims.NEW_LIB_MANAGER_AUTO_PAD_FORM; form.lefdeflopad_dims.DEF_IN_NEW_AUTO_PAD_FORM,family index only; see individual command rows
+form.pads,2,form.pads_in; form.pads_lib_in,family index only; see individual command rows
+form.parm,2,form.parm_in; form.parm_out,family index only; see individual command rows
+form.pbar,2,form.pbar_check; form.pbar_delete_err,family index only; see individual command rows
+form.pin,2,form.pin_delay_in; form.pin_delay_out,family index only; see individual command rows
+form.probe,2,form.probe_info; form.probe_text,family index only; see individual command rows
+form.pulse,2,form.pulse_copy_as; form.pulse_module_manager,family index only; see individual command rows
+form.rf,2,form.rf_edit; form.rf_pad,family index only; see individual command rows
+form.sip,2,form.sip_substrate_layers; form.sip_substrate_layers,family index only; see individual command rows
+form.sp,2,form.sp_param; form.sp_param,family index only; see individual command rows
+form.spif,2,form.spif_in; form.spif_out,family index only; see individual command rows
+form.sym,2,form.sym_pin_io; form.sym_wizard,family index only; see individual command rows
+form.via,2,form.via_checks; form.via_checks,family index only; see individual command rows
+form.vse,2,form.vse_armain; form.vse_arparam,family index only; see individual command rows
+iapick,2,iapick_to_grid; iapick_to_gridunit,family index only; see individual command rows
+identify,2,identify_buses; identify_nets,family index only; see individual command rows
+idx,2,idx_in; idx_out,family index only; see individual command rows
+interface,2,interface_planner; interface_vis,family index only; see individual command rows
+ipick,2,ipick_to_grid; ipick_to_gridunit,family index only; see individual command rows
+l,2,linefont; list,family index only; see individual command rows
+notch,2,notch_shape_segment; notch_shape_segment,family index only; see individual command rows
+oa,2,oa_in; oa_out,family index only; see individual command rows
+pads,2,pads_in; pads_lib_in,family index only; see individual command rows
+panel,2,panel_links; panel_setup,family index only; see individual command rows
+param,2,param_in; param_out,family index only; see individual command rows
+pick,2,pick_to_grid; pick_origin,family index only; see individual command rows
+pin,2,pin_delay_in; pin_delay_out,family index only; see individual command rows
+pkg,2,pkg_router; pkg_ic_overlay_export,family index only; see individual command rows
+plctxt,2,plctxt_in; plctxt_out,family index only; see individual command rows
+plot,2,plot_preview; plot_setup,family index only; see individual command rows
+purge,2,purge_unused_nets; purge_unplaced_comps,family index only; see individual command rows
+relative,2,relative_copy; relative_move,family index only; see individual command rows
+restore,2,restore_waived_drc; restore_waived_drcs,family index only; see individual command rows
+route,2,route_priority; route_by_pick,family index only; see individual command rows
+save,2,save_as; save_settings,family index only; see individual command rows
+snap,2,snap_rat_t; snap_offset,family index only; see individual command rows
+split,2,split_plane_create; split_plane_param,family index only; see individual command rows
+spread,2,spread_clines; spread_between_voids,family index only; see individual command rows
+symbol,2,symbol_check; symbol_to_spreadsheet,family index only; see individual command rows
+termination,2,termination_edit; termination_package,family index only; see individual command rows
+topology,2,topology_pinuse; topology_template,family index only; see individual command rows
+variant,2,variant_assembly; variant_bom,family index only; see individual command rows
+view,2,view_3d; view_hilite,family index only; see individual command rows
+viewlog,2,viewlog_last; viewlog_browse,family index only; see individual command rows
+wire,2,wire_bond_escape; wire_bond_via_estimation,family index only; see individual command rows
+z,2,zcore; zrouter,family index only; see individual command rows
+zone,2,zone_create; zone_manager,family index only; see individual command rows
+3,1,3d,family index only; see individual command rows
+4,1,43190,family index only; see individual command rows
+9,1,9,family index only; see individual command rows
+D,1,DEFAULT,family index only; see individual command rows
+P,1,PadDesigner,family index only; see individual command rows
+R,1,RF,family index only; see individual command rows
+active,1,active_subclass,family index only; see individual command rows
+advanced,1,advanced_highlight,family index only; see individual command rows
+alias,1,alias_protect,family index only; see individual command rows
+anchor,1,anchor_3d_view,family index only; see individual command rows
+apick,1,apick_to_grid,family index only; see individual command rows
+backdrill,1,backdrill_setup,family index only; see individual command rows
+blank,1,blank_waived_drcs,family index only; see individual command rows
+boardoutline,1,boardoutline_import,family index only; see individual command rows
+bondwire,1,bondwire_text_in,family index only; see individual command rows
+browse,1,browse_drcs,family index only; see individual command rows
+build,1,build_pe_script,family index only; see individual command rows
+bw,1,bw_doc,family index only; see individual command rows
+calc,1,calc_min_airgap,family index only; see individual command rows
+capture,1,capture_image,family index only; see individual command rows
+cdl,1,cdl_out,family index only; see individual command rows
+check,1,check_symbol,family index only; see individual command rows
+chg,1,chg_origin,family index only; see individual command rows
+clear,1,clear_color,family index only; see individual command rows
+cline,1,cline_change_width,family index only; see individual command rows
+compare,1,compare_comp,family index only; see individual command rows
+compress,1,compress_route,family index only; see individual command rows
+cond,1,cond_length_report,family index only; see individual command rows
+connect,1,connect_lines,family index only; see individual command rows
+convert,1,convert_gerber,family index only; see individual command rows
+cust,1,cust_toolbars,family index only; see individual command rows
+cut,1,cut_marks,family index only; see individual command rows
+cvf,1,cvf_spreadsheet,family index only; see individual command rows
+data,1,data_browser_quickview,family index only; see individual command rows
+db,1,db_diary,family index only; see individual command rows
+dbl,1,dbl_pick,family index only; see individual command rows
+decompose,1,decompose_shape,family index only; see individual command rows
+dehilight,1,dehilight_sym_net,family index only; see individual command rows
+delay,1,delay_tune,family index only; see individual command rows
+dev,1,dev_check,family index only; see individual command rows
+diestack,1,diestack_editor,family index only; see individual command rows
+diff,1,diff_pairs,family index only; see individual command rows
+dpn,1,dpn_update,family index only; see individual command rows
+draw,1,draw_check,family index only; see individual command rows
+drawing,1,drawing_select,family index only; see individual command rows
+dump,1,dump_libraries,family index only; see individual command rows
+elong,1,elong_by_pick,family index only; see individual command rows
+embed,1,embed_prop,family index only; see individual command rows
+encore,1,encore_export,family index only; see individual command rows
+etch,1,etch_length,family index only; see individual command rows
+excellon,1,excellon_processing,family index only; see individual command rows
+extract,1,extract_ui,family index only; see individual command rows
+fabmaster,1,fabmaster_out,family index only; see individual command rows
+fanout,1,fanout_by_pick,family index only; see individual command rows
+fill,1,fill_ipf,family index only; see individual command rows
+flash,1,flash_convert,family index only; see individual command rows
+form.View,1,form.View_of_file,family index only; see individual command rows
+form.aanet,1,form.aanet_advanced_filter,family index only; see individual command rows
+form.adrc,1,form.adrc_standard_rules,family index only; see individual command rows
+form.adv,1,form.adv_degassing_menu,family index only; see individual command rows
+form.bed,1,form.bed_prop,family index only; see individual command rows
+form.bond,1,form.bond_wire_doc_copy,family index only; see individual command rows
+form.bundle,1,form.bundle_in,family index only; see individual command rows
+form.colorview,1,form.colorview_create,family index only; see individual command rows
+form.compose,1,form.compose_symbol_from_geometry,family index only; see individual command rows
+form.concept,1,form.concept_browser_171123,family index only; see individual command rows
+form.cpin,1,form.cpin_names,family index only; see individual command rows
+form.cvf,1,form.cvf_main,family index only; see individual command rows
+form.db,1,form.db_diary,family index only; see individual command rows
+form.dbdoctor,1,form.dbdoctor_allegro,family index only; see individual command rows
+form.define,1,form.define_variants,family index only; see individual command rows
+form.degassing,1,form.degassing_menu,family index only; see individual command rows
+form.del,1,form.del_unconn,family index only; see individual command rows
+form.dfshort,1,form.dfshort_scheme,family index only; see individual command rows
+form.di,1,form.di_toc,family index only; see individual command rows
+form.diaLibEditor.NEW,1,form.diaLibEditor.NEW_LIB_MANAGER,family index only; see individual command rows
+form.dpr,1,form.dpr_select.dpr_define,family index only; see individual command rows
+form.draft,1,form.draft_parms,family index only; see individual command rows
+form.dsr,1,form.dsr_report,family index only; see individual command rows
+form.dxf,1,form.dxf_out,family index only; see individual command rows
+form.dyn,1,form.dyn_xshape,family index only; see individual command rows
+form.embedded,1,form.embedded_layer_setup,family index only; see individual command rows
+form.encore,1,form.encore_import,family index only; see individual command rows
+form.excellon,1,form.excellon_proc,family index only; see individual command rows
+form.export,1,form.export_def,family index only; see individual command rows
+form.extract,1,form.extract_ui,family index only; see individual command rows
+form.fat,1,form.fat_toc,family index only; see individual command rows
+form.film,1,form.film_control,family index only; see individual command rows
+form.find,1,form.find_by_query,family index only; see individual command rows
+form.fnd,1,form.fnd_reject,family index only; see individual command rows
+form.fpmat,1,form.fpmat_editor,family index only; see individual command rows
+form.fsp,1,form.fsp_load_database,family index only; see individual command rows
+form.gerber,1,form.gerber_proc,family index only; see individual command rows
+form.groups,1,form.groups_create,family index only; see individual command rows
+form.hpiff,1,form.hpiff_ko,family index only; see individual command rows
+form.idfout,1,form.idfout_filter,family index only; see individual command rows
+form.idxin,1,form.idxin_filter,family index only; see individual command rows
+form.idxout,1,form.idxout_customLayerFeature,family index only; see individual command rows
+form.import,1,form.import_codesign_die,family index only; see individual command rows
+form.ipcpec,1,form.ipcpec_prop,family index only; see individual command rows
+form.ipcspec,1,form.ipcspec_def,family index only; see individual command rows
+form.lefCmlOptions.LEF,1,form.lefCmlOptions.LEF_PIN_PARAM_LIB_MANAGER_OPTIONS_FORM,family index only; see individual command rows
+form.lefCmlOptions.LIB,1,form.lefCmlOptions.LIB_MANAGER_OPTIONS_FORM,family index only; see individual command rows
+form.lefMacroDef.DEF,1,form.lefMacroDef.DEF_IN_NEW__MACRO_PIN_FORM,family index only; see individual command rows
+form.lefMacroDef.NEW,1,form.lefMacroDef.NEW_LIB_MANAGER_MACRO_PIN_FORM,family index only; see individual command rows
+form.lefdef,1,form.lefdef_import2,family index only; see individual command rows
+form.line,1,form.line_fattening,family index only; see individual command rows
+form.load,1,form.load_photoplot,family index only; see individual command rows
+form.mcad,1,form.mcad_notification,family index only; see individual command rows
+form.metal,1,form.metal_usage_report,family index only; see individual command rows
+form.mssplc,1,form.mssplc_mdscomp,family index only; see individual command rows
+form.mssplr,1,form.mssplr_mdscomp,family index only; see individual command rows
+form.msspls,1,form.msspls_mdscomp,family index only; see individual command rows
+form.mtee,1,form.mtee_adscomp,family index only; see individual command rows
+form.multi,1,form.multi_net_assign,family index only; see individual command rows
+form.net,1,form.net_delay_report,family index only; see individual command rows
+form.orbit,1,form.orbit_import,family index only; see individual command rows
+form.orcad,1,form.orcad_in,family index only; see individual command rows
+form.pad,1,form.pad_designer,family index only; see individual command rows
+form.pcad,1,form.pcad_in,family index only; see individual command rows
+form.pdf,1,form.pdf_out,family index only; see individual command rows
+form.place,1,form.place_die,family index only; see individual command rows
+form.rdl,1,form.rdl_route,family index only; see individual command rows
+form.redac,1,form.redac_in,family index only; see individual command rows
+form.rename,1,form.rename_more,family index only; see individual command rows
+form.sch,1,form.sch_page_num,family index only; see individual command rows
+form.shape,1,form.shape_copylyr,family index only; see individual command rows
+form.shorting,1,form.shorting_via_array,family index only; see individual command rows
+form.show,1,form.show_prop,family index only; see individual command rows
+form.smi,1,form.smi_message_detail,family index only; see individual command rows
+form.struct,1,form.struct_main,family index only; see individual command rows
+form.upd,1,form.upd_element,family index only; see individual command rows
+form.update,1,form.update_codesdign_die,family index only; see individual command rows
+form.v3d,1,form.v3d_setup,family index only; see individual command rows
+form.viaest,1,form.viaest_padstack,family index only; see individual command rows
+gate,1,gate_assign,family index only; see individual command rows
+gb,1,gb_to_tape,family index only; see individual command rows
+gerber,1,gerber_processing,family index only; see individual command rows
+graphic,1,graphic_edit,family index only; see individual command rows
+grid,1,grid_toggle,family index only; see individual command rows
+group,1,group_add,family index only; see individual command rows
+highilight,1,highilight_sov_clear,family index only; see individual command rows
+highlight,1,highlight_sov,family index only; see individual command rows
+hilight,1,hilight_sym_net,family index only; see individual command rows
+icm,1,icm_out,family index only; see individual command rows
+iff,1,iff_in,family index only; see individual command rows
+imouse,1,imouse_pos,family index only; see individual command rows
+ipc,1,ipc_spec_edit,family index only; see individual command rows
+ipc356,1,ipc356_out,family index only; see individual command rows
+island,1,island_delete,family index only; see individual command rows
+j,1,journal,family index only; see individual command rows
+layout,1,layout_wizard,family index only; see individual command rows
+lead,1,lead_editor,family index only; see individual command rows
+license,1,license_use,family index only; see individual command rows
+line,1,line_fattening,family index only; see individual command rows
+lock,1,lock_symbol,family index only; see individual command rows
+manage,1,manage_settings,family index only; see individual command rows
+mark,1,mark_fanout,family index only; see individual command rows
+markup,1,markup_edit,family index only; see individual command rows
+metal,1,metal_usage_report,family index only; see individual command rows
+miter,1,miter_by_pick,family index only; see individual command rows
+mod,1,mod_padstack,family index only; see individual command rows
+mosaic,1,mosaic_cmd,family index only; see individual command rows
+mouse,1,mouse_pos,family index only; see individual command rows
+na2,1,na2_import,family index only; see individual command rows
+nc,1,nc_drill_report,family index only; see individual command rows
+nctape,1,nctape_full,family index only; see individual command rows
+netin,1,netin_param,family index only; see individual command rows
+odb,1,odb_out,family index only; see individual command rows
+odbpp,1,odbpp_in,family index only; see individual command rows
+open,1,open_project,family index only; see individual command rows
+opengl,1,opengl_report,family index only; see individual command rows
+optimize,1,optimize_ts,family index only; see individual command rows
+orbit,1,orbit_import,family index only; see individual command rows
+orcad,1,orcad_in,family index only; see individual command rows
+pad,1,pad_to_shape,family index only; see individual command rows
+padstack,1,padstack_drillreport,family index only; see individual command rows
+pcad,1,pcad_in,family index only; see individual command rows
+pdf,1,pdf_out,family index only; see individual command rows
+phase,1,phase_tune,family index only; see individual command rows
+plane,1,plane_generator,family index only; see individual command rows
+plc,1,plc_chglyr,family index only; see individual command rows
+power,1,power_integrity,family index only; see individual command rows
+pring,1,pring_wizard,family index only; see individual command rows
+radial,1,radial_router,family index only; see individual command rows
+rail,1,rail_generator,family index only; see individual command rows
+rd,1,rd_stream,family index only; see individual command rows
+realign,1,realign_bond_pads,family index only; see individual command rows
+redefine,1,redefine_via_structure,family index only; see individual command rows
+rep,1,rep_padstack,family index only; see individual command rows
+repeat,1,repeat_again,family index only; see individual command rows
+replcae,1,replcae_via_with_structure,family index only; see individual command rows
+reset,1,reset_dockwindows,family index only; see individual command rows
+rfedit,1,rfedit_appm,family index only; see individual command rows
+rfreplace,1,rfreplace_ripup,family index only; see individual command rows
+rfsip,1,rfsip_route,family index only; see individual command rows
+ripup,1,ripup_etch,family index only; see individual command rows
+room,1,room_outline,family index only; see individual command rows
+shadow,1,shadow_toggle,family index only; see individual command rows
+shorting,1,shorting_via_array,family index only; see individual command rows
+slide,1,slide_shape_segment,family index only; see individual command rows
+smi,1,smi_message_detail,family index only; see individual command rows
+sna,1,sna_param,family index only; see individual command rows
+soft,1,soft_net,family index only; see individual command rows
+spreadsheet,1,spreadsheet_to_symbol,family index only; see individual command rows
+strip,1,strip_design,family index only; see individual command rows
+stroke,1,stroke_editor,family index only; see individual command rows
+struct,1,struct_main,family index only; see individual command rows
+tbx,1,tbx_zdrc,family index only; see individual command rows
+tdf,1,tdf_editor,family index only; see individual command rows
+temp,1,temp_group,family index only; see individual command rows
+text,1,text_edit,family index only; see individual command rows
+thermal,1,thermal_via,family index only; see individual command rows
+tline,1,tline_calculator,family index only; see individual command rows
+unlock,1,unlock_symbol,family index only; see individual command rows
+unmark,1,unmark_fanout,family index only; see individual command rows
+unmiter,1,unmiter_by_pick,family index only; see individual command rows
+unplace,1,unplace_component,family index only; see individual command rows
+use,1,use_altsym,family index only; see individual command rows
+vision,1,vision_manager,family index only; see individual command rows
+void,1,void_adjacent_layer_shapes,family index only; see individual command rows
+waive,1,waive_drc,family index only; see individual command rows
+xdrawing,1,xdrawing_select,family index only; see individual command rows
+xname,1,xname_flush,family index only; see individual command rows
+xsection,1,xsection_chart,family index only; see individual command rows
+zcopy,1,zcopy_shape,family index only; see individual command rows

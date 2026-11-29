@@ -1,0 +1,13 @@
+{
+  "runId": "350f07e83219",
+  "status": "Succeeded",
+  "startedAt": "2026-11-26T21:36:51.9873457+08:00",
+  "endedAt": "2026-11-26T21:36:56.0791567+08:00",
+  "files": [
+    {
+      "inputPath": "D:\\software\\Cadence\\SPB_25.1\\share\\specctra\\tutorial\\lesson1.dsn",
+      "status": "Succeeded",
+      "workDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\router-out-20261126_213649\\20261126_213651_proof-route_f31590\\001_lesson1"
+    }
+  ]
+}

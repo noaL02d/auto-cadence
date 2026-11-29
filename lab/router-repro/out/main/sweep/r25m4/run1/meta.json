@@ -1,0 +1,13 @@
+﻿{
+    "clean_count":  2,
+    "run_id":  1,
+    "config":  "r25m4",
+    "route_budget":  25,
+    "design":  "lesson1.dsn",
+    "status":  "exited",
+    "rte_sha256":  "C8BA373A471526C9D473097B12515B2609D5D3B814140B5EEB48312E0590FEF4",
+    "route_second":  4,
+    "mode":  "sweep",
+    "height":  null,
+    "bestwir_writes":  12
+}

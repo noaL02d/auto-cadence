@@ -1,0 +1,44 @@
+(---------------------------------------------------------------------)
+(                                                                     )
+(    IPC2581 Export                                                   )
+(                                                                     )
+(    Software Version : 25.1P001                                      )
+(    Date/Time        : Thu Nov 19 22:50:26 2026                      )
+(                                                                     )
+(---------------------------------------------------------------------)
+
+
+
+Warning: Layer mapping settings were not found, the default settings will be used.
+
+
+Collecting BOM items ...
+
+
+
+Property configuration file: 
+IPC2581 file: D:\work_space\Research\Junchi Yan\cadence\pcb-editor\04_Manufacturing\out\cds_routed_full.xml
+IPC2581 version: IPC2581-B
+BRD file: D:/work_space/Research/Junchi Yan/cadence/_shared/samples/cds_routed_25.1.brd
+IPC2581 units: INCH
+Global package pin1 orientation: OTHER
+Default symbol height: 0.15
+Export drill information?: NO
+Export backdrill information?: NO
+Export BOM information?: YES
+Export component descriptions?: NO
+Export component packages?: NO
+Export land patterns?: NO
+Export device descriptions?: YES
+Export net list?: NO
+Export hierarchical layer/stack instance?: YES
+Export Outer Copper Layers?: NO
+Export Inner Layers?: NO
+Export Documentation Layers?: NO
+Export Miscellaneous Image Layers?: NO
+Export SolderMask/SolderPaste Legend Layers?: NO
+Export vector text?: NO
+Export cavities?: NO
+Export padstack definitions?: NO
+Export zip file?: NO
+a2ipc2581 complete.

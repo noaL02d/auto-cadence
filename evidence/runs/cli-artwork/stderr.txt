@@ -1,0 +1,14 @@
+ Processing 'TOP' ...
+     TOP created with warnings
+        (see log file)
+ Processing 'GND' ...
+     GND created with warnings
+        (see log file)
+ Processing 'VCC' ...
+     VCC created with warnings
+        (see log file)
+ Processing 'BOTTOM' ...
+     BOTTOM created with warnings
+        (see log file)
+
+ ARTWORK had warnings

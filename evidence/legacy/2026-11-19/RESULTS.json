@@ -1,0 +1,156 @@
+{
+  "generated": "2026-11-19",
+  "host": "Windows, PowerShell",
+  "install_root": "D:\\software\\Cadence\\SPB_25.1",
+  "file_version": "25.1-2025",
+  "gui_version": "25.1-2025-P001",
+  "license_env": {
+    "CDS_LIC_FILE": "5280@localhost",
+    "port_listening": false,
+    "note": "GUI 会话可正常签出；无界面批处理报 No licenses available"
+  },
+  "cases": [
+    {
+      "id": "T0.1",
+      "product": "APD",
+      "route": "launcher",
+      "status": "verified",
+      "title": "APD 启动器产品选项",
+      "detail": "apd.exe 启动时弹出“Cadence 25.1 ALLEGRO 产品选择”，可选 4 项：Allegro X Advanced Package Designer / APD Layout / APD Professional / APD Expert；APD 的 license 说明见 batchhelp\\apd.txt（SIP4150、SIP4160 及 SIP226/SIP230/SIP231/SIP4170/PA5920 选项）。",
+      "evidence": ["_shared/out/01_apd_product_choices.png"]
+    },
+    {
+      "id": "T0.2",
+      "product": "Sigrity Aurora",
+      "route": "launcher",
+      "status": "verified",
+      "title": "Aurora 启动器产品选项",
+      "detail": "aurora.exe 启动时弹出“25.1 Sigrity Aurora 产品选择”，可选 Sigrity Aurora PCB Analysis / Sigrity Aurora PCB Analysis Token (2)。Token (2) 表示当前有 2 个可签出的 token。",
+      "evidence": ["_shared/out/04_aurora_products.png"]
+    },
+    {
+      "id": "T0.3",
+      "product": "PCB Editor",
+      "route": "CLI",
+      "status": "blocked",
+      "title": "无界面批处理 license",
+      "command": "allegro.exe -nograph -s exit.scr cds_routed_25.1.brd",
+      "exit_code": 2,
+      "detail": "stdout 仅一行：No licenses available, exiting program. 5280@localhost 无监听进程。GUI 会话不受影响，因此本包所有验证改走 GUI + SKILL + 免签出 CLI。",
+      "evidence": ["_shared/out/batch_nolicense.txt"]
+    },
+    {
+      "id": "T1",
+      "product": "PCB Editor",
+      "route": "GUI",
+      "status": "verified",
+      "title": "打开 25.1 演示板",
+      "detail": "cds_routed.brd 由 23.1 格式升级到 25.1 后打开成功；标题栏显示 Allegro Enterprise PCB Designer，版本 25.1-2025-P001。",
+      "evidence": ["_shared/out/06_pcb_editor_board.png"]
+    },
+    {
+      "id": "T2",
+      "product": "PCB Editor",
+      "route": "SKILL",
+      "status": "verified",
+      "title": "SKILL 只读探针",
+      "command": "skill load(\"cdx_probe.il\"); skill cdxProbe(\"skill_probe_cds_routed.txt\")",
+      "detail": "components=56, nets=110, drc_count=0, version=1795099783（build 号）。设计对象模型可读，errset 包裹后单点失败不会中断整份报告。",
+      "evidence": ["pcb-editor/02_SKILL/out/skill_probe_cds_routed.txt"]
+    },
+    {
+      "id": "T3",
+      "product": "PCB Editor",
+      "route": "Manufacturing",
+      "status": "verified",
+      "title": "IPC-2581 导出",
+      "command": "ipc2581_out.exe -l -b -d -o cds_routed_full.xml cds_routed_25.1.brd",
+      "detail": "免 license 签出即可运行，产出 24472 字节 IPC-2581-B（含 BOM 与钻孔信息）。不带 -l -b -d 的默认导出为 2996 字节。",
+      "evidence": ["pcb-editor/04_Manufacturing/out/cds_routed_full.xml", "pcb-editor/04_Manufacturing/out/ipc2581_out.log"]
+    },
+    {
+      "id": "T4",
+      "product": "PCB Editor",
+      "route": "File_Format",
+      "status": "verified",
+      "title": "Extracta 逻辑视图导出",
+      "command": "extracta.exe -X cds_routed_25.1.brd",
+      "detail": "生成 25165 字节 XML 逻辑视图（网络与引脚）。帮助文档写明 extracta 只要求存在 PCB license 但不签出，与实测一致。",
+      "evidence": ["pcb-editor/03_File_Format/out/cds_routed_25.1.xml"]
+    },
+    {
+      "id": "T5",
+      "product": "PCB Editor",
+      "route": "Manufacturing",
+      "status": "verified",
+      "title": "Gerber 光绘",
+      "command": "artwork.exe cds_routed_25.1.brd",
+      "detail": "按设计自带 film 生成 TOP/GND/VCC/BOTTOM 四层 RS-274X，分别为 49833/16219/16231/28056 字节。警告：DRC 过期、缺少 Photoplot Outline。art_param.txt 只需 DEVICE_TYPE=GERBER_RS274X 与 OUTPUT_UNITS=INCH 两行即可跑通。",
+      "evidence": ["pcb-editor/04_Manufacturing/out/TOP.art", "pcb-editor/04_Manufacturing/out/photoplot.log"]
+    },
+    {
+      "id": "T6",
+      "product": "PCB Editor",
+      "route": "Manufacturing",
+      "status": "verified",
+      "title": "钻孔文件",
+      "command": "nctape.exe cds_routed_25.1.brd",
+      "detail": "生成 8139 字节 Excellon：13 mil 孔 390 个、35 mil 孔 80 个、36 mil 孔 10 个。注意设计名含小数点时输出文件名会变成 cds_routed_25-1-4.1，建议样本名只用下划线。",
+      "evidence": ["pcb-editor/04_Manufacturing/out/cds_routed_25-1-4.1", "pcb-editor/04_Manufacturing/out/ncdrill.log"]
+    },
+    {
+      "id": "T7",
+      "product": "APD",
+      "route": "SKILL",
+      "status": "verified",
+      "title": "APD 打开封装并读取对象",
+      "detail": "以 Allegro X APD Layout 产品启动，打开 fulladd_placed_swp.mcm（需接受 17.2 格式升级）。components=4（U1 ORGATE / U2 ANDGATE / U3 NOTGATE / U4 ANDGATE，DIP14_3，Surface 层），nets=18，drc=0。",
+      "evidence": ["_shared/out/03_apd_layout_fulladd.png", "apd/02_SKILL/out/skill_probe_fulladd_swp.txt"]
+    },
+    {
+      "id": "T8",
+      "product": "Sigrity Aurora",
+      "route": "GUI",
+      "status": "partial",
+      "title": "Aurora 启动与工作流枚举",
+      "detail": "以 Sigrity Aurora PCB Analysis 启动成功，分析工作流下拉框列出 13 项：Virtual Proto / Design Setup / Impedance / Coupling / Crosstalk / Reflection / Return Path / IR Drop / DC Resistance / Power Inductance / Thermal / Topology Extraction / Interconnect Model Extraction。未跑完一次求解，Aurora 未发现公开命令行批处理入口。",
+      "evidence": ["_shared/out/05_aurora_main.png"]
+    },
+    {
+      "id": "T9",
+      "product": "All",
+      "route": "Binary_RE",
+      "status": "verified",
+      "title": "静态二进制分析",
+      "detail": "allegro.exe：8 个节，.text 190 MB，导入 9698 个函数，可打印字符串 416812 条，去重后 976 个 axl* 符号；feature 串含 SIP4150/SIP4160/PA3100/PA3110/PA3810/PA3850/PA5631/PA5700/PA5750/PA5800/PA5900。apd.exe 与 aurora.exe 只有 43 个导入、约 176 条字符串，是启动器壳，实际引擎仍是 allegro.exe。",
+      "evidence": ["pcb-editor/05_Binary_RE/out/allegro_pe.json", "apd/05_Binary_RE/out/apd_pe.json", "sigrity-aurora/03_File_Format/out/aurora_pe.json"]
+    },
+    {
+      "id": "T10",
+      "product": "All",
+      "route": "File_Format",
+      "status": "verified",
+      "title": ".brd/.mcm 容器头对比",
+      "detail": "三份样本前 16 字节结构一致：偏移 0x04 恒为 03 00 00 00，偏移 0x0A-0x0B 恒为 0a 0d；偏移 0x02-0x03 随版本不同（25.1 板 15 00、旧板 16 00、封装 14 00），偏移 0x00-0x01 区分设计类型。可用于快速判断文件类型与版本，但不构成完整格式解析。",
+      "evidence": ["pcb-editor/03_File_Format/out/brd_headers.txt"]
+    },
+    {
+      "id": "T11",
+      "product": "PCB Editor",
+      "route": "SKILL bridge",
+      "status": "verified",
+      "title": "GUI 常驻 + TCP 桥接（免 UI 操作）",
+      "detail": "SKILL 无 socket API，改用 ipcBeginProcess 拉起 Python helper 持有 127.0.0.1:9030。实测往返：ping→pong、56 器件、110 网络、DRC 0、首器件 R5；写操作用 axlDBCreateText 返回 dbid、axlDeleteObject 返回 t，测试对象已清理。全程只发 TCP 请求，未操作窗口。坑：命令路径带空格会被 ipcBeginProcess 拆断，helper 必须部署到无空格目录（D:\\cdx_bridge）。",
+      "evidence": ["pcb-editor/02_SKILL/bridge/out/bridge_demo.json", "pcb-editor/02_SKILL/bridge/README.md"]
+    },
+    {
+      "id": "T12",
+      "product": "PCB Editor",
+      "route": "CLI",
+      "status": "blocked",
+      "title": "GUI 自动启动（-s 回放脚本）",
+      "detail": "-s boot.scr 被启动时的产品选择对话框拦截，脚本不执行；加 -product \"Allegro X Designer Plus\" 则弹出 \"This license (or suite), Allegro, does not include the ability to run this program\"，说明 -product 需要内部产品名而非界面显示名。可行路径：在对话框勾选“用作默认值”后再依赖 -s（尚未验证）。",
+      "evidence": ["pcb-editor/02_SKILL/bridge/boot.scr", "pcb-editor/02_SKILL/bridge/README.md"]
+    }
+  ]
+}

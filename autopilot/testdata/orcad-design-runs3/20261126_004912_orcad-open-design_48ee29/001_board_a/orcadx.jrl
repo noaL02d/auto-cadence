@@ -1,0 +1,62 @@
+\t (00:00:07) orcadx 25.1 P001 (4349869) [9/14/2025] Windows SPB 64-bit Edition
+\t (00:00:07)     Journal start - Thu Nov 26 00:49:20 2026
+\t (00:00:07)         Host=LITARIA_TX5PRO User=bikuh Pid=28340 CPUs=32
+\t (00:00:07) CmdLine= D:\software\Cadence\SPB_25.1\tools\bin\unison.exe -layout -orcadx D:\work_space\Research\Junchi Yan\cadence\autopilot\testdata\orcad-design-runs3\20261126_004912_orcad-open-design_48ee29\001_board_a\design.brd 
+\t (00:00:07) 
+\d (00:00:07) Design opened: D:/work_space/Research/Junchi Yan/cadence/autopilot/testdata/orcad-design-runs3/20261126_004912_orcad-open-design_48ee29/001_board_a/design.brd
+\i (00:00:07) trapsize 2184
+\i (00:00:08) QtSignal PropertyPadstackWidget PropertyPadstackEditMode CurrentIndexChanged 0
+\i (00:00:08) QtSignal PropertyPadstackWidget copperPadLayer CurrentIndexChanged 0
+\i (00:00:08) QtSignal PropertyPadstackWidget copperPadType CurrentIndexChanged 0
+\i (00:00:09) trapsize 2788
+\t (00:00:10) Loading consmgr.cxt 
+\t (00:00:10) Loading acns_formula.cxt 
+\i (00:00:10) trapsize 2790
+\i (00:00:10) QtSignal Property_Docked_PadstackWidget PropertyPadstackEditMode CurrentIndexChanged +
+\i (00:00:10) QtSignal 0
+\i (00:00:10) QtSignal Property_Docked_PadstackWidget copperPadLayer CurrentIndexChanged 0
+\i (00:00:10) QtSignal Property_Docked_PadstackWidget copperPadType CurrentIndexChanged 0
+\i (00:00:11) trapsize 2786
+\i (00:00:11) trapsize 2839
+\i (00:00:11) QtSignal Allegro_Property_Dock_Pane_Accordion_Container PropertySelectionFilterWidget DockedTabWidgetSwitch +
+\i (00:00:11) QtSignal "CP_ALLEGRO_CONSTRAINTS_DOCK"
+\i (00:00:14) QtSignal UCP3DSystemDockWidget 3DXSystemDesignPanel refresh
+\i (00:00:14) QtSignal Allegro_Property_Dock_Pane_Accordion_Container PropertySelectionFilterWidget DockedTabWidgetSwitch +
+\i (00:00:14) QtSignal "CP_ALLEGRO_CONSTRAINTS_DOCK"
+\i (00:00:15) updateport VisibilityPane
+\i (00:00:15) updateport CMPanelPort
+\i (00:00:15) updateport PropPane
+\i (00:00:15) updateport CVPane
+\i (00:00:15) ucpedit 
+\i (00:00:15) QtSignal MainCanvas CplGrpSel closed
+\i (00:00:15) QtSignal MainCanvas ImpPrefDialog closed
+\i (00:00:15) QtSignal MainCanvas ImpGrpSel closed
+\i (00:00:15) QtSignal MainCanvas CplPrefDialog closed
+\i (00:00:15) QtSignal EditViaWidgetCMPanel DrawOptionsDlg closed
+\i (00:00:15) QtSignal MainCanvas IDAPrefDialogWHelp closed
+\i (00:00:15) QtSignal MainCanvas ThermalModelSetupDialog closed
+\i (00:00:15) QtSignal MainCanvas RfltPrefDialog closed
+\i (00:00:15) QtSignal MainCanvas ERCDesignSetupCompsDialog closed
+\i (00:00:15) QtSignal MainCanvas XtalkPrefDialog closed
+\i (00:00:15) QtSignal MainCanvas InterConnModelExtPrefDialog closed
+\i (00:00:15) QtSignal EditViaWidgetCMPanel DrawOptionsDlg closed
+\i (00:00:15) QtSignal MainCanvas ThermalCompSetupDialog closed
+\i (00:00:15) QtSignal MainCanvas ERCDesignSetupXNetsDialog closed
+\i (00:00:15) QtSignal MainCanvas ThermalPrefDialog closed
+\i (00:00:15) QtSignal MainCanvas ReturnPathPrefDialog closed
+\i (00:00:15) QtSignal MainCanvas IRDropSINKSetupDialog closed
+\i (00:00:15) QtSignal MainCanvas RpGrpSel closed
+\i (00:00:15) QtSignal MainCanvas TopXpPrefDialog closed
+\i (00:00:15) QtSignal MainCanvas DesignSetupPrefDialog closed
+\i (00:00:15) QtSignal MainCanvas DCRMeasSetupDialog closed
+\i (00:00:15) QtSignal MainCanvas DCResistPrefDialog closed
+\i (00:00:15) QtSignal MainCanvas IRDropPrefDialog closed
+\i (00:00:15) QtSignal MainCanvas PwrIndPrefDialog closed
+\i (00:00:15) QtSignal MainCanvas PkgModelParamDialog closed
+\i (00:00:15) QtSignal MainCanvas IRDropVRMSetupDialog closed
+\i (00:00:16) QtSignal MainCanvas TopXpLayoutLinkNewDialog closed
+\t (00:00:22) Lic Summary:
+[00:49:35.011137] Cdslmd servers:
+[00:49:35.535641] Feature usage summary:
+
+\t (00:00:22)     Journal end - Thu Nov 26 00:49:35 2026

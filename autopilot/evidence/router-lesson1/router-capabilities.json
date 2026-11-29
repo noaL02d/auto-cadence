@@ -1,0 +1,173 @@
+[
+  {
+    "kind": "setup",
+    "status": "typed",
+    "parameters": [
+      "clearance",
+      "width",
+      "grid",
+      "unit"
+    ],
+    "syntax": "rule pcb (...); grid ...",
+    "notes": "\u89C4\u5219\u548C\u7F51\u683C\uFF1B\u5F53\u524D\u5DF2\u5728\u672C\u673A SPECCTRA tutorial \u8BED\u6CD5\u4E0A\u9A8C\u8BC1\u3002"
+  },
+  {
+    "kind": "fanout",
+    "status": "typed",
+    "parameters": [
+      "passes"
+    ],
+    "syntax": "fanout \u003Cpasses\u003E",
+    "notes": "SMD/BGA \u6247\u51FA\uFF1B\u4E0D\u8D1F\u8D23\u5B8C\u6574\u7F51\u7EDC\u4E92\u8FDE\u3002"
+  },
+  {
+    "kind": "bus",
+    "status": "typed",
+    "parameters": [
+      "mode"
+    ],
+    "syntax": "bus diagonal",
+    "notes": "\u603B\u7EBF\u5E03\u7EBF\uFF1B\u672C\u673A\u968F\u88C5 alternat.do \u4F7F\u7528 diagonal\u3002"
+  },
+  {
+    "kind": "route",
+    "status": "typed",
+    "parameters": [
+      "passes",
+      "effort",
+      "mode"
+    ],
+    "syntax": "route \u003Cpasses\u003E [effort] | smart_route",
+    "notes": "\u81EA\u52A8/\u667A\u80FD\u5E03\u7EBF\uFF0C\u53EF\u9650\u5B9A pass \u9884\u7B97\u3002"
+  },
+  {
+    "kind": "clean",
+    "status": "typed",
+    "parameters": [
+      "passes"
+    ],
+    "syntax": "clean \u003Cpasses\u003E",
+    "notes": "\u540E\u5904\u7406\u6E05\u7406\uFF0C\u53EF\u80FD\u51CF\u5C11\u8FC7\u5B54\u5E76\u79FB\u52A8\u8D70\u7EBF\u3002"
+  },
+  {
+    "kind": "read",
+    "status": "typed",
+    "parameters": [
+      "what",
+      "file"
+    ],
+    "syntax": "read \u003Croutes|session\u003E \u003Cfile\u003E",
+    "notes": "\u8F7D\u5165\u5DF2\u6709\u5E03\u7EBF\u6216\u4F1A\u8BDD\u7ED3\u679C\u3002"
+  },
+  {
+    "kind": "write",
+    "status": "typed",
+    "parameters": [
+      "what",
+      "file"
+    ],
+    "syntax": "write routes \u003Cfile\u003E",
+    "notes": "\u5BFC\u51FA\u5F53\u524D\u5E03\u7EBF\u51E0\u4F55\u3002"
+  },
+  {
+    "kind": "report",
+    "status": "typed",
+    "parameters": [
+      "what",
+      "file"
+    ],
+    "syntax": "report status \u003Cfile\u003E",
+    "notes": "\u5BFC\u51FA\u8FDE\u63A5\u7387\u3001\u51B2\u7A81\u3001\u8FC7\u5B54\u548C pass \u8868\u3002"
+  },
+  {
+    "kind": "output",
+    "status": "typed",
+    "parameters": [
+      "routes",
+      "status"
+    ],
+    "syntax": "write routes ...; report status ...",
+    "notes": "\u4E00\u6B65\u751F\u6210\u6700\u7EC8 .rte \u548C .sts\u3002"
+  },
+  {
+    "kind": "seed-vias",
+    "status": "unverified-syntax",
+    "parameters": [
+      "raw"
+    ],
+    "syntax": "raw lines supplied by the workflow",
+    "notes": "\u8FC7\u5B54\u89C4\u5212/\u9884\u690D\uFF1B\u672C\u673A\u5C1A\u672A\u53D6\u5F97\u9010\u9879\u53C2\u6570\u6B63\u6587\u3002"
+  },
+  {
+    "kind": "wirebond",
+    "status": "unverified-syntax",
+    "parameters": [
+      "raw"
+    ],
+    "syntax": "raw lines supplied by the workflow",
+    "notes": "\u5C01\u88C5/\u5F15\u7EBF\u952E\u5408\u5E03\u7EBF\uFF1B\u9700\u8981 APD/SiP \u8BBE\u8BA1\u4E0A\u4E0B\u6587\u3002"
+  },
+  {
+    "kind": "critic",
+    "status": "unverified-syntax",
+    "parameters": [
+      "raw"
+    ],
+    "syntax": "raw lines supplied by the workflow",
+    "notes": "\u89C4\u5219/\u8D28\u91CF\u6279\u8BC4\u68C0\u67E5\uFF1B\u5148\u7528 --raw \u56FA\u5B9A\u5B9E\u6D4B\u8BED\u6CD5\u3002"
+  },
+  {
+    "kind": "shield",
+    "status": "unverified-syntax",
+    "parameters": [
+      "raw"
+    ],
+    "syntax": "raw lines supplied by the workflow",
+    "notes": "\u5C4F\u853D\u7EBF/\u4F34\u968F\u5730\u7EBF\u5904\u7406\uFF1B\u5148\u7528 --raw\u3002"
+  },
+  {
+    "kind": "filter",
+    "status": "unverified-syntax",
+    "parameters": [
+      "raw"
+    ],
+    "syntax": "raw lines supplied by the workflow",
+    "notes": "\u6309\u7F51\u7EDC\u6216\u533A\u57DF\u8FC7\u6EE4\u5E03\u7EBF\u4F5C\u7528\u57DF\uFF1B\u5148\u7528 --raw\u3002"
+  },
+  {
+    "kind": "center",
+    "status": "unverified-syntax",
+    "parameters": [
+      "raw"
+    ],
+    "syntax": "raw lines supplied by the workflow",
+    "notes": "\u8D70\u7EBF\u5C45\u4E2D\uFF1B\u5148\u7528 --raw\u3002"
+  },
+  {
+    "kind": "spread",
+    "status": "unverified-syntax",
+    "parameters": [
+      "raw"
+    ],
+    "syntax": "raw lines supplied by the workflow",
+    "notes": "\u5E76\u884C\u7EBF/\u603B\u7EBF\u5C55\u5F00\uFF1B\u5148\u7528 --raw\u3002"
+  },
+  {
+    "kind": "testpoints",
+    "status": "unverified-syntax",
+    "parameters": [
+      "raw"
+    ],
+    "syntax": "raw lines supplied by the workflow",
+    "notes": "\u6D4B\u8BD5\u70B9\u5206\u914D\uFF1B\u5148\u7528 --raw\u3002"
+  },
+  {
+    "kind": "miter",
+    "status": "unverified-syntax",
+    "parameters": [
+      "raw"
+    ],
+    "syntax": "raw lines supplied by the workflow",
+    "notes": "\u5012\u89D2/\u659C\u63A5\u540E\u5904\u7406\uFF1B\u5148\u7528 --raw\u3002"
+  }
+]

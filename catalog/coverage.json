@@ -1,0 +1,24 @@
+{
+  "generated": "2026-11-24T13:27:12",
+  "install": "D:\\software\\Cadence\\SPB_25.1",
+  "products": 7,
+  "applications": 397,
+  "features": 103,
+  "commands": 2094,
+  "skill_functions": 1207,
+  "cli_tools": 70,
+  "formats": 25,
+  "licenses": 8,
+  "ui_menus": 39,
+  "automation_entries": 102,
+  "command_families": 448,
+  "runtime_status_entries": 17,
+  "sources": 16,
+  "application_hashes": 120,
+  "official_sources_checked": 6,
+  "notes": [
+    "commands 来自 algcmdref.tgf；部分 tgf 目标为未落盘 FAQ。",
+    "skill_functions 来自 allegro PE 字符串，只保证名称索引，不保证签名。",
+    "test_status 由实测矩阵回填；indexed 不等于已验证。"
+  ]
+}

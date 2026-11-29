@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实现状态</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--text:#e6e8ec;--muted:#9ca3af;--accent:#7cc4ff;--line:#2a2f3a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 "Microsoft YaHei","Segoe UI",sans-serif}
+.topbar{position:sticky;top:0;z-index:5;display:flex;gap:18px;padding:12px 24px;background:#0f1115ee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.topbar a{color:var(--accent);text-decoration:none}.topbar a:hover{text-decoration:underline}
+main{max-width:1080px;margin:0 auto;padding:28px 28px 80px}
+h1{font-size:2rem;line-height:1.25;margin-top:.4rem}h2{margin-top:2rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}
+a{color:var(--accent)}code{background:#202634;padding:.12em .32em;border-radius:4px}
+pre{background:#11151d;border:1px solid var(--line);padding:14px;overflow:auto;border-radius:8px}
+table{border-collapse:collapse;width:100%;margin:16px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top}
+th{background:#1e2430;text-align:left}blockquote{border-left:4px solid var(--accent);margin:16px 0;padding:4px 16px;color:var(--muted);background:#151922}
+img{max-width:100%;height:auto}
+.mermaid{overflow:auto;margin:16px 0;padding:12px;background:#11151d;border:1px solid var(--line);border-radius:8px}
+</style>
+</head>
+<body><div class="topbar">
+  <a href="../../index.html">Cadence 手册</a>
+  <a href="../../manual/00_overview/README.html">总览</a>
+  <a href="../../catalog/features.csv">功能目录</a>
+  <a href="../../evidence/results.csv">实测矩阵</a>
+</div><main><h1 id="section">实现状态</h1>
+<h2 id="section-1">已完成</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>.NET 10 解决方案</td>
+<td><code>CadenceAuto.slnx</code> 构建通过</td>
+</tr>
+<tr>
+<td>前端</td>
+<td>已移除 WPF；CLI 是唯一项目前端</td>
+</tr>
+<tr>
+<td>C++ CadenceAgent</td>
+<td>VS 2026 BuildTools 构建通过，Release exe 已复制到 CLI 输出</td>
+</tr>
+<tr>
+<td>Win32/UIA</td>
+<td>OrCAD X 主窗口截图 + 112 个 UIA 元素</td>
+</tr>
+<tr>
+<td>MaaFramework</td>
+<td><code>DirectHit → DoNothing</code> 实际执行成功</td>
+</tr>
+<tr>
+<td>多文件队列</td>
+<td><code>board_a.brd</code> + <code>board_b.brd</code> 连续执行</td>
+</tr>
+<tr>
+<td>制造产物</td>
+<td>BOM/DRC/摘要/XML/Gerber/钻孔/IPC-2581/PDF/IDX/TCFX/DML</td>
+</tr>
+<tr>
+<td>Workflow 会话与隐藏 UID</td>
+<td>21 个 xUnit 测试通过；位置变量、Warning 门禁、端口绑定和重命名均有回归覆盖</td>
+</tr>
+<tr>
+<td>CLI 工作区</td>
+<td><code>file/workflow/config/exec</code> 已实测：批量文件、创建流水线、添加工序、相对输出、连续执行</td>
+</tr>
+<tr>
+<td>产品选择</td>
+<td>自动选择列表中的最高可用档位；OrCAD X Professional Plus、Allegro Enterprise PCB Designer、Router 256U 均实测成功</td>
+</tr>
+<tr>
+<td>打开到关闭</td>
+<td><code>orcad-open-close</code>、<code>allegro-open-close</code> 从启动、选产品、等主窗口、截图到关闭全流程成功</td>
+</tr>
+<tr>
+<td>打开设计</td>
+<td><code>orcad-open-design</code> 打开 <code>board_a.brd</code>，进入 design 标签页，读取 414 个 UIA 元素，截图后关闭</td>
+</tr>
+<tr>
+<td>Router 批处理</td>
+<td><code>proof-route</code> 对 lesson1.dsn 完成 100%，unconnected=0，vias=123，产品 256U，生成 <code>.rte/.sts/.wir/.did/router-result.json</code></td>
+</tr>
+<tr>
+<td>Router 内核</td>
+<td>产品选择、<code>.do</code> 编译、进程控制、<code>.sts/.did</code> 解析、结构化结果和多文件输出统一进入 Core</td>
+</tr>
+<tr>
+<td>Router 工序</td>
+<td>setup、bus、fanout、route、smart_route、clean、read/write/report/output 已暴露；未验证语法必须 <code>--raw</code></td>
+</tr>
+<tr>
+<td>GUI CLI</td>
+<td>UIA 控件树、截图、实时 OCR、菜单弹层 OCR、模板/特征匹配、UIA/OCR/归一化点击和文本输入已实现</td>
+</tr>
+<tr>
+<td>Allegro X 实机</td>
+<td>产品选择、菜单读取与点击、File Viewer、OCR 点击、SKILL <code>skill 1+1</code> 返回 <code>2</code> 已验证</td>
+</tr>
+<tr>
+<td>OrCAD X 实机</td>
+<td>产品选择、最近设计打开、设计画布、菜单、Command 面板 Tcl 输入和输出 OCR 已验证</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-2">待完成/受限</h2>
+<ul>
+<li>完整 Cadence 菜单模板与实机覆盖受当前许可状态限制；<code>resources/menus.json</code> 目前收录 39 个顶层菜单条目。</li>
+<li>MCP/Codex 插件尚未实现，契约已定义。</li>
+<li>OrCAD X 大型设计画布的完整 UIA 树遍历可能受第三方 UI Automation Provider 性能限制；
+推荐按控件类型/名称过滤，或使用截图、OCR 和归一化坐标。</li>
+<li>当前许可端口 <code>127.0.0.1:5280</code> 未监听；CLI 制造链路仍可运行，GUI 编辑器类流程需恢复许可后做完整实机回归。</li>
+</ul>
+<h2 id="section-3">实测命令</h2>
+<pre><code class="language-powershell">dotnet build CadenceAuto.slnx
+dotnet test CadenceAuto.slnx --no-build
+dotnet run --project src\CadenceAuto.Cli -- doctor --json
+dotnet run --project src\CadenceAuto.Cli -- run pcb-manufacturing --input ... --input ... --continue-on-error
+dotnet run --project src\CadenceAuto.Cli -- run ui-window-capture --input ...
+dotnet run --project src\CadenceAuto.Cli -- run maa-window-smoke --input ...
+dotnet run --project src\CadenceAuto.Cli -- file add a.brd b.brd
+dotnet run --project src\CadenceAuto.Cli -- router create reusable-route
+dotnet run --project src\CadenceAuto.Cli -- workflow create demo
+dotnet run --project src\CadenceAuto.Cli -- workflow open demo
+dotnet run --project src\CadenceAuto.Cli -- workflow location set demo OUTPUT '${RUN_DIR}/router'
+dotnet run --project src\CadenceAuto.Cli -- workflow step add demo routing --kind plugin --plugin cadence.router --config reusable-route --bind INPUT=INPUT --bind OUTPUT=OUTPUT
+dotnet run --project src\CadenceAuto.Cli -- exec demo --continue-on-error
+</code></pre>
+</main>
+<script type="module">
+try {
+  const mermaid = (await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")).default;
+  const codeBlocks = Array.from(document.querySelectorAll("pre code.language-mermaid"));
+  codeBlocks.forEach((code) => {
+    const host = document.createElement("div");
+    host.className = "mermaid";
+    host.textContent = code.textContent;
+    code.parentElement.replaceWith(host);
+  });
+  mermaid.initialize({ startOnLoad: false, theme: "dark" });
+  await mermaid.run({ nodes: Array.from(document.querySelectorAll(".mermaid")) });
+} catch (error) {
+  console.warn("Mermaid unavailable; showing source blocks.", error);
+}
+</script>
+</body>
+</html>

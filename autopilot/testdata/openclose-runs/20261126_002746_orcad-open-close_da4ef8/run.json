@@ -1,0 +1,68 @@
+{
+  "runId": "7ec9ec91177a",
+  "profileId": "orcad-open-close",
+  "status": "Warning",
+  "startedAt": "2026-11-26T00:27:46.4359436+08:00",
+  "endedAt": "2026-11-26T00:27:51.5193225+08:00",
+  "runDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\openclose-runs\\20261126_002746_orcad-open-close_da4ef8",
+  "files": [
+    {
+      "inputPath": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+      "workDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\openclose-runs\\20261126_002746_orcad-open-close_da4ef8\\001_board_a",
+      "status": "Warning",
+      "currentStep": "select-orcad-product",
+      "startedAt": "2026-11-26T00:27:46.4506254+08:00",
+      "endedAt": "2026-11-26T00:27:51.5160788+08:00",
+      "steps": [
+        {
+          "stepId": "launch-orcad",
+          "name": "\u542F\u52A8 OrCAD X",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 4.56,
+          "message": "launched pid=16336 hwnd=1312504",
+          "artifacts": []
+        },
+        {
+          "stepId": "select-orcad-product",
+          "name": "\u9009\u62E9 OrCAD X Professional Plus",
+          "status": "Failed",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 0.46,
+          "message": "The JSON value could not be converted to CadenceAuto.Core.Models.NativeUiaElement. Path: $ | LineNumber: 0 | BytePositionInLine: 1.",
+          "artifacts": []
+        }
+      ],
+      "artifacts": []
+    }
+  ],
+  "errors": [
+    {
+      "eventId": "17cebf6c0022",
+      "runId": "7ec9ec91177a",
+      "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+      "step": "select-orcad-product",
+      "category": "version-issue",
+      "severity": "error",
+      "code": "STEP_FAILED",
+      "source": "native",
+      "message": "The JSON value could not be converted to CadenceAuto.Core.Models.NativeUiaElement. Path: $ | LineNumber: 0 | BytePositionInLine: 1.",
+      "windowTitle": null,
+      "uiaText": null,
+      "ocrText": null,
+      "screenshot": null,
+      "retryCount": 0,
+      "allowedActions": [
+        "pause-for-user",
+        "skip-file",
+        "abort-run"
+      ],
+      "chosenAction": "skip-file",
+      "resolved": false,
+      "time": "2026-11-26T00:27:51.4833362+08:00"
+    }
+  ],
+  "artifacts": []
+}

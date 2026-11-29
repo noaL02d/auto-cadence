@@ -1,0 +1,6 @@
+\t (00:00:00) qvupdate 25.1 P001 (4349869) [9/14/2025] Windows SPB 64-bit Edition
+\t (00:00:00)     Journal start - Tue Nov 24 13:01:59 2026
+\t (00:00:00)         Host=LITARIA_TX5PRO User=bikuh Pid=28896 CPUs=32
+\t (00:00:00) CmdLine= D:\software\Cadence\SPB_25.1\tools\bin\qvupdate.exe -h
+\t (00:00:00) 
+\t (00:00:00)     Journal end - Tue Nov 24 13:01:59 2026

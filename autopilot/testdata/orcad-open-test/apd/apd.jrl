@@ -1,0 +1,40 @@
+\t (00:01:32) apd 25.1 P001 (4349869) [9/14/2025] Windows SPB 64-bit Edition
+\t (00:01:32)     Journal start - Thu Nov 19 23:03:20 2026
+\t (00:01:32)         Host=LITARIA_TX5PRO User=bikuh Pid=2108 CPUs=32
+\t (00:01:32) CmdLine= D:\software\Cadence\SPB_25.1\tools\bin\allegro.exe D:\work_space\Research\Junchi Yan\cadence\_shared\samples\FullAdder\apd\fulladd.mcm
+\t (00:01:32) 
+\t (00:01:32) Loading axlcore.cxt 
+\t (00:01:32) 正在启动新设计...
+\i (00:01:32) trapsize 40883
+\i (00:01:32) trapsize 42088
+\i (00:01:32) trapsize 43365
+\i (00:01:32) trapsize 42088
+\i (00:01:32) trapsize 42955
+\i (00:01:32) trapsize 71023
+\t (00:01:32) Loading NV GPU Plugin
+\t (00:01:32) Loading apt.cxt 
+\i (00:01:33) updateport SearchPane
+\i (00:01:34) generaledit 
+\i (00:02:47) open 
+\i (00:02:56) fillin "fulladd_placed_swp.mcm"
+\t (00:02:56) Loading consmgr.cxt 
+\t (00:02:56) Loading acns_formula.cxt 
+\t (00:02:56) 正在打开现有设计...
+\i (00:04:27) fillin yes 
+\i (00:04:28) QtSignal m_dockWsQtWidgetContents m_domainSelector currentChanged
+\i (00:04:28) QtSignal m_dockWsQtWidgetContents m_domainSelector currentChanged "电气"
+\i (00:04:28) trapsize 1648
+\d (00:04:28) 设计已打开：D:/work_space/Research/Junchi Yan/cadence/_shared/samples/FullAdder/apd/fulladd_placed_swp.mcm
+\i (00:04:30) updateport SearchPane
+\i (00:04:30) generaledit 
+\i (00:06:28) skill 'load("D:/work_space/Research/Junchi Yan/cadence/_shared/scripts/cdx_probe.il")' 
+\t (00:06:28) t
+\i (00:06:28) skill 'cdxProbe("D:/work_space/Research/Junchi Yan/cadence/apd/02_SKILL/out/skill_probe_fulladd_swp.txt")' 
+\e (00:06:28) *Error* eval: undefined function - axlDBGetLayers
+\e (00:06:28) *Error* axlDBGetExtents: too few arguments (2 expected, 0 given) - nil
+\t (00:06:28) "cdxProbe wrote \"D:/work_space/Research/Junchi Yan/cadence/apd/02_SKILL/out/skill_probe_fulladd_swp.txt\""
+\i (00:23:20) exit 
+\t (00:23:20) [23:25:08.003240] Periodic Lic check successful
+[23:25:08.016544] Feature usage summary:
+[23:25:08.326527]  SiP_Layout_Bundle_1 
+\t (00:23:20)     Journal end - Thu Nov 19 23:25:08 2026

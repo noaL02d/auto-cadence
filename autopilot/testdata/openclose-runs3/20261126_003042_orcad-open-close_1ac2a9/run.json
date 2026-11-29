@@ -1,0 +1,79 @@
+{
+  "runId": "8edd8dc4a21c",
+  "profileId": "orcad-open-close",
+  "status": "Succeeded",
+  "startedAt": "2026-11-26T00:30:42.4728967+08:00",
+  "endedAt": "2026-11-26T00:30:46.2322237+08:00",
+  "runDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\openclose-runs3\\20261126_003042_orcad-open-close_1ac2a9",
+  "files": [
+    {
+      "inputPath": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+      "workDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\openclose-runs3\\20261126_003042_orcad-open-close_1ac2a9\\001_board_a",
+      "status": "Succeeded",
+      "currentStep": "close-orcad",
+      "startedAt": "2026-11-26T00:30:42.4900121+08:00",
+      "endedAt": "2026-11-26T00:30:46.2283315+08:00",
+      "steps": [
+        {
+          "stepId": "launch-orcad",
+          "name": "\u542F\u52A8 OrCAD X",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 1.33,
+          "message": "launched pid=29688 hwnd=1640726",
+          "artifacts": []
+        },
+        {
+          "stepId": "select-orcad-product",
+          "name": "\u9009\u62E9 OrCAD X Professional Plus",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 0.35,
+          "message": "selected product=OrCAD X Professional Plus",
+          "artifacts": []
+        },
+        {
+          "stepId": "wait-orcad-main",
+          "name": "\u7B49\u5F85 OrCAD X \u4E3B\u7A97\u53E3",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 1.7,
+          "message": "hwnd=852004 title=OrCAD X Professional Plus",
+          "artifacts": []
+        },
+        {
+          "stepId": "capture-orcad",
+          "name": "\u622A\u56FE OrCAD X \u4E3B\u7A97\u53E3",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 0.28,
+          "message": "captured",
+          "artifacts": [
+            "window.png"
+          ]
+        },
+        {
+          "stepId": "close-orcad",
+          "name": "\u5173\u95ED OrCAD X",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 0.06,
+          "message": "window/process closed",
+          "artifacts": []
+        }
+      ],
+      "artifacts": [
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\openclose-runs3\\20261126_003042_orcad-open-close_1ac2a9\\001_board_a\\window.png"
+      ]
+    }
+  ],
+  "errors": [],
+  "artifacts": [
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\openclose-runs3\\20261126_003042_orcad-open-close_1ac2a9\\001_board_a\\window.png"
+  ]
+}

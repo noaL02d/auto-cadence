@@ -1,0 +1,49 @@
+{
+  "runId": "8641c88bf852",
+  "profileId": "ui-window-capture",
+  "status": "Succeeded",
+  "startedAt": "2026-11-24T14:58:31.0094827+08:00",
+  "endedAt": "2026-11-24T14:58:31.5480182+08:00",
+  "runDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\ui-runs\\20261124_145831_ui-window-capture_ceec3f",
+  "files": [
+    {
+      "inputPath": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+      "workDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\ui-runs\\20261124_145831_ui-window-capture_ceec3f\\001_board_a",
+      "status": "Succeeded",
+      "currentStep": "uia-dump",
+      "startedAt": "2026-11-24T14:58:31.0285774+08:00",
+      "endedAt": "2026-11-24T14:58:31.5472465+08:00",
+      "steps": [
+        {
+          "stepId": "capture-allegro",
+          "name": "\u67E5\u627E\u5E76\u622A\u56FE Allegro \u7A97\u53E3",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 0.36,
+          "message": "hwnd=330880",
+          "artifacts": [
+            "allegro-window.png"
+          ]
+        },
+        {
+          "stepId": "uia-dump",
+          "name": "\u5BFC\u51FA UIA \u63A7\u4EF6\u6811",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 0.16,
+          "message": "uia elements=112",
+          "artifacts": []
+        }
+      ],
+      "artifacts": [
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\ui-runs\\20261124_145831_ui-window-capture_ceec3f\\001_board_a\\allegro-window.png"
+      ]
+    }
+  ],
+  "errors": [],
+  "artifacts": [
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\ui-runs\\20261124_145831_ui-window-capture_ceec3f\\001_board_a\\allegro-window.png"
+  ]
+}

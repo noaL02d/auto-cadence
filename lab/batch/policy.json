@@ -1,0 +1,81 @@
+{
+  "version": 2,
+  "defaults": {
+    "unknown_action": "click_first",
+    "capture": "unknown",
+    "max_unknown": 8,
+    "poll_ms": 600
+  },
+  "rules": [
+    {
+      "id": "license-fatal",
+      "priority": 5,
+      "match": {
+        "text": "(?i)no licenses|license error|许可证不可用|授权不可用"
+      },
+      "action": { "type": "abort" },
+      "capture": true
+    },
+    {
+      "id": "qt-product",
+      "priority": 10,
+      "match": {
+        "kind": "uia",
+        "title": "(?i)allegro",
+        "has_automation_id": "productsList"
+      },
+      "action": {
+        "type": "select_product",
+        "value": "Allegro X Designer Plus",
+        "button_text": "(?i)确定|ok|确认"
+      },
+      "capture": false
+    },
+    {
+      "id": "mfc-product",
+      "priority": 20,
+      "match": {
+        "kind": "win32",
+        "class": "#32770",
+        "has_control": "ListBox"
+      },
+      "action": {
+        "type": "select_list_item",
+        "prefix": "Allegro PCB Router 6U",
+        "button_text": "(?i)select"
+      },
+      "capture": false
+    },
+    {
+      "id": "upgrade-accept",
+      "priority": 30,
+      "match": {
+        "text": "(?i)convert|upgrade|升级|转换|更新设计|旧版本|older version"
+      },
+      "action": {
+        "type": "click_button",
+        "text": "(?i)^(是|yes|确定|ok|继续|continue|转换|convert)",
+        "index": 0
+      },
+      "capture": true
+    },
+    {
+      "id": "readonly-info",
+      "priority": 40,
+      "match": {
+        "text": "(?i)read-only|只读"
+      },
+      "action": { "type": "click_button", "index": 0 },
+      "capture": false
+    },
+    {
+      "id": "drc-warning",
+      "priority": 50,
+      "match": {
+        "text": "(?i)drc|clearance|violation"
+      },
+      "action": { "type": "click_button", "index": 0 },
+      "capture": true
+    }
+  ]
+}

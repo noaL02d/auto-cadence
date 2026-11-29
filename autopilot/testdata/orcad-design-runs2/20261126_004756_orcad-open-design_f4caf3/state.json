@@ -1,0 +1,13 @@
+{
+  "runId": "9b02ac473502",
+  "status": "Succeeded",
+  "startedAt": "2026-11-26T00:47:56.189294+08:00",
+  "endedAt": "2026-11-26T00:48:01.1288749+08:00",
+  "files": [
+    {
+      "inputPath": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+      "status": "Succeeded",
+      "workDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs2\\20261126_004756_orcad-open-design_f4caf3\\001_board_a"
+    }
+  ]
+}

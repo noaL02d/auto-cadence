@@ -1,0 +1,13 @@
+﻿{
+    "clean_count":  2,
+    "run_id":  1,
+    "config":  "route10",
+    "route_budget":  10,
+    "design":  "lesson1.dsn",
+    "status":  "sentinel",
+    "rte_sha256":  "BBD69876281F575C27DDB98F34B38106327F2FBFCC3319DF1BC12FFA299309B5",
+    "route_second":  null,
+    "mode":  "sweep",
+    "height":  null,
+    "bestwir_writes":  14
+}

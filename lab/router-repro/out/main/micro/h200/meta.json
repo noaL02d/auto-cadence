@@ -1,0 +1,13 @@
+﻿{
+    "clean_count":  2,
+    "run_id":  1,
+    "config":  "h200",
+    "route_budget":  50,
+    "design":  "micro.dsn",
+    "status":  "sentinel",
+    "rte_sha256":  "32A12511AE0240E5BDD72AB2A545B738A9CC7B8D287A4709034DA1A547E78244",
+    "route_second":  null,
+    "mode":  "micro",
+    "height":  200,
+    "bestwir_writes":  5
+}

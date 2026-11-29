@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadence GUI 自动化 CLI</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--text:#e6e8ec;--muted:#9ca3af;--accent:#7cc4ff;--line:#2a2f3a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 "Microsoft YaHei","Segoe UI",sans-serif}
+.topbar{position:sticky;top:0;z-index:5;display:flex;gap:18px;padding:12px 24px;background:#0f1115ee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.topbar a{color:var(--accent);text-decoration:none}.topbar a:hover{text-decoration:underline}
+main{max-width:1080px;margin:0 auto;padding:28px 28px 80px}
+h1{font-size:2rem;line-height:1.25;margin-top:.4rem}h2{margin-top:2rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}
+a{color:var(--accent)}code{background:#202634;padding:.12em .32em;border-radius:4px}
+pre{background:#11151d;border:1px solid var(--line);padding:14px;overflow:auto;border-radius:8px}
+table{border-collapse:collapse;width:100%;margin:16px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top}
+th{background:#1e2430;text-align:left}blockquote{border-left:4px solid var(--accent);margin:16px 0;padding:4px 16px;color:var(--muted);background:#151922}
+img{max-width:100%;height:auto}
+.mermaid{overflow:auto;margin:16px 0;padding:12px;background:#11151d;border:1px solid var(--line);border-radius:8px}
+</style>
+</head>
+<body><div class="topbar">
+  <a href="../../index.html">Cadence 手册</a>
+  <a href="../../manual/00_overview/README.html">总览</a>
+  <a href="../../catalog/features.csv">功能目录</a>
+  <a href="../../evidence/results.csv">实测矩阵</a>
+</div><main><h1 id="cadence-gui-cli">Cadence GUI 自动化 CLI</h1>
+<p>本项目没有自己的图形前端。本页的“GUI”指的是被自动化的 Cadence 产品窗口。</p>
+<p><code>cadence-auto gui</code> 直接调用 <code>CadenceAgent.exe</code>、Windows UI Automation 和
+MaaFramework 视觉识别，不依赖固定屏幕坐标。窗口标题、DPI、窗口大小和菜单位置
+都可以在运行时变化。</p>
+<h2 id="section">识别顺序</h2>
+<ol>
+<li>UI Automation：按名称、AutomationId、控件类型和可编辑属性定位标准控件。</li>
+<li>OCR：识别当前窗口及同一进程的菜单/弹层文字，返回实时识别框。</li>
+<li>模板/特征匹配：对自绘图标使用 <code>TemplateMatch</code> 或对尺寸变化更稳健的
+<code>FeatureMatch</code>。</li>
+<li>归一化点击：所有坐标均按当前窗口客户区重新计算。</li>
+</ol>
+<h2 id="section-1">选择窗口</h2>
+<pre><code class="language-powershell">cadence-auto gui windows
+cadence-auto gui windows --filter Allegro
+cadence-auto gui tree --target allegro --type MenuItem
+cadence-auto gui tree --target orcadx --type Edit
+</code></pre>
+<p><code>--target</code> 支持 <code>orcadx</code>、<code>capture</code>、<code>allegro</code>、<code>router</code>、<code>cadence</code>。
+也可以使用 <code>--process</code>、<code>--title</code>、<code>--hwnd</code> 精确选择。</p>
+<h2 id="gui">读取 GUI</h2>
+<pre><code class="language-powershell"># 窗口信息、截图、UIA 控件树和 OCR
+cadence-auto gui inspect --target allegro --out allegro.png --ocr
+
+# 只导出 UIA 树
+cadence-auto gui tree --target allegro --type MenuItem --json
+
+# 读取 OCR 文本
+cadence-auto gui ocr --target orcadx --text &quot;invalid command&quot;
+cadence-auto gui ocr --target orcadx --roi 0,0,1200,1000
+</code></pre>
+<p>UIA 输出包含控件类型、名称、AutomationId、值、位置、焦点、可调用、可编辑和
+选中状态。CAD 设计画布很大时，使用 <code>--type</code> 或 <code>--name</code> 限制查询范围。</p>
+<h2 id="section-2">点击</h2>
+<pre><code class="language-powershell"># 通过 UIA 文字、AutomationId 或控件类型点击
+cadence-auto gui click --target allegro --name &quot;^File$&quot; --type MenuItem
+cadence-auto gui click --target orcadx --name &quot;^OK$&quot; --type Button
+
+# 打开顶层菜单。Qt/MFC 菜单优先使用真实 Alt+助记键
+cadence-auto gui menu --target allegro --name File
+
+# OCR 定位后点击。适用于自绘控件和菜单弹层
+cadence-auto gui click-text --target allegro --text &quot;^File Viewer&quot;
+
+# 模板/特征匹配后点击
+cadence-auto gui click-image --target allegro --template controls\ok.png --mode feature
+
+# 当前客户区内的归一化坐标
+cadence-auto gui click --target allegro --x 0.5 --y 0.25
+</code></pre>
+<h2 id="section-3">输入命令</h2>
+<p>Allegro PCB Editor：</p>
+<pre><code class="language-powershell">cadence-auto gui skill --target allegro --expr &quot;1+1&quot;
+cadence-auto gui skill --target allegro --file .\scripts\check.il
+
+# 从命令面板标题定位其后的可编辑输入行
+cadence-auto gui skill --target allegro --focus-after-id &quot;SPBCommandPrompt&quot; `
+  --focus-type Edit --focus-editable --expr &quot;axlVersion('version)&quot;
+</code></pre>
+<p>OrCAD X Layout 使用 Tcl 命令面板。先展开 <code>Command</code> 面板，或用归一化坐标聚焦：</p>
+<pre><code class="language-powershell">cadence-auto gui tcl --target orcadx --x 0.12 --y 0.695 --text &quot;puts HELLO_CODEX&quot;
+cadence-auto gui command --target orcadx --text &quot;some command&quot; [--no-enter]
+</code></pre>
+<p><code>input --text</code> 只输入文本，不自动回车；<code>command</code> 默认输入并回车。</p>
+<h2 id="section-4">交互模式</h2>
+<pre><code class="language-powershell">cadence-auto gui shell --target allegro
+</code></pre>
+<p>会话状态保留当前目标。常用行内命令：</p>
+<pre><code class="language-text">tree --type MenuItem
+click --name &quot;^File$&quot;
+ocr --text &quot;Route&quot;
+skill --expr &quot;1+1&quot;
+target orcadx
+quit
+</code></pre>
+<h2 id="section-5">视觉模型</h2>
+<p>OCR 使用 MaaCommonAssets 的 PP-OCR v4 英文识别模型。模型可由以下脚本重新安装：</p>
+<pre><code class="language-powershell">.\tools\install-ocr-models.ps1
+</code></pre>
+<p>模板文件放在 <code>resources/vision/templates/</code>。在相同 DPI 下使用
+<code>TemplateMatch</code>，窗口大小/缩放可能变化时优先使用 <code>FeatureMatch</code>。对于文字菜单，
+优先使用 OCR 或 UIA。</p>
+<h2 id="section-6">已验证</h2>
+<p>2026-11-27 在本机 SPB 25.1 完成：</p>
+<ul>
+<li>Allegro Enterprise PCB Designer 产品框读取和自动选择。</li>
+<li>OrCAD X Professional Plus 产品框读取、选择和主窗口启动。</li>
+<li>两个产品的菜单树读取、Alt+助记键打开、UIA 子菜单点击。</li>
+<li>截图、实时 OCR、OCR 文字点击、菜单弹层 OCR。</li>
+<li>Allegro <code>skill 1+1</code> 执行并返回 <code>2</code>。</li>
+<li>OrCAD X Tcl 命令 <code>puts HELLO_CODEX</code> 执行，并从日志 OCR 读回结果。</li>
+<li>OrCAD X 最近设计通过 OCR 点击打开，设计画布与 Constraints 面板可读取。</li>
+</ul>
+</main>
+<script type="module">
+try {
+  const mermaid = (await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")).default;
+  const codeBlocks = Array.from(document.querySelectorAll("pre code.language-mermaid"));
+  codeBlocks.forEach((code) => {
+    const host = document.createElement("div");
+    host.className = "mermaid";
+    host.textContent = code.textContent;
+    code.parentElement.replaceWith(host);
+  });
+  mermaid.initialize({ startOnLoad: false, theme: "dark" });
+  await mermaid.run({ nodes: Array.from(document.querySelectorAll(".mermaid")) });
+} catch (error) {
+  console.warn("Mermaid unavailable; showing source blocks.", error);
+}
+</script>
+</body>
+</html>

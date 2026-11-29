@@ -1,0 +1,5 @@
+Switch 'h' is invalid.
+Valid switches: [sbodtxncm]
+
+Error(s) detected while creating feedback files.
+See genfeed.log for details.

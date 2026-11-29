@@ -1,0 +1,56 @@
+
+Command line arguments for idx_in: 
+    Translates design outline and component placement information from IDX 
+    for use in an electrical design. You can import data into a 
+    new design or into an existing design.
+
+    For additional information, see the Transferring Logic Design Data user guide
+    in your documentation set.
+
+    Any error or warning messages are stored in the idx_in.log file.
+
+idx_in <idx data file> [-i <input design>] [-o <output design>] 
+
+
+    OPTIONAL ARGUMENTS        
+
+        [-i <input design>]
+              The name of the input design database to be updated by import. If no
+	        output name is given the input design is overwritten.
+              Default: <drawing_name>.brd 
+
+        [-o <output design>]
+              The name of the output design database to be created/updated by idx_in. 
+              Default: <drawing_name>.brd
+       
+    REQUIRED ARGUMENTS:
+        <idx data file>
+              Name of the IDX Data File.  
+             
+EXAMPLES:
+
+- This command creates or updates the in_test board file by reading the IDX file
+  test.idx. 
+
+	idx_in "C:\Example\test.idx" -i in_test.brd -o out_test.brd
+	idx_in "C:\Example\test.idx" -i in_test.brd
+
+
+
+Standard command line arguments:
+
+	[-help]
+		- This information
+	[-version]
+		- Program prints its version and exits
+	[-versionLong]
+		- Program prints its long version (if available) and exits
+
+Legend:
+	[...] - optional argument
+	<...> - provide indicated data. Typically a filename.
+	|     - provide one of these arguments. Example -j|-o 
+	...   - required argument
+	-$    - most Allegro programs accept this argument which means
+		do not prompt for missing command line arguments
+

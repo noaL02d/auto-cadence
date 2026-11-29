@@ -1,0 +1,13 @@
+Switch 'h' is invalid.
+Valid switches: [fsdco]
+ERROR: Invalid program arguments.
+Terminating program.
+
+
+Number of updated symbols: 0.
+Number of failed symbols:  0 
+Number of skipped symbols: 0 
+
+
+sym_3d_update_complete.
+

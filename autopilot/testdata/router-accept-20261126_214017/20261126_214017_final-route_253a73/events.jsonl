@@ -1,0 +1,40 @@
+{
+  "eventId": "7d57a861f2",
+  "runId": "1bfcc9205e48",
+  "file": null,
+  "step": null,
+  "kind": "run-started",
+  "message": "Router 256U Final :: 1 file(s)",
+  "time": "2026-11-26T21:40:17.9838386+08:00",
+  "error": null
+}
+{
+  "eventId": "872c364a77",
+  "runId": "1bfcc9205e48",
+  "file": "D:\\software\\Cadence\\SPB_25.1\\share\\specctra\\tutorial\\lesson1.dsn",
+  "step": null,
+  "kind": "file-started",
+  "message": "file started",
+  "time": "2026-11-26T21:40:17.9970216+08:00",
+  "error": null
+}
+{
+  "eventId": "8122aba652",
+  "runId": "1bfcc9205e48",
+  "file": "D:\\software\\Cadence\\SPB_25.1\\share\\specctra\\tutorial\\lesson1.dsn",
+  "step": null,
+  "kind": "file-finished",
+  "message": "Succeeded",
+  "time": "2026-11-26T21:40:22.2340247+08:00",
+  "error": null
+}
+{
+  "eventId": "840a1c8aa2",
+  "runId": "1bfcc9205e48",
+  "file": null,
+  "step": null,
+  "kind": "run-finished",
+  "message": "Succeeded",
+  "time": "2026-11-26T21:40:22.2352742+08:00",
+  "error": null
+}

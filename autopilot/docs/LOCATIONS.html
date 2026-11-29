@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflow 位置变量与插件端口</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--text:#e6e8ec;--muted:#9ca3af;--accent:#7cc4ff;--line:#2a2f3a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 "Microsoft YaHei","Segoe UI",sans-serif}
+.topbar{position:sticky;top:0;z-index:5;display:flex;gap:18px;padding:12px 24px;background:#0f1115ee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.topbar a{color:var(--accent);text-decoration:none}.topbar a:hover{text-decoration:underline}
+main{max-width:1080px;margin:0 auto;padding:28px 28px 80px}
+h1{font-size:2rem;line-height:1.25;margin-top:.4rem}h2{margin-top:2rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}
+a{color:var(--accent)}code{background:#202634;padding:.12em .32em;border-radius:4px}
+pre{background:#11151d;border:1px solid var(--line);padding:14px;overflow:auto;border-radius:8px}
+table{border-collapse:collapse;width:100%;margin:16px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top}
+th{background:#1e2430;text-align:left}blockquote{border-left:4px solid var(--accent);margin:16px 0;padding:4px 16px;color:var(--muted);background:#151922}
+img{max-width:100%;height:auto}
+.mermaid{overflow:auto;margin:16px 0;padding:12px;background:#11151d;border:1px solid var(--line);border-radius:8px}
+</style>
+</head>
+<body><div class="topbar">
+  <a href="../../index.html">Cadence 手册</a>
+  <a href="../../manual/00_overview/README.html">总览</a>
+  <a href="../../catalog/features.csv">功能目录</a>
+  <a href="../../evidence/results.csv">实测矩阵</a>
+</div><main><h1 id="workflow">Workflow 位置变量与插件端口</h1>
+<p>Workflow 的 <code>locations</code> 定义命名路径，Plugin manifest 定义输入输出端口，步骤通过
+<code>bindings</code> 把位置变量传给端口。</p>
+<pre><code class="language-json">{
+  &quot;locations&quot;: {
+    &quot;OUTPUT&quot;: &quot;${RUN_DIR}/router&quot;,
+    &quot;ROUTED_RTE&quot;: &quot;${OUTPUT}/final.rte&quot;
+  },
+  &quot;steps&quot;: [
+    {
+      &quot;id&quot;: &quot;autoroute&quot;,
+      &quot;name&quot;: &quot;Autoroute&quot;,
+      &quot;kind&quot;: &quot;plugin&quot;,
+      &quot;plugin&quot;: &quot;cadence.router&quot;,
+      &quot;config&quot;: &quot;router-autoroute&quot;,
+      &quot;bindings&quot;: {
+        &quot;INPUT&quot;: &quot;INPUT&quot;,
+        &quot;OUTPUT&quot;: &quot;OUTPUT&quot;
+      }
+    }
+  ]
+}
+</code></pre>
+<h2 id="section">系统变量</h2>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INPUT</code></td>
+<td>文件选择器中的当前输入文件，完整绝对路径，只读</td>
+</tr>
+<tr>
+<td><code>RUN_DIR</code></td>
+<td>当前文件的隔离运行目录，完整绝对路径</td>
+</tr>
+<tr>
+<td><code>RUN_ID</code></td>
+<td>当前运行 ID</td>
+</tr>
+<tr>
+<td><code>WORKFLOW_DIR</code></td>
+<td>workflow 文件所在目录</td>
+</tr>
+</tbody>
+</table>
+<p>批量选择多个文件时，每个文件分别执行一次 workflow，每轮 <code>INPUT</code> 指向当前文件。</p>
+<h2 id="section-1">表达式</h2>
+<p>位置变量可以引用其他位置变量，声明顺序无关：</p>
+<pre><code class="language-json">{
+  &quot;BOARD_DIR&quot;: &quot;${parent(INPUT)}&quot;,
+  &quot;OUTPUT&quot;: &quot;${BOARD_DIR}/output/${stem(INPUT)}&quot;,
+  &quot;ROUTER_WORK&quot;: &quot;${OUTPUT}/routing&quot;
+}
+</code></pre>
+<p>支持：</p>
+<pre><code class="language-text">${NAME}
+${parent(NAME)}
+${filename(NAME)}
+${stem(NAME)}
+${join(NAME, 'literal', ...)}
+</code></pre>
+<p>所有位置变量展开后必须是绝对路径，并自动经过规范化。<code>&quot;./output&quot;</code> 和 <code>&quot;../output&quot;</code> 不能作为
+完整位置值；应从 <code>INPUT</code>、<code>RUN_DIR</code> 或其他绝对位置派生。</p>
+<p>运行时可以临时覆盖位置变量，不修改 workflow 文件：</p>
+<pre><code class="language-powershell">cadence-auto exec board-flow `
+  --location 'OUTPUT=D:\results\${RUN_ID}\router'
+</code></pre>
+<p><code>INPUT</code>、<code>RUN_DIR</code>、<code>RUN_ID</code>、<code>WORKFLOW_DIR</code> 是保留变量，不能被覆盖。</p>
+<h2 id="plugin">Plugin 端口</h2>
+<p>Plugin manifest 声明端口类型：</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;cadence.router&quot;,
+  &quot;runner&quot;: &quot;router&quot;,
+  &quot;configKind&quot;: &quot;router&quot;,
+  &quot;inputs&quot;: {
+    &quot;INPUT&quot;: {
+      &quot;kind&quot;: &quot;file&quot;,
+      &quot;format&quot;: &quot;specctra-dsn&quot;,
+      &quot;extensions&quot;: [&quot;.dsn&quot;],
+      &quot;required&quot;: true
+    }
+  },
+  &quot;outputs&quot;: {
+    &quot;OUTPUT&quot;: {
+      &quot;kind&quot;: &quot;directory&quot;,
+      &quot;required&quot;: true
+    }
+  }
+}
+</code></pre>
+<p>检查文件类型时使用 Plugin 声明的扩展名。扩展名不匹配只产生 Warning，不代表文件内容一定不兼容；
+最终仍由 Plugin 在执行时验证。</p>
+<h2 id="warning-error">Warning 与 Error</h2>
+<table>
+<thead>
+<tr>
+<th>显示</th>
+<th>含义</th>
+<th>默认行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>W V001</code></td>
+<td>位置变量未定义</td>
+<td>阻止，可忽略</td>
+</tr>
+<tr>
+<td><code>E V001</code></td>
+<td>变量依赖循环</td>
+<td>始终阻止</td>
+</tr>
+<tr>
+<td><code>W F001</code></td>
+<td>文件后缀与 Plugin 输入类型不匹配</td>
+<td>阻止，可忽略</td>
+</tr>
+<tr>
+<td><code>W V002</code></td>
+<td>必需输入目录不存在</td>
+<td>阻止，可忽略</td>
+</tr>
+<tr>
+<td><code>W P001</code></td>
+<td>Plugin 必需端口未绑定</td>
+<td>阻止，可忽略</td>
+</tr>
+<tr>
+<td><code>W F002</code></td>
+<td>文件与目录类型不匹配</td>
+<td>阻止，可忽略</td>
+</tr>
+<tr>
+<td><code>E V002</code></td>
+<td>目录无法创建</td>
+<td>始终阻止</td>
+</tr>
+<tr>
+<td><code>E V003</code></td>
+<td>位置变量名称重复或使用保留名</td>
+<td>始终阻止</td>
+</tr>
+<tr>
+<td><code>E V004</code></td>
+<td>表达式无法解析或结果不是绝对路径</td>
+<td>始终阻止</td>
+</tr>
+</tbody>
+</table>
+<p>忽略 Warning：</p>
+<pre><code class="language-powershell">cadence-auto exec board-flow --ignore-warning F001
+cadence-auto config set ignoreWarnings F001,V001
+cadence-auto workflow ignore-warning board-flow F001
+</code></pre>
+<p>Error 不能被忽略。</p>
+<p><code>--ignore-warning</code> 只影响当前调用；<code>config ignoreWarnings</code> 影响当前 CLI 工作区；workflow
+自己的 <code>validation.ignoreWarnings</code> 随 workflow 保存。</p>
+<h2 id="section-2">查看</h2>
+<pre><code class="language-powershell">cadence-auto workflow view board-flow
+cadence-auto workflow view board-flow warnings
+cadence-auto workflow warnings board-flow
+cadence-auto plugin view cadence.router
+</code></pre>
+<p><code>workflow view</code> 同时显示声明表达式、解析后的绝对路径、Plugin 端口绑定和全部校验问题。
+实际运行时，<code>run.json</code> 的每个文件结果还会记录 <code>resolvedLocations</code> 和
+<code>resolvedBindings</code>，便于复盘本轮到底使用了哪些路径。</p>
+</main>
+<script type="module">
+try {
+  const mermaid = (await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")).default;
+  const codeBlocks = Array.from(document.querySelectorAll("pre code.language-mermaid"));
+  codeBlocks.forEach((code) => {
+    const host = document.createElement("div");
+    host.className = "mermaid";
+    host.textContent = code.textContent;
+    code.parentElement.replaceWith(host);
+  });
+  mermaid.initialize({ startOnLoad: false, theme: "dark" });
+  await mermaid.run({ nodes: Array.from(document.querySelectorAll(".mermaid")) });
+} catch (error) {
+  console.warn("Mermaid unavailable; showing source blocks.", error);
+}
+</script>
+</body>
+</html>

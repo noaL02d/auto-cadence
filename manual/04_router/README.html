@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allegro PCB Router / SPECCTRA</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--text:#e6e8ec;--muted:#9ca3af;--accent:#7cc4ff;--line:#2a2f3a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 "Microsoft YaHei","Segoe UI",sans-serif}
+.topbar{position:sticky;top:0;z-index:5;display:flex;gap:18px;padding:12px 24px;background:#0f1115ee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.topbar a{color:var(--accent);text-decoration:none}.topbar a:hover{text-decoration:underline}
+main{max-width:1080px;margin:0 auto;padding:28px 28px 80px}
+h1{font-size:2rem;line-height:1.25;margin-top:.4rem}h2{margin-top:2rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}
+a{color:var(--accent)}code{background:#202634;padding:.12em .32em;border-radius:4px}
+pre{background:#11151d;border:1px solid var(--line);padding:14px;overflow:auto;border-radius:8px}
+table{border-collapse:collapse;width:100%;margin:16px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top}
+th{background:#1e2430;text-align:left}blockquote{border-left:4px solid var(--accent);margin:16px 0;padding:4px 16px;color:var(--muted);background:#151922}
+img{max-width:100%;height:auto}
+.mermaid{overflow:auto;margin:16px 0;padding:12px;background:#11151d;border:1px solid var(--line);border-radius:8px}
+</style>
+</head>
+<body><div class="topbar">
+  <a href="../../index.html">Cadence 手册</a>
+  <a href="../../manual/00_overview/README.html">总览</a>
+  <a href="../../catalog/features.csv">功能目录</a>
+  <a href="../../evidence/results.csv">实测矩阵</a>
+</div><main><h1 id="allegro-pcb-router-specctra">Allegro PCB Router / SPECCTRA</h1>
+<blockquote>
+<p>适用范围：Cadence OrCAD X / Allegro X 25.1（SPB_25.1）。本文的“实测”只代表本机在记录日期可达的状态；许可服务停止时，已有成功记录与当前 blocked 状态分开标注。</p>
+</blockquote>
+<h2 id="section">产品定位</h2>
+<p>Router 负责把已放置的 PCB 设计转换成扇出、走线和清理结果。它使用 SPECCTRA 的 DSN/DO/RTE/SES/WIR 交换体系，与 PCB Editor 的 <code>.brd</code> 数据库分工明确。</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>产品组</td>
+<td>Allegro PCB Router / SPECCTRA</td>
+</tr>
+<tr>
+<td>主要入口</td>
+<td><code>tools/bin/32bit/specctra.exe；apr.exe 为引擎</code></td>
+</tr>
+<tr>
+<td>安装根</td>
+<td><code>D:\software\Cadence\SPB_25.1</code></td>
+</tr>
+<tr>
+<td>典型证据</td>
+<td><a href="../../evidence/screenshots/router/board1_after.png">路由结果截图</a>；2026-11-26 的 256U 全链路结果见 <a href="../../autopilot/evidence/router-lesson1/README.html">autopilot router-lesson1</a>。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-1">启动与许可门禁</h2>
+<p>Router 启动器有 24 个产品档位。2026-11-26 通过 <code>specctra.exe design.dsn -do router.do -quit</code> 复测，UIA 实时枚举到 <code>Allegro PCB Router 256U L with ADV and DFM Option and HP Option</code>，选中后完成 setup → bus → fanout → route → clean，Cadence 在 <code>.did</code> 中记录了实际产品。当前可据此区分“列表可见”和“该档位实际跑通”。</p>
+<p>启动器弹出的产品列表是<strong>当前 license 文件允许签出的档位</strong>，不是软件全部功能清单。自动化不要用“可执行文件存在”推断可运行；应先枚举产品框，再记录实际选择项和错误。</p>
+<h2 id="section-2">数据模型</h2>
+<p>Router 对象是设计、层、网络、连接、规则、guide、via 和 pass 统计。<code>.dsn</code> 是输入，<code>.do</code> 是批处理脚本，<code>.rte/.ses</code> 是回灌结果，<code>.sts/.wir</code> 是状态与检查点。</p>
+<h2 id="section-3">功能模块</h2>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>作用</th>
+<th>输入</th>
+<th>输出</th>
+<th>注意事项</th>
+<th>实测状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Router 产品选择</td>
+<td>选择 Router 容量/选项档位</td>
+<td>许可产品列表</td>
+<td>Router 会话</td>
+<td>容量档位限制层数/引脚；自动化需固定选择项</td>
+<td>verified</td>
+</tr>
+<tr>
+<td>DSN 导入</td>
+<td>读取 SPECCTRA 设计与层映射</td>
+<td>.dsn、规则、器件/网络</td>
+<td>Router 内部设计</td>
+<td>OrCAD 的 .dsn 不是 SPECCTRA .dsn；必须由 PCB Editor 导出</td>
+<td>verified</td>
+</tr>
+<tr>
+<td>Setup / Rule / Grid</td>
+<td>设置线宽、间距、单位和布线网格</td>
+<td>.do、clearance/width/grid</td>
+<td>Router 内部规则</td>
+<td>规则改变后会影响扇出、过孔和布线通道</td>
+<td>verified</td>
+</tr>
+<tr>
+<td>Bus</td>
+<td>总线预布；随装教程提供 diagonal 模式</td>
+<td>网络分组、总线方向</td>
+<td>总线 guide/走线、Bus pass</td>
+<td>会改变后续 Route 的起点和冲突分布</td>
+<td>verified</td>
+</tr>
+<tr>
+<td>Fanout</td>
+<td>为高密度器件生成扇出和过孔</td>
+<td>器件、网络、via/grid 规则</td>
+<td>fanout 走线、via、状态</td>
+<td>Fanout 可能占用通道；先看未连接数</td>
+<td>verified</td>
+</tr>
+<tr>
+<td>Route passes</td>
+<td>按 guide/assign/push 迭代减少冲突</td>
+<td>DSN、规则、pass 次数</td>
+<td>RTE/WIR、pass 报告</td>
+<td>pass 是协商式收敛，不是一次成功</td>
+<td>verified</td>
+</tr>
+<tr>
+<td>Clean</td>
+<td>减少过孔、整理走线并修复可清理问题</td>
+<td>已布线设计</td>
+<td>清理后的 WIR/RTE</td>
+<td>Clean 也可能产生 Fail；检查最终 STS</td>
+<td>verified</td>
+</tr>
+<tr>
+<td>Testpoints/Miter/Shield/Spread</td>
+<td>测试点、倒角、屏蔽和线距扩散</td>
+<td>后处理规则</td>
+<td>后处理走线与报告</td>
+<td>后处理可能破坏已满足的规则；逐项回归 DRC</td>
+<td>partial</td>
+</tr>
+<tr>
+<td>RTE/SES 回灌</td>
+<td>把布线结果交回 PCB Editor</td>
+<td>Router 结果、层映射</td>
+<td>.rte/.ses、回灌后的 .brd</td>
+<td>回灌前保留基线；检查网络/层/过孔映射</td>
+<td>verified</td>
+</tr>
+<tr>
+<td>do 脚本与状态文件</td>
+<td>无界面回放扇出/布线/清理流程</td>
+<td>.do、DSN、产品选择</td>
+<td>.sts/.wir/.rte、stdout</td>
+<td>用 -quit；产品选择框需预处理；超时和失败要保留</td>
+<td>verified</td>
+</tr>
+<tr>
+<td>结构化批处理</td>
+<td>编译阶段、执行、解析 pass 和产品</td>
+<td>RouterPlan、DSN</td>
+<td>router-result.json、run.json、events.jsonl</td>
+<td>未知语法必须显式 raw，不能猜测</td>
+<td>verified</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-4">主要输入与输出</h2>
+<p>输入：PCB Editor 导出的 SPECCTRA <code>.dsn</code>、层映射、规则和 <code>.do</code>。输出：<code>.rte/.ses</code>、pass 表、SS/STS 报告和回灌后的板级布线。</p>
+<h2 id="section-5">注意事项</h2>
+<p>DSN 扩展名与 Capture <code>.dsn</code> 冲突；不要把原理图数据库直接喂给 Router。自动布线完成后必须回灌并重新跑 DRC。</p>
+<h2 id="section-6">自动化入口</h2>
+<ul>
+<li>GUI：以原生窗口标题和控件树定位；Qt 与 MFC 对话框的控件树质量不同，AX 不可用时用截图+坐标兜底。</li>
+<li>CLI：<code>cadence-auto router</code> 已把产品选择、阶段编译、执行、状态解析和错误事件接入共享 Core；完整命令见 <a href="../../autopilot/docs/ROUTER_CLI.html">Router CLI</a>。</li>
+<li>SKILL：适用于 PCB Editor/APD 等共享 Allegro 引擎的会话；返回值类型要用 <code>%L</code> 输出。</li>
+</ul>
+<h2 id="section-7">相关页面</h2>
+<ul>
+<li><a href="../00_overview/README.html">总览与架构</a></li>
+<li><a href="../00_overview/file-formats.html">文件格式</a></li>
+<li><a href="../10_automation/README.html">自动化总览</a></li>
+</ul>
+</main>
+<script type="module">
+try {
+  const mermaid = (await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")).default;
+  const codeBlocks = Array.from(document.querySelectorAll("pre code.language-mermaid"));
+  codeBlocks.forEach((code) => {
+    const host = document.createElement("div");
+    host.className = "mermaid";
+    host.textContent = code.textContent;
+    code.parentElement.replaceWith(host);
+  });
+  mermaid.initialize({ startOnLoad: false, theme: "dark" });
+  await mermaid.run({ nodes: Array.from(document.querySelectorAll(".mermaid")) });
+} catch (error) {
+  console.warn("Mermaid unavailable; showing source blocks.", error);
+}
+</script>
+</body>
+</html>

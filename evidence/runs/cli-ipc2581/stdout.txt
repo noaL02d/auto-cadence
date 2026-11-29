@@ -1,0 +1,46 @@
+
+Warning: Layer mapping settings were not found, the default settings will be used.
+
+
+Collecting net list ...
+
+
+
+Collecting padstack defintions ...
+
+
+
+Collecting package defintions ...
+
+
+
+Collecting BOM items ...
+
+
+
+Property configuration file: 
+IPC2581 file: design_ipc2581.xml
+IPC2581 version: IPC2581-B
+BRD file: D:/work_space/Research/Junchi Yan/cadence/evidence/runs/cli-ipc2581/design.brd
+IPC2581 units: INCH
+Global package pin1 orientation: OTHER
+Default symbol height: 0.15
+Export drill information?: NO
+Export backdrill information?: NO
+Export BOM information?: YES
+Export component descriptions?: NO
+Export component packages?: YES
+Export land patterns?: NO
+Export device descriptions?: YES
+Export net list?: YES
+Export hierarchical layer/stack instance?: YES
+Export Outer Copper Layers?: YES
+Export Inner Layers?: YES
+Export Documentation Layers?: NO
+Export Miscellaneous Image Layers?: NO
+Export SolderMask/SolderPaste Legend Layers?: YES
+Export vector text?: NO
+Export cavities?: NO
+Export padstack definitions?: YES
+Export zip file?: NO
+a2ipc2581 complete.

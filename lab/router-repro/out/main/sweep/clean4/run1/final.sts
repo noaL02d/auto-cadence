@@ -1,0 +1,45 @@
+#Allegro PCB Router v25-1-0 made 2025/08/25 at 12:48:59
+#Host 
+#ROUTING STATUS <<< .\design.dsn >>>
+Start  Time: Report Time: Thu Nov 26 21:35:34 2026
+
+Nets         =       72   Connections         =      243
+Current Wire =      322   Reroute wires       =      322
+Completion   =  100.00%   Unconnections       =        0
+| ROUTING HISTORY ================================================================
+|     Pass     |   Conflicts |    |     |     |     |    |Red|      CPU Time     |
+|   Name   |No.| Cross| Clear|Fail|Unrte| Vias|XTalk|Len.| % |  Pass   |  Total  |
+|----------+---+------+------+----+-----+-----+-----+----+---+---------+---------|
+| Fanout   |  1|     0|     0|   0|  203|  197|    0|   0|   |  0:00:01|  0:00:01|
+| Route    |  2|   425|   111|   0|    0|  201|    0|   0|  0|  0:00:00|  0:00:01|
+| Route    |  3|   100|    87|   0|    0|  219|    0|   0| 65|  0:00:00|  0:00:01|
+| Route    |  4|    64|    56|   1|    0|  228|    0|   0| 35|  0:00:01|  0:00:02|
+| Route    |  5|     3|     1|   0|    0|  221|    0|   0| 96|  0:00:01|  0:00:03|
+| Route    |  6|     0|     0|   0|    0|  223|    0|   0|100|  0:00:00|  0:00:03|
+| Clean    |  7|     0|     0|   0|    0|  202|    0|   0|   |  0:00:01|  0:00:04|
+| Clean    |  8|     0|     0|   0|    0|  194|    0|   0|   |  0:00:00|  0:00:04|
+| Clean    |  9|     0|     0|   0|    0|  195|    0|   0|   |  0:00:01|  0:00:05|
+| Clean    | 10|     0|     0|   0|    0|  193|    0|   0|   |  0:00:00|  0:00:05|
+| Conflicts between polygon wires and fixed objects:   0
+| Stub Violations:   0
+| Net Order Violations:   0
+| Diffpair Uncoupled Length Violations:   0
+| Diffpair Phase Tolerance  Violations:   0
+| Total layerset violations:   0
+| Total layerset violations (exclude Fanout/Stagger/XNet Short side):   0
+# Overall Routing Time:  0:00:05
+#WIRING STATISTICS================================================================
+ PCB Area=10660000.000  EIC=35  Area/EIC=304571.429
+ Components=24  SMDs=20
+ Signal Layers=4 Power Layers=2
+ Wire Junctions=101, at vias=47  Total Vias=193
+ Conflicts=0   Crossovers=0, Clearances=0, Crosstalk=0, Length=0
+ Manhattan length=220206.000  Horizontal=147406.682  Vertical=72799.318
+ Routed length=234181.000  Horizontal=148175.000  Vertical=86006.000
+ Ratio Actual / Manhattan= 1.0635
+ Unconnected length=    0.000  Horizontal=    0.000  Vertical=    0.000
+ Layer Direct Pins Vias  TJs Conflicts  Length  Horizontal  Vertical 
+ SIGNAL_1  Horz   378  189   24       0  74288.000 59095.000 15193.000
+ SIGNAL_2  Vert   205  189   24       0  79897.000 50822.000 29075.000
+ SIGNAL_3  Horz   205   76    3       0  33005.000 24513.000  8492.000
+ SIGNAL_4  Vert   229   76    3       0  46991.000 13745.000 33246.000

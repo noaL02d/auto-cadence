@@ -1,0 +1,40 @@
+﻿menu_id,application,top_menu,function_family,capture_status,evidence_id
+UI-001,Capture.exe,File,工程/设计/导入导出/打印,manual-index,E-UI-INDEX
+UI-002,Capture.exe,Edit,对象编辑、查找、属性,manual-index,E-UI-INDEX
+UI-003,Capture.exe,View,缩放、页、网格、工具栏,manual-index,E-UI-INDEX
+UI-004,Capture.exe,Place,器件、线、总线、层次块、端口,manual-index,E-UI-INDEX
+UI-005,Capture.exe,Design,设计规则、网表、注释、变体,manual-index,E-UI-INDEX
+UI-006,Capture.exe,Tools,ERC、脚本、CIS、交叉探测,manual-index,E-UI-INDEX
+UI-007,Capture.exe,Reports,BOM、DRC、工程报告,manual-index,E-UI-INDEX
+UI-008,Capture.exe,Window/Help,窗口与帮助,manual-index,E-UI-INDEX
+UI-009,pspice.exe,File/Edit/View,工程、模型、波形、视图,manual-index,E-UI-INDEX
+UI-010,pspice.exe,PSpice,仿真配置、运行、网表、高级分析,manual-index,E-UI-INDEX
+UI-011,pspice.exe,Trace/Plot,波形、测量、坐标轴,manual-index,E-UI-INDEX
+UI-012,pspice.exe,Tools,模型、元件库、选项,manual-index,E-UI-INDEX
+UI-013,allegro.exe,File,打开/保存/导入/导出/打印,manual-index,E-UI-INDEX
+UI-014,allegro.exe,Edit,移动、复制、删除、属性、撤销,manual-index,E-UI-INDEX
+UI-015,allegro.exe,View,缩放、层、颜色、3D、视图,manual-index,E-UI-INDEX
+UI-016,allegro.exe,Add,线、过孔、铜皮、文本、器件,manual-index,E-UI-INDEX
+UI-017,allegro.exe,Display,状态、层叠、DRC、测量,manual-index,E-UI-INDEX
+UI-018,allegro.exe,Setup,叠层、约束、焊盘、用户设置,manual-index,E-UI-INDEX
+UI-019,allegro.exe,Place,手动/自动放置、交换、对齐,manual-index,E-UI-INDEX
+UI-020,allegro.exe,Route,连接、扇出、推挤、滑动、差分、等长,manual-index,E-UI-INDEX
+UI-021,allegro.exe,Shape,铜皮、挖空、优先级、布尔,manual-index,E-UI-INDEX
+UI-022,allegro.exe,Logic,网表、网络、引脚、ECO,manual-index,E-UI-INDEX
+UI-023,allegro.exe,Tools,DRC、报告、脚本、数据库工具,manual-index,E-UI-INDEX
+UI-024,allegro.exe,Manufacture,Artwork、NC、测试点、DFM、IPC,manual-index,E-UI-INDEX
+UI-025,specctra.exe,File,DSN/RTE/SES/WIR 导入导出,manual-index,E-UI-INDEX
+UI-026,specctra.exe,Setup,规则、层、网格、策略,manual-index,E-UI-INDEX
+UI-027,specctra.exe,AutoRoute,Fanout、Route、Clean、后处理,manual-index,E-UI-INDEX
+UI-028,specctra.exe,View/Report,视图、状态、pass 报告,manual-index,E-UI-INDEX
+UI-029,apd.exe,File/Edit/View,封装工程、对象、3D 视图,manual-index,E-UI-INDEX
+UI-030,apd.exe,Place,Die、BGA、器件、叠层,manual-index,E-UI-INDEX
+UI-031,apd.exe,Route,Wirebond、Flip-chip、走线,manual-index,E-UI-INDEX
+UI-032,apd.exe,Setup,基板叠层、腔体、约束,manual-index,E-UI-INDEX
+UI-033,apd.exe,Manufacture/Tools,封装输出、DRC、DFM,manual-index,E-UI-INDEX
+UI-034,aurora.exe,Workflow,Design Setup、SI、PI、Thermal、Topology,manual-index,E-UI-INDEX
+UI-035,aurora.exe,Setup,材料、叠层、DC 网络、XNet、差分,manual-index,E-UI-INDEX
+UI-036,SystemSI.exe,File/Edit/Simulate,拓扑、模型、通道仿真、报告,manual-index,E-UI-INDEX
+UI-037,SystemPI.exe,File/Edit/Simulate,PDN、负载、阻抗、报告,manual-index,E-UI-INDEX
+UI-038,SystemTI.exe,File/Edit/Simulate,热模型、边界条件、温度结果,manual-index,E-UI-INDEX
+UI-039,TopWb.exe,File/Edit/Topology,拓扑、模型分配、预仿真,manual-index,E-UI-INDEX

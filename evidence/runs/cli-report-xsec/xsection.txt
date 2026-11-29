@@ -1,0 +1,17 @@
+Cross Section Report
+D:/work_space/Research/Junchi Yan/cadence/evidence/runs/cli-report-xsec/design.brd
+Tue Nov 24 13:02:19 2026
+
+Design Cross Section
+Subclass Name,Type,Material,Thickness (MIL),Tol +,Tol -,Conductivity (mho/cm),Dielectric Constant,Loss Tangent,Negative Artwork,Shield,Width (MIL),Unused Pin Pad Suppression,Unused Via Pad Suppression
+,SURFACE,AIR,,,,0,1,0,,,,,
+TOP,CONDUCTOR,COPPER,1.200000,0,0,595900,1,0,,,5.00,,
+,DIELECTRIC,FR-4,8.000000,0,0,0,4.5,0.035,,,,,
+GND,PLANE,COPPER,1.200000,0,0,595900,4.5,0.035,Yes,Yes,,,
+,DIELECTRIC,FR-4,8.000000,0,0,0,4.5,0.035,,,,,
+VCC,PLANE,COPPER,1.200000,0,0,595900,4.5,0.035,Yes,Yes,,,
+,DIELECTRIC,FR-4,8.000000,0,0,0,4.5,0.035,,,,,
+BOTTOM,CONDUCTOR,COPPER,1.200000,0,0,595900,1,0,,,5.00,,
+,SURFACE,AIR,,,,0,1,0,,,,,
+
+Total Thickness: 28.8 MIL

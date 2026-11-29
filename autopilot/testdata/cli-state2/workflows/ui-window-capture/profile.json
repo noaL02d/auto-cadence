@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.0",
+  "id": "ui-window-capture",
+  "name": "Cadence 窗口截图冒烟",
+  "version": "1.0.0",
+  "description": "通过 C++ CadenceAgent 查找窗口、导出 UIA 树并截图。用于菜单录制前的窗口确认。",
+  "appliesTo": [".brd", ".dsn", ".mcm", ".sip"],
+  "defaults": {
+    "product": "Cadence GUI",
+    "outputDirectory": "runs",
+    "stepTimeoutSeconds": 30,
+    "continueOnError": true,
+    "inputMode": "copy",
+    "inputName": "design.brd"
+  },
+  "windows": [
+    {
+      "id": "allegro",
+      "process": "allegro.exe",
+      "titleRegex": "OrCAD X|Allegro|Cadence",
+      "inputMode": "background"
+    }
+  ],
+  "steps": [
+    {
+      "id": "capture-allegro",
+      "name": "查找并截图 Allegro 窗口",
+      "kind": "native",
+      "nativeArgs": {
+        "command": "find-window",
+        "title": "OrCAD X|Allegro|Cadence",
+        "capture": "allegro-window.png"
+      },
+      "expect": []
+    },
+    {
+      "id": "uia-dump",
+      "name": "导出 UIA 控件树",
+      "kind": "native",
+      "nativeArgs": {
+        "command": "uia-dump",
+        "title": "OrCAD X|Allegro|Cadence"
+      },
+      "expect": []
+    }
+  ],
+  "pipeline": {
+    "AllegroWindowCapture": {
+      "recognition": "Custom",
+      "custom_recognition": "Cadence.Window",
+      "action": "Custom",
+      "custom_action": "Cadence.Capture"
+    }
+  },
+  "errorPolicy": {
+    "rules": [
+      {
+        "id": "window-missing",
+        "priority": 10,
+        "category": "dialog-unknown",
+        "defaultAction": "pause-for-user",
+        "allowedActions": ["pause-for-user", "skip-file", "abort-run"],
+        "maxRetries": 0
+      }
+    ]
+  },
+  "assets": []
+}

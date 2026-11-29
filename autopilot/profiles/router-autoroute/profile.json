@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0",
+  "uid": "f120e96349144eeca4e7c8634ac65f69",
+  "id": "router-autoroute",
+  "name": "Router 自动布线",
+  "version": "1.0.0",
+  "description": "引用独立的 router-autoroute 参数，对每个 SPECCTRA .dsn 执行自动布线并保留状态报告。",
+  "appliesTo": [".dsn"],
+  "defaults": {
+    "product": "Allegro PCB Router",
+    "outputDirectory": "runs",
+    "stepTimeoutSeconds": 600,
+    "continueOnError": true,
+    "inputMode": "copy",
+    "inputName": "design.dsn"
+  },
+  "windows": [
+    {
+      "id": "router",
+      "process": "specctra.exe",
+      "titleRegex": "Router|SPECCTRA|Cadence",
+      "productChoice": "Allegro PCB Router 6U",
+      "inputMode": "background"
+    }
+  ],
+  "locations": {
+    "OUTPUT": "${RUN_DIR}/router"
+  },
+  "steps": [
+    {
+      "id": "autoroute",
+      "name": "Fanout / Route / Clean",
+      "kind": "plugin",
+      "plugin": "cadence.router",
+      "config": "router-autoroute",
+      "configUid": "aa97b985d9fc45d49c49d3ea9f10ac20",
+      "bindings": {
+        "INPUT": "INPUT",
+        "OUTPUT": "OUTPUT"
+      },
+      "timeoutSeconds": 600
+    }
+  ],
+  "pipeline": {},
+  "errorPolicy": {
+    "rules": [
+      {
+        "id": "router-license",
+        "priority": 5,
+        "category": "license",
+        "defaultAction": "pause-for-user",
+        "allowedActions": ["pause-for-user", "skip-file", "abort-run"],
+        "maxRetries": 0
+      },
+      {
+        "id": "router-timeout",
+        "priority": 20,
+        "category": "timeout",
+        "defaultAction": "retry-step",
+        "allowedActions": ["retry-step", "skip-file", "pause-for-user"],
+        "maxRetries": 1
+      }
+    ]
+  },
+  "assets": []
+}

@@ -1,0 +1,11 @@
+DRC Error Report
+D:/work_space/Research/Junchi Yan/cadence/autopilot/testdata/runs/20261124_145546_pcb-manufacturing_74b7bc/002_board_b/design.brd
+Tue Nov 24 14:55:57 2026
+
+DRC Error Count Summary
+DRC Error Type,DRC Error Count
+Total DRC Errors,0
+
+Detailed DRC Errors
+Constraint Name,DRC Marker Location,DRC Subclass,Required Value,Actual Value,Constraint Source,Constraint Source Type,Element 1,Element 2
+

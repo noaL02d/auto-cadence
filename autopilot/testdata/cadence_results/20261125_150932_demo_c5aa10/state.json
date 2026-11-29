@@ -1,0 +1,18 @@
+{
+  "runId": "7315c15215c2",
+  "status": "Succeeded",
+  "startedAt": "2026-11-25T15:09:32.7704175+08:00",
+  "endedAt": "2026-11-25T15:09:32.8792611+08:00",
+  "files": [
+    {
+      "inputPath": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+      "status": "Succeeded",
+      "workDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cadence_results\\7315c15215c2\\001_board_a"
+    },
+    {
+      "inputPath": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_b.brd",
+      "status": "Succeeded",
+      "workDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\cadence_results\\7315c15215c2\\002_board_b"
+    }
+  ]
+}

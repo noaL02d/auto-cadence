@@ -1,0 +1,24 @@
+Loaded existing device file 'D:\work_space\Research\Junchi Yan\cadence\evidence\runs\cli-brd2dml\devices.dml'
+Finished loading SigNoise device libraries
+WARNING: WARNING(SPSIMS-36): Device model lookup failed (SN74F153D__TI) - run SigNoise Audit
+WARNING: WARNING(SPSIMS-36): Device model lookup failed (SN74F109D__TI) - run SigNoise Audit
+WARNING: WARNING(SPSIMS-36): Device model lookup failed (SN74F32D__TI) - run SigNoise Audit
+WARNING: WARNING(SPSIMS-36): Device model lookup failed (SN74F245DW__TI) - run SigNoise Audit
+WARNING: WARNING(SPSIMS-36): Device model lookup failed (SN74F04D__TI) - run SigNoise Audit
+Loaded existing interconnect file 'D:\work_space\Research\Junchi Yan\cadence\evidence\runs\cli-brd2dml\interconn.iml'
+Loaded existing interconnect file 'D:\software\Cadence\SPB_25.1\share\pcb\signal\cds_interconn.iml'
+Finished loading SigNoise interconnect libraries
+Field Solver bem2d for STL_1S_1R_1
+Executing command: bem2d 0 "C:/Users/bikuh/AppData/Local/Temp/#Taaaaai31192.in" 0.00127
+Field Solver bem2d for STL_1S_1R_2
+Executing command: bem2d 0 "C:/Users/bikuh/AppData/Local/Temp/#Taaaaaj31192.in" 0.00127
+FSvia NarrowBand generation for VIA_DESIGN_VIA_L1A0W500L7A225W500 at 0.01 GHz.
+FSvia NarrowBand generation for VIA_DESIGN_VIA_L1A0W500L7A90W500L7A270W500 at 0.01 GHz.
+FSvia NarrowBand generation for VIA_DESIGN_VIA_L1A0W500L7A0W500L7A180W500 at 0.01 GHz.
+Field Solver bem2d for STL_1S_1R_3
+Executing command: bem2d 0 "C:/Users/bikuh/AppData/Local/Temp/#Taaaafb31192.in" 0.00127
+Field Solver bem2d for STL_1S_1R_4
+Executing command: bem2d 0 "C:/Users/bikuh/AppData/Local/Temp/#Taaaafc31192.in" 0.00127
+FSvia NarrowBand generation for VIA_DESIGN_VIA_L1A0W1200L7A90W1200 at 0.01 GHz.
+FSvia NarrowBand generation for VIA_DESIGN_VIA_L1A0W1200L7A0W1200 at 0.01 GHz.
+FSvia NarrowBand generation for VIA_DESIGN_VIA_L1A0W1200L7A45W1200 at 0.01 GHz.

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 760" width="100%" role="img" aria-label="Cadence router measurements">
+<rect width="960" height="760" fill="#ffffff"/>
+<text x="60" y="46" font-size="13" fill="#243b53">Route budget: passes used vs final vias</text>
+<line x1="60" y1="280" x2="440" y2="280" stroke="#627d98" stroke-width="1"/>
+<line x1="60" y1="60" x2="60" y2="280" stroke="#627d98" stroke-width="1"/>
+<text x="250.0" y="310" font-size="10" fill="#627d98" text-anchor="middle">route budget</text>
+<text x="52" y="170.0" font-size="10" fill="#627d98" text-anchor="middle" transform="rotate(-90 52 170.0)">count</text>
+<text x="250.0" y="170.0" font-size="11" fill="#627d98" text-anchor="middle">no data</text>
+<text x="520" y="46" font-size="13" fill="#243b53">Clean count: vias vs routed length</text>
+<line x1="520" y1="280" x2="900" y2="280" stroke="#627d98" stroke-width="1"/>
+<line x1="520" y1="60" x2="520" y2="280" stroke="#627d98" stroke-width="1"/>
+<text x="710.0" y="310" font-size="10" fill="#627d98" text-anchor="middle">clean count</text>
+<text x="512" y="170.0" font-size="10" fill="#627d98" text-anchor="middle" transform="rotate(-90 512 170.0)">value</text>
+<text x="710.0" y="170.0" font-size="11" fill="#627d98" text-anchor="middle">no data</text>
+<text x="60" y="366" font-size="13" fill="#243b53">route 25 M: second parameter sensitivity</text>
+<line x1="60" y1="600" x2="440" y2="600" stroke="#627d98" stroke-width="1"/>
+<line x1="60" y1="380" x2="60" y2="600" stroke="#627d98" stroke-width="1"/>
+<text x="250.0" y="630" font-size="10" fill="#627d98" text-anchor="middle">M</text>
+<text x="52" y="490.0" font-size="10" fill="#627d98" text-anchor="middle" transform="rotate(-90 52 490.0)">value</text>
+<text x="250.0" y="490.0" font-size="11" fill="#627d98" text-anchor="middle">no data</text>
+<text x="520" y="366" font-size="13" fill="#243b53">Micro: wall height -&gt; vias vs detour length</text>
+<line x1="520" y1="600" x2="900" y2="600" stroke="#627d98" stroke-width="1"/>
+<line x1="520" y1="380" x2="520" y2="600" stroke="#627d98" stroke-width="1"/>
+<text x="710.0" y="630" font-size="10" fill="#627d98" text-anchor="middle">wall height (mil)</text>
+<text x="512" y="490.0" font-size="10" fill="#627d98" text-anchor="middle" transform="rotate(-90 512 490.0)">value</text>
+<line x1="520" y1="435.0" x2="900" y2="435.0" stroke="#dfe7ef" stroke-width="1"/>
+<line x1="520" y1="490.0" x2="900" y2="490.0" stroke="#dfe7ef" stroke-width="1"/>
+<line x1="520" y1="545.0" x2="900" y2="545.0" stroke="#dfe7ef" stroke-width="1"/>
+<polyline points="520.0,600.0 541.1,600.0 562.2,600.0 583.3,600.0 604.4,600.0 625.6,600.0 646.7,600.0 667.8,600.0 710.0,600.0 773.3,599.7 836.7,599.7 900.0,599.7" fill="none" stroke="#0f766e" stroke-width="2"/>
+<circle cx="520.0" cy="600.0" r="3" fill="#0f766e"/>
+<circle cx="541.1" cy="600.0" r="3" fill="#0f766e"/>
+<circle cx="562.2" cy="600.0" r="3" fill="#0f766e"/>
+<circle cx="583.3" cy="600.0" r="3" fill="#0f766e"/>
+<circle cx="604.4" cy="600.0" r="3" fill="#0f766e"/>
+<circle cx="625.6" cy="600.0" r="3" fill="#0f766e"/>
+<circle cx="646.7" cy="600.0" r="3" fill="#0f766e"/>
+<circle cx="667.8" cy="600.0" r="3" fill="#0f766e"/>
+<circle cx="710.0" cy="600.0" r="3" fill="#0f766e"/>
+<circle cx="773.3" cy="599.7" r="3" fill="#0f766e"/>
+<circle cx="836.7" cy="599.7" r="3" fill="#0f766e"/>
+<circle cx="900.0" cy="599.7" r="3" fill="#0f766e"/>
+<polyline points="520.0,441.8 541.1,434.9 562.2,428.0 583.3,421.2 604.4,414.3 625.6,407.5 646.7,400.6 667.8,393.7 710.0,380.0 773.3,462.7 836.7,462.7 900.0,462.7" fill="none" stroke="#2f6fb3" stroke-width="2"/>
+<circle cx="520.0" cy="441.8" r="3" fill="#2f6fb3"/>
+<circle cx="541.1" cy="434.9" r="3" fill="#2f6fb3"/>
+<circle cx="562.2" cy="428.0" r="3" fill="#2f6fb3"/>
+<circle cx="583.3" cy="421.2" r="3" fill="#2f6fb3"/>
+<circle cx="604.4" cy="414.3" r="3" fill="#2f6fb3"/>
+<circle cx="625.6" cy="407.5" r="3" fill="#2f6fb3"/>
+<circle cx="646.7" cy="400.6" r="3" fill="#2f6fb3"/>
+<circle cx="667.8" cy="393.7" r="3" fill="#2f6fb3"/>
+<circle cx="710.0" cy="380.0" r="3" fill="#2f6fb3"/>
+<circle cx="773.3" cy="462.7" r="3" fill="#2f6fb3"/>
+<circle cx="836.7" cy="462.7" r="3" fill="#2f6fb3"/>
+<circle cx="900.0" cy="462.7" r="3" fill="#2f6fb3"/>
+<line x1="528" y1="366" x2="544" y2="366" stroke="#0f766e" stroke-width="2"/>
+<text x="550" y="370" font-size="10" fill="#627d98">total_vias</text>
+<line x1="646" y1="366" x2="662" y2="366" stroke="#2f6fb3" stroke-width="2"/>
+<text x="668" y="370" font-size="10" fill="#627d98">routed_length</text>
+<line x1="773.3" y1="380" x2="773.3" y2="600" stroke="#b45309" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="773.3" y="392" font-size="10" fill="#b45309" text-anchor="middle">switch</text>
+<text x="60" y="700" font-size="11" fill="#627d98">Generated from metrics.csv. Switch = first height with vias &gt; 0.</text>
+</svg>

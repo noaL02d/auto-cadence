@@ -1,0 +1,2 @@
+Extract started ... command file is 'D:/software/Cadence/SPB_25.1/share/pcb/text/views/net_rep.txt'.
+Extract ended.

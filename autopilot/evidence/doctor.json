@@ -1,0 +1,46 @@
+{
+  "GeneratedAt": "2026-11-24T15:10:50.3779545\u002B08:00",
+  "Ok": true,
+  "Items": [
+    {
+      "Name": "Cadence install",
+      "Status": "ok",
+      "Detail": "D:\\software\\Cadence\\SPB_25.1"
+    },
+    {
+      "Name": "CadenceAgent",
+      "Status": "ok",
+      "Detail": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\src\\CadenceAuto.Cli\\bin\\Debug\\net10.0\\native\\CadenceAgent.exe"
+    },
+    {
+      "Name": "MaaFramework",
+      "Status": "ok",
+      "Detail": "version v5.10.5; windows 13"
+    },
+    {
+      "Name": "Cadence license port",
+      "Status": "blocked",
+      "Detail": "127.0.0.1:5280 closed; GUI design operations may be blocked"
+    },
+    {
+      "Name": "Profile ui-window-capture",
+      "Status": "ok",
+      "Detail": "errors=0; warnings=0"
+    },
+    {
+      "Name": "Profile maa-window-smoke",
+      "Status": "ok",
+      "Detail": "errors=0; warnings=0"
+    },
+    {
+      "Name": "Profile pcb-manufacturing",
+      "Status": "ok",
+      "Detail": "errors=0; warnings=1"
+    },
+    {
+      "Name": "Profile router-autoroute",
+      "Status": "ok",
+      "Detail": "errors=0; warnings=0"
+    }
+  ]
+}

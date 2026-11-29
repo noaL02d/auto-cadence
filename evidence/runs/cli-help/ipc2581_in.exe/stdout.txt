@@ -1,0 +1,50 @@
+
+Command line arguments for ipc2581_in. 
+        Utility to import IPC2581 data to Allegro.
+
+ipc2581_in <ipc2581 data file> [-xg] [-o <output allegro database>]
+		[-i <input allegro database>]  
+
+
+    OPTIONAL ARGUMENTS:
+
+        [-x] Import layer stackup 
+             Default: Off   
+
+        [-g] Import layer features 
+             Default: Off       
+
+        [-o <output board file>]
+            Output board file name. 
+            Default: <ipc2581_data_name>.brd
+
+        [-i <input board file>]
+            Input board file name. 
+            Default: uses output allegro database (overwrites file)       
+       
+    REQUIRED ARGUMENTS
+
+        <ipc2581 data file>
+              Name of the IPC2581 Data File. 
+             
+
+
+Standard command line arguments:
+
+	[-help]
+		- This information
+	[-version]
+		- Program prints its version and exits
+	[-versionLong]
+		- Program prints its long version (if available) and exits
+
+Legend:
+	[...] - optional argument
+	<...> - provide indicated data. Typically a filename.
+	|     - provide one of these arguments. Example -j|-o 
+	...   - required argument
+	-$    - most Allegro programs accept this argument which means
+		do not prompt for missing command line arguments
+
+ERROR: Invalid program arguments.
+Terminating program.

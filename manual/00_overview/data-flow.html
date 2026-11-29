@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据流与接口链</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--text:#e6e8ec;--muted:#9ca3af;--accent:#7cc4ff;--line:#2a2f3a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 "Microsoft YaHei","Segoe UI",sans-serif}
+.topbar{position:sticky;top:0;z-index:5;display:flex;gap:18px;padding:12px 24px;background:#0f1115ee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.topbar a{color:var(--accent);text-decoration:none}.topbar a:hover{text-decoration:underline}
+main{max-width:1080px;margin:0 auto;padding:28px 28px 80px}
+h1{font-size:2rem;line-height:1.25;margin-top:.4rem}h2{margin-top:2rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}
+a{color:var(--accent)}code{background:#202634;padding:.12em .32em;border-radius:4px}
+pre{background:#11151d;border:1px solid var(--line);padding:14px;overflow:auto;border-radius:8px}
+table{border-collapse:collapse;width:100%;margin:16px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top}
+th{background:#1e2430;text-align:left}blockquote{border-left:4px solid var(--accent);margin:16px 0;padding:4px 16px;color:var(--muted);background:#151922}
+img{max-width:100%;height:auto}
+.mermaid{overflow:auto;margin:16px 0;padding:12px;background:#11151d;border:1px solid var(--line);border-radius:8px}
+</style>
+</head>
+<body><div class="topbar">
+  <a href="../../index.html">Cadence 手册</a>
+  <a href="../../manual/00_overview/README.html">总览</a>
+  <a href="../../catalog/features.csv">功能目录</a>
+  <a href="../../evidence/results.csv">实测矩阵</a>
+</div><main><h1 id="section">数据流与接口链</h1>
+<h2 id="pcb">1. 原理图到 PCB</h2>
+<pre><code class="language-text">Capture .opj/.dsn
+  ├─ ERC → 修正连接/端口
+  ├─ Create Netlist → pstxnet.dat / pstxprt.dat / pstchip.dat
+  ├─ BOM → 物料/装配
+  └─ cross-probe ↔ Allegro .brd
+</code></pre>
+<p><strong>输入契约</strong>：器件必须有可解析的封装名；网络名、差分对命名和电源网络要稳定。<strong>输出契约</strong>：网表目录和 BOM 字段必须一起保留，否则 PCB 端无法追溯。</p>
+<h2 id="pcb-router-pcb">2. PCB 到 Router 再回到 PCB</h2>
+<pre><code class="language-text">.brd --Export DSN--&gt; .dsn --fanout/route/clean--&gt; .rte/.ses
+      ▲                                             │
+      └────────────── Import/ECO 回灌 ◄──────────────┘
+</code></pre>
+<p>Router 的回灌会改变走线、过孔和层；回灌后必须重新更新 DRC、检查网络连接和制造层映射。</p>
+<h2 id="pcb-1">3. PCB 到制造</h2>
+<pre><code class="language-text">.brd
+ ├─ artwork  → 每层 .art（Gerber）
+ ├─ nctape   → .drl（Excellon）
+ ├─ ipc2581_out → IPC-2581 XML
+ ├─ ipc356_out  → .ipc 测试网表
+ ├─ pdf_out     → 装配 PDF
+ ├─ idx_out     → .idx 机械交换
+ ├─ step_out    → STEP
+ └─ brd2dml     → .dml（Sigrity）
+</code></pre>
+<h2 id="pcb-sipi">4. PCB 到 SI/PI</h2>
+<pre><code class="language-text">.brd --brd2dml--&gt; .dml ─┐
+叠层/材料/模型 ──────────┼─► Aurora Design Setup → 分析工作流 → 报告/模型
+IBIS/S 参数/负载 ───────┘
+</code></pre>
+<p>DML 只是模型容器，不能替代材料、叠层、端口、激励和边界条件。没有这些 setup，工作流只能打开，不能得到有意义的结果。</p>
+<h2 id="section-1">5. 自动化数据流</h2>
+<pre><code class="language-text">AI/批处理
+  ├─ CLI 子进程：输入副本 → stdout/stderr → 产物 → 退出码
+  ├─ GUI 自动化：窗口标题/控件树 → 选择产品 → 发送命令 → 截图/日志
+  └─ SKILL TCP：helper → TCP → 常驻 GUI → dbid/属性/修改
+</code></pre>
+<p>每条链都要保留输入副本、版本、产品档位、命令、时间、日志和产物哈希。只保留最后一张图不足以复现。</p>
+</main>
+<script type="module">
+try {
+  const mermaid = (await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")).default;
+  const codeBlocks = Array.from(document.querySelectorAll("pre code.language-mermaid"));
+  codeBlocks.forEach((code) => {
+    const host = document.createElement("div");
+    host.className = "mermaid";
+    host.textContent = code.textContent;
+    code.parentElement.replaceWith(host);
+  });
+  mermaid.initialize({ startOnLoad: false, theme: "dark" });
+  await mermaid.run({ nodes: Array.from(document.querySelectorAll(".mermaid")) });
+} catch (error) {
+  console.warn("Mermaid unavailable; showing source blocks.", error);
+}
+</script>
+</body>
+</html>

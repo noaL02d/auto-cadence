@@ -1,0 +1,22 @@
+# Cadence Design Systems, Inc.
+# Allegro PCB Router Automatic Router
+# Allegro PCB Router v25-1-0 made 2025/08/25 at 12:48:59
+# Running on host 
+# 
+#            Command Line Parameters
+#            -----------------------
+# Design File Name : .\design.dsn
+# Initialization options:
+#   -do probe.do
+# Status File Name : probe.sts
+# -quit specified. Router will quit upon dofile completion.
+select_product  Allegro Router Performance Option L
+bestsave on $\best.wir
+status_file $\route.sts
+unit mil
+rule pcb (clearance 7 (type wire_wire))
+rule pcb (width 7)
+smart_route
+write routes $\final.rte
+report status $\final.sts
+quit -c

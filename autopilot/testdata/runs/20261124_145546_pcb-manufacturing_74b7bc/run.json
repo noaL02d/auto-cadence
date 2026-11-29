@@ -1,0 +1,382 @@
+{
+  "runId": "aa5a2ee958f8",
+  "profileId": "pcb-manufacturing",
+  "status": 4,
+  "startedAt": "2026-11-24T14:55:46.7014614+08:00",
+  "endedAt": "2026-11-24T14:56:05.7818607+08:00",
+  "runDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc",
+  "files": [
+    {
+      "inputPath": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+      "workDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\001_board_a",
+      "status": 4,
+      "currentStep": "dbdoctor-check",
+      "startedAt": "2026-11-24T14:55:46.7237025+08:00",
+      "endedAt": "2026-11-24T14:55:57.4242878+08:00",
+      "steps": [
+        {
+          "stepId": "check-input",
+          "name": "\u68C0\u67E5\u8F93\u5165\u6587\u4EF6",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 0.01,
+          "message": "exists: D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\001_board_a\\design.brd",
+          "artifacts": []
+        },
+        {
+          "stepId": "dbstat",
+          "name": "\u6570\u636E\u5E93\u7248\u672C\u4E0E\u5143\u4FE1\u606F",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.37,
+          "message": "",
+          "artifacts": []
+        },
+        {
+          "stepId": "bom",
+          "name": "BOM \u62A5\u544A",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.49,
+          "message": "",
+          "artifacts": [
+            "bom.txt"
+          ]
+        },
+        {
+          "stepId": "drc",
+          "name": "DRC \u62A5\u544A",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.11,
+          "message": "",
+          "artifacts": [
+            "drc.txt"
+          ]
+        },
+        {
+          "stepId": "summary",
+          "name": "\u8BBE\u8BA1\u6458\u8981",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.11,
+          "message": "",
+          "artifacts": [
+            "summary.txt"
+          ]
+        },
+        {
+          "stepId": "extracta",
+          "name": "\u903B\u8F91\u89C6\u56FE XML",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.12,
+          "message": "",
+          "artifacts": [
+            "design.xml"
+          ]
+        },
+        {
+          "stepId": "artwork",
+          "name": "Gerber \u5149\u7ED8",
+          "status": 3,
+          "attempt": 1,
+          "exitCode": 1,
+          "seconds": 0.25,
+          "message": "",
+          "artifacts": [
+            "photoplot.log"
+          ]
+        },
+        {
+          "stepId": "drill",
+          "name": "Excellon \u94BB\u5B54",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.44,
+          "message": "",
+          "artifacts": [
+            "design-1-4.drl"
+          ]
+        },
+        {
+          "stepId": "ipc2581",
+          "name": "IPC-2581",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.26,
+          "message": "",
+          "artifacts": [
+            "design_ipc2581.xml"
+          ]
+        },
+        {
+          "stepId": "pdf",
+          "name": "PDF \u88C5\u914D\u56FE",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.39,
+          "message": "",
+          "artifacts": [
+            "design.pdf"
+          ]
+        },
+        {
+          "stepId": "idx",
+          "name": "IDX \u673A\u68B0\u4EA4\u6362",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.62,
+          "message": "",
+          "artifacts": [
+            "design.idx"
+          ]
+        },
+        {
+          "stepId": "techfile",
+          "name": "\u5DE5\u827A\u4E0E\u7EA6\u675F\u6587\u4EF6",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.43,
+          "message": "",
+          "artifacts": [
+            "design.tcfx"
+          ]
+        },
+        {
+          "stepId": "brd2dml",
+          "name": "Sigrity DML",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 6.86,
+          "message": "",
+          "artifacts": [
+            "design.dml"
+          ]
+        },
+        {
+          "stepId": "dbdoctor-check",
+          "name": "\u6570\u636E\u5E93\u4F53\u68C0",
+          "status": 3,
+          "attempt": 1,
+          "exitCode": 1,
+          "seconds": 0.23,
+          "message": "",
+          "artifacts": []
+        }
+      ],
+      "artifacts": [
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\001_board_a\\bom.txt",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\001_board_a\\drc.txt",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\001_board_a\\summary.txt",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\001_board_a\\design.xml",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\001_board_a\\photoplot.log",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\001_board_a\\design-1-4.drl",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\001_board_a\\design_ipc2581.xml",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\001_board_a\\design.pdf",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\001_board_a\\design.idx",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\001_board_a\\design.tcfx",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\001_board_a\\design.dml"
+      ]
+    },
+    {
+      "inputPath": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_b.brd",
+      "workDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\002_board_b",
+      "status": 4,
+      "currentStep": "dbdoctor-check",
+      "startedAt": "2026-11-24T14:55:57.4271632+08:00",
+      "endedAt": "2026-11-24T14:56:05.7816927+08:00",
+      "steps": [
+        {
+          "stepId": "check-input",
+          "name": "\u68C0\u67E5\u8F93\u5165\u6587\u4EF6",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 0,
+          "message": "exists: D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\002_board_b\\design.brd",
+          "artifacts": []
+        },
+        {
+          "stepId": "dbstat",
+          "name": "\u6570\u636E\u5E93\u7248\u672C\u4E0E\u5143\u4FE1\u606F",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.12,
+          "message": "",
+          "artifacts": []
+        },
+        {
+          "stepId": "bom",
+          "name": "BOM \u62A5\u544A",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.21,
+          "message": "",
+          "artifacts": [
+            "bom.txt"
+          ]
+        },
+        {
+          "stepId": "drc",
+          "name": "DRC \u62A5\u544A",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.1,
+          "message": "",
+          "artifacts": [
+            "drc.txt"
+          ]
+        },
+        {
+          "stepId": "summary",
+          "name": "\u8BBE\u8BA1\u6458\u8981",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.1,
+          "message": "",
+          "artifacts": [
+            "summary.txt"
+          ]
+        },
+        {
+          "stepId": "extracta",
+          "name": "\u903B\u8F91\u89C6\u56FE XML",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.12,
+          "message": "",
+          "artifacts": [
+            "design.xml"
+          ]
+        },
+        {
+          "stepId": "artwork",
+          "name": "Gerber \u5149\u7ED8",
+          "status": 3,
+          "attempt": 1,
+          "exitCode": 1,
+          "seconds": 0.12,
+          "message": "",
+          "artifacts": [
+            "photoplot.log"
+          ]
+        },
+        {
+          "stepId": "drill",
+          "name": "Excellon \u94BB\u5B54",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.3,
+          "message": "",
+          "artifacts": [
+            "design-1-4.drl"
+          ]
+        },
+        {
+          "stepId": "ipc2581",
+          "name": "IPC-2581",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.16,
+          "message": "",
+          "artifacts": [
+            "design_ipc2581.xml"
+          ]
+        },
+        {
+          "stepId": "pdf",
+          "name": "PDF \u88C5\u914D\u56FE",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.3,
+          "message": "",
+          "artifacts": [
+            "design.pdf"
+          ]
+        },
+        {
+          "stepId": "idx",
+          "name": "IDX \u673A\u68B0\u4EA4\u6362",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.19,
+          "message": "",
+          "artifacts": [
+            "design.idx"
+          ]
+        },
+        {
+          "stepId": "techfile",
+          "name": "\u5DE5\u827A\u4E0E\u7EA6\u675F\u6587\u4EF6",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 0.31,
+          "message": "",
+          "artifacts": [
+            "design.tcfx"
+          ]
+        },
+        {
+          "stepId": "brd2dml",
+          "name": "Sigrity DML",
+          "status": 2,
+          "attempt": 1,
+          "exitCode": 0,
+          "seconds": 6.17,
+          "message": "",
+          "artifacts": [
+            "design.dml"
+          ]
+        },
+        {
+          "stepId": "dbdoctor-check",
+          "name": "\u6570\u636E\u5E93\u4F53\u68C0",
+          "status": 3,
+          "attempt": 1,
+          "exitCode": 1,
+          "seconds": 0.14,
+          "message": "",
+          "artifacts": []
+        }
+      ],
+      "artifacts": [
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\002_board_b\\bom.txt",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\002_board_b\\drc.txt",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\002_board_b\\summary.txt",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\002_board_b\\design.xml",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\002_board_b\\photoplot.log",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\002_board_b\\design-1-4.drl",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\002_board_b\\design_ipc2581.xml",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\002_board_b\\design.pdf",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\002_board_b\\design.idx",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\002_board_b\\design.tcfx",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\002_board_b\\design.dml"
+      ]
+    }
+  ],
+  "errors": [],
+  "artifacts": []
+}

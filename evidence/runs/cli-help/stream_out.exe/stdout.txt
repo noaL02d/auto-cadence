@@ -1,0 +1,2 @@
+ stream_out aborted-- see stream_out.log
+Stream_out completed with errors. Please check log file.

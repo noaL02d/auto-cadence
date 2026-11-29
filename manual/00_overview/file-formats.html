@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文件格式地图</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--text:#e6e8ec;--muted:#9ca3af;--accent:#7cc4ff;--line:#2a2f3a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 "Microsoft YaHei","Segoe UI",sans-serif}
+.topbar{position:sticky;top:0;z-index:5;display:flex;gap:18px;padding:12px 24px;background:#0f1115ee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.topbar a{color:var(--accent);text-decoration:none}.topbar a:hover{text-decoration:underline}
+main{max-width:1080px;margin:0 auto;padding:28px 28px 80px}
+h1{font-size:2rem;line-height:1.25;margin-top:.4rem}h2{margin-top:2rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}
+a{color:var(--accent)}code{background:#202634;padding:.12em .32em;border-radius:4px}
+pre{background:#11151d;border:1px solid var(--line);padding:14px;overflow:auto;border-radius:8px}
+table{border-collapse:collapse;width:100%;margin:16px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top}
+th{background:#1e2430;text-align:left}blockquote{border-left:4px solid var(--accent);margin:16px 0;padding:4px 16px;color:var(--muted);background:#151922}
+img{max-width:100%;height:auto}
+.mermaid{overflow:auto;margin:16px 0;padding:12px;background:#11151d;border:1px solid var(--line);border-radius:8px}
+</style>
+</head>
+<body><div class="topbar">
+  <a href="../../index.html">Cadence 手册</a>
+  <a href="../../manual/00_overview/README.html">总览</a>
+  <a href="../../catalog/features.csv">功能目录</a>
+  <a href="../../evidence/results.csv">实测矩阵</a>
+</div><main><h1 id="section">文件格式地图</h1>
+<table>
+<thead>
+<tr>
+<th>扩展名</th>
+<th>用途</th>
+<th>生产/消费方</th>
+<th>关键注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.brd</code></td>
+<td>Allegro PCB 数据库</td>
+<td>PCB Editor、CLI</td>
+<td>二进制数据库，不能按文本编辑</td>
+</tr>
+<tr>
+<td><code>.mcm</code> / <code>.sip</code></td>
+<td>APD/SiP 封装数据库</td>
+<td>APD/SiP</td>
+<td>依赖同目录工程和库</td>
+</tr>
+<tr>
+<td><code>.dsn</code></td>
+<td>Capture 原理图数据库</td>
+<td>Capture</td>
+<td>与 SPECCTRA <code>.dsn</code> 同名不同格式</td>
+</tr>
+<tr>
+<td><code>.opj</code></td>
+<td>OrCAD 工程</td>
+<td>Capture/PSpice</td>
+<td>工程路径和依赖要一起移动</td>
+</tr>
+<tr>
+<td><code>.dra/.psm/.pad</code></td>
+<td>符号、封装、焊盘栈</td>
+<td>PCB/APD/库工具</td>
+<td>版本与库路径敏感</td>
+</tr>
+<tr>
+<td><code>.dml</code></td>
+<td>Sigrity 设计模型</td>
+<td>brd2dml/Sigrity</td>
+<td>不是完整设计数据库</td>
+</tr>
+<tr>
+<td><code>.dsn</code> (SPECCTRA)</td>
+<td>Router 输入</td>
+<td>PCB Editor → Router</td>
+<td>通过专用导出得到</td>
+</tr>
+<tr>
+<td><code>.rte/.ses/.wir</code></td>
+<td>Router 结果/检查点</td>
+<td>Router → PCB</td>
+<td>回灌后重跑 DRC</td>
+</tr>
+<tr>
+<td><code>.art</code></td>
+<td>Gerber</td>
+<td>artwork</td>
+<td>每层一个文件，检查层配置</td>
+</tr>
+<tr>
+<td><code>.drl</code></td>
+<td>Excellon 钻孔</td>
+<td>nctape</td>
+<td>检查刀具表、孔数、文件名</td>
+</tr>
+<tr>
+<td><code>.xml</code></td>
+<td>IPC-2581 或 extracta</td>
+<td>ipc2581_out / extracta</td>
+<td>同名 XML 语义不同</td>
+</tr>
+<tr>
+<td><code>.ipc</code></td>
+<td>IPC-356 测试网表</td>
+<td>ipc356_out</td>
+<td>用于裸板测试</td>
+</tr>
+<tr>
+<td><code>.idx</code></td>
+<td>IDX 机械交换</td>
+<td>idx_out</td>
+<td>结构/热设计</td>
+</tr>
+<tr>
+<td><code>.step/.stp</code></td>
+<td>3D 交换</td>
+<td>step_out/pcb3d</td>
+<td>单位和器件模型</td>
+</tr>
+<tr>
+<td><code>.tcfx</code></td>
+<td>工艺/约束</td>
+<td>techfile</td>
+<td>导入前做差异审查</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-1">识别原则</h2>
+<p>先看<strong>谁生产、谁消费、上下文是什么</strong>，再看扩展名。扩展名只能提示格式，不能单独证明语义。例如 <code>.dsn</code>、<code>.xml</code>、<code>.log</code> 在不同产品里有不同含义。</p>
+<p>完整机器可读表见 <a href="../../catalog/file-formats.csv">file-formats.csv</a>。</p>
+</main>
+<script type="module">
+try {
+  const mermaid = (await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")).default;
+  const codeBlocks = Array.from(document.querySelectorAll("pre code.language-mermaid"));
+  codeBlocks.forEach((code) => {
+    const host = document.createElement("div");
+    host.className = "mermaid";
+    host.textContent = code.textContent;
+    code.parentElement.replaceWith(host);
+  });
+  mermaid.initialize({ startOnLoad: false, theme: "dark" });
+  await mermaid.run({ nodes: Array.from(document.querySelectorAll(".mermaid")) });
+} catch (error) {
+  console.warn("Mermaid unavailable; showing source blocks.", error);
+}
+</script>
+</body>
+</html>

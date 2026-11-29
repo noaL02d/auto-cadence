@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>调用配方</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--text:#e6e8ec;--muted:#9ca3af;--accent:#7cc4ff;--line:#2a2f3a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 "Microsoft YaHei","Segoe UI",sans-serif}
+.topbar{position:sticky;top:0;z-index:5;display:flex;gap:18px;padding:12px 24px;background:#0f1115ee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.topbar a{color:var(--accent);text-decoration:none}.topbar a:hover{text-decoration:underline}
+main{max-width:1080px;margin:0 auto;padding:28px 28px 80px}
+h1{font-size:2rem;line-height:1.25;margin-top:.4rem}h2{margin-top:2rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}
+a{color:var(--accent)}code{background:#202634;padding:.12em .32em;border-radius:4px}
+pre{background:#11151d;border:1px solid var(--line);padding:14px;overflow:auto;border-radius:8px}
+table{border-collapse:collapse;width:100%;margin:16px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top}
+th{background:#1e2430;text-align:left}blockquote{border-left:4px solid var(--accent);margin:16px 0;padding:4px 16px;color:var(--muted);background:#151922}
+img{max-width:100%;height:auto}
+.mermaid{overflow:auto;margin:16px 0;padding:12px;background:#11151d;border:1px solid var(--line);border-radius:8px}
+</style>
+</head>
+<body><div class="topbar">
+  <a href="../../index.html">Cadence 手册</a>
+  <a href="../../manual/00_overview/README.html">总览</a>
+  <a href="../../catalog/features.csv">功能目录</a>
+  <a href="../../evidence/results.csv">实测矩阵</a>
+</div><main><h1 id="section">调用配方</h1>
+<h2 id="pcb">1. 打开 PCB 并读对象</h2>
+<pre><code class="language-powershell">$env:CDS_LIC_FILE = &quot;5280@localhost&quot;
+allegro.exe &quot;D:\work\copy\design.brd&quot;
+# GUI 中选择产品；然后在命令窗口：
+skill load(&quot;D:/work/probe.il&quot;)
+skill cdxProbe(&quot;D:/work/out.json&quot;)
+</code></pre>
+<h2 id="cli">2. 跑制造 CLI</h2>
+<pre><code class="language-powershell">Copy-Item design.brd run\design.brd
+Set-Location run
+&quot;DEVICE_TYPE = GERBER_RS274X`nOUTPUT_UNITS = INCH&quot; | Set-Content art_param.txt
+artwork.exe design.brd
+nctape.exe design.brd
+ipc2581_out.exe -l -b -d -n -p -k -O -I -S -o design.xml design.brd
+</code></pre>
+<h2 id="router">3. Router</h2>
+<pre><code class="language-powershell">specctra.exe design.dsn -do trace.do -quit -s monitor.sts
+</code></pre>
+<h2 id="sql">4. 只读 SQL/目录查询</h2>
+<pre><code class="language-powershell">rg &quot;axlDBGetDesign|axlDRC&quot; catalog\skill-functions.csv
+Import-Csv catalog\features.csv | Where-Object product -match &quot;PCB&quot;
+</code></pre>
+<h2 id="section-1">5. 结果收口</h2>
+<p>把命令、退出码、stdout/stderr、产物列表和 warning 写入 <code>result.json</code>，再由上层决定是否重试。不要把截图作为唯一证据。</p>
+</main>
+<script type="module">
+try {
+  const mermaid = (await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")).default;
+  const codeBlocks = Array.from(document.querySelectorAll("pre code.language-mermaid"));
+  codeBlocks.forEach((code) => {
+    const host = document.createElement("div");
+    host.className = "mermaid";
+    host.textContent = code.textContent;
+    code.parentElement.replaceWith(host);
+  });
+  mermaid.initialize({ startOnLoad: false, theme: "dark" });
+  await mermaid.run({ nodes: Array.from(document.querySelectorAll(".mermaid")) });
+} catch (error) {
+  console.warn("Mermaid unavailable; showing source blocks.", error);
+}
+</script>
+</body>
+</html>

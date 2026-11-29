@@ -1,0 +1,20 @@
+A!FUNC_LOGICAL_PATH!COMP_DEVICE_TYPE!REFDES!FUNC_PRIM_FILE!COMP_PARENT_PPT!COMP_PARENT_PPT_PART!COMP_PARENT_PART_TYPE!FUNC_SCH_SIZE!FUNC_HAS_FIXED_SIZE!FUNC_DES!FUNC_GROUP!FUNC_ROOM!
+J!F:\rgudra\pxl-lite\FullAdder\allegro\fulladd_placed_swp.brd!Wed Nov 28 12:54:32 2001!0.00!0.00!34000.00!22000.00!0.01!mils!FULLADD!10.400000 mil!2!OUT OF DATE!
+S!@fulladd.fulladd(sch_1):i505679590@fulladd.\74ls32.normal\(chips)!ORGATE!U1!.\pstchip.dat!!!!!!F12!!!
+S!@fulladd.fulladd(sch_1):halfadd_a@fulladd.halfadd(sch_1):i505679615@fulladd.\74ls32.normal\(chips)!ORGATE!U1!.\pstchip.dat!!!!!!F11!!!
+S!@fulladd.fulladd(sch_1):halfadd_b@fulladd.halfadd(sch_1):i505679615@fulladd.\74ls32.normal\(chips)!ORGATE!U1!.\pstchip.dat!!!!!!F10!!!
+S!!ORGATE!U1!!!!!!!TF-15!!!
+S!@fulladd.fulladd(sch_1):halfadd_a@fulladd.halfadd(sch_1):i505679611@fulladd.\74ls08.normal\(chips)!ANDGATE!U2!.\pstchip.dat!!!!!!F9!!!
+S!@fulladd.fulladd(sch_1):halfadd_a@fulladd.halfadd(sch_1):i505679613@fulladd.\74ls08.normal\(chips)!ANDGATE!U2!.\pstchip.dat!!!!!!F8!!!
+S!@fulladd.fulladd(sch_1):halfadd_a@fulladd.halfadd(sch_1):i505679614@fulladd.\74ls08.normal\(chips)!ANDGATE!U2!.\pstchip.dat!!!!!!F7!!!
+S!@fulladd.fulladd(sch_1):halfadd_b@fulladd.halfadd(sch_1):i505679611@fulladd.\74ls08.normal\(chips)!ANDGATE!U2!.\pstchip.dat!!!!!!F6!!!
+S!@fulladd.fulladd(sch_1):halfadd_b@fulladd.halfadd(sch_1):i505679613@fulladd.\74ls08.normal\(chips)!ANDGATE!U4!.\pstchip.dat!!!!!!F5!!!
+S!@fulladd.fulladd(sch_1):halfadd_b@fulladd.halfadd(sch_1):i505679614@fulladd.\74ls08.normal\(chips)!ANDGATE!U4!.\pstchip.dat!!!!!!F4!!!
+S!!ANDGATE!U4!!!!!!!TF-8!!!
+S!!ANDGATE!U4!!!!!!!TF-7!!!
+S!@fulladd.fulladd(sch_1):halfadd_a@fulladd.halfadd(sch_1):i505679610@fulladd.\74ls04.normal\(chips)!NOTGATE!U3!.\pstchip.dat!!!!!!F3!!!
+S!@fulladd.fulladd(sch_1):halfadd_a@fulladd.halfadd(sch_1):i505679612@fulladd.\74ls04.normal\(chips)!NOTGATE!U3!.\pstchip.dat!!!!!!F2!!!
+S!@fulladd.fulladd(sch_1):halfadd_b@fulladd.halfadd(sch_1):i505679610@fulladd.\74ls04.normal\(chips)!NOTGATE!U3!.\pstchip.dat!!!!!!F1!!!
+S!@fulladd.fulladd(sch_1):halfadd_b@fulladd.halfadd(sch_1):i505679612@fulladd.\74ls04.normal\(chips)!NOTGATE!U3!.\pstchip.dat!!!!!!F0!!!
+S!!NOTGATE!U3!!!!!!!TF-2!!!
+S!!NOTGATE!U3!!!!!!!TF-1!!!

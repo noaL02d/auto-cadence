@@ -1,0 +1,39 @@
+#Allegro PCB Router v25-1-0 made 2025/08/25 at 12:48:59
+#Host 
+#ROUTING STATUS <<< .\design.dsn >>>
+Start  Time: Report Time: Thu Nov 26 21:36:06 2026
+
+Nets         =       72   Connections         =      243
+Current Wire =      321   Reroute wires       =      321
+Completion   =  100.00%   Unconnections       =        0
+| ROUTING HISTORY ================================================================
+|     Pass     |   Conflicts |    |     |     |     |    |Red|      CPU Time     |
+|   Name   |No.| Cross| Clear|Fail|Unrte| Vias|XTalk|Len.| % |  Pass   |  Total  |
+|----------+---+------+------+----+-----+-----+-----+----+---+---------+---------|
+| Fanout   |  1|     0|     0|   0|  203|  197|    0|   0|   |  0:00:01|  0:00:01|
+| Route    |  2|     0|     0|   0|    0|  197|    0|   0|  0|  0:00:00|  0:00:01|
+| Clean    |  3|     0|     0|   0|    0|  183|    0|   0|   |  0:00:01|  0:00:02|
+| Clean    |  4|     0|     0|   0|    0|  178|    0|   0|   |  0:00:00|  0:00:02|
+| Conflicts between polygon wires and fixed objects:   0
+| Stub Violations:   0
+| Net Order Violations:   0
+| Diffpair Uncoupled Length Violations:   0
+| Diffpair Phase Tolerance  Violations:   0
+| Total layerset violations:   0
+| Total layerset violations (exclude Fanout/Stagger/XNet Short side):   0
+# Overall Routing Time:  0:00:02
+#WIRING STATISTICS================================================================
+ PCB Area=10660000.000  EIC=35  Area/EIC=304571.429
+ Components=24  SMDs=20
+ Signal Layers=4 Power Layers=2
+ Wire Junctions=93, at vias=44  Total Vias=178
+ Conflicts=0   Crossovers=0, Clearances=0, Crosstalk=0, Length=0
+ Manhattan length=229282.750  Horizontal=154348.874  Vertical=74933.876
+ Routed length=249546.750  Horizontal=157206.750  Vertical=92340.000
+ Ratio Actual / Manhattan= 1.0884
+ Unconnected length=    0.000  Horizontal=    0.000  Vertical=    0.000
+ Layer Direct Pins Vias  TJs Conflicts  Length  Horizontal  Vertical 
+ SIGNAL_1  Horz   378  173   34       0  90109.750 72322.750 17787.000
+ SIGNAL_2  Vert   205  173   11       0  63336.000 33058.000 30278.000
+ SIGNAL_3  Horz   205   88    2       0  53514.000 36607.000 16907.000
+ SIGNAL_4  Vert   229   88    2       0  42587.000 15219.000 27368.000

@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "selectedWorkflow": "quick-flow",
+  "config": {
+    "versionIssueAction": "ask",
+    "resultPathMode": "absolute",
+    "resultRoot": "runs",
+    "continueOnError": true
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "eventId": "19d6a15183",
+  "runId": "af9b2a8fb155",
+  "file": null,
+  "step": null,
+  "kind": "run-started",
+  "message": "MaaFramework \u7A97\u53E3\u5192\u70DF :: 1 file(s)",
+  "time": "2026-11-24T15:06:18.3925496+08:00",
+  "error": null
+}
+{
+  "eventId": "b802f859df",
+  "runId": "af9b2a8fb155",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+  "step": null,
+  "kind": "file-started",
+  "message": "file started",
+  "time": "2026-11-24T15:06:18.4092186+08:00",
+  "error": null
+}
+{
+  "eventId": "910d5c222e",
+  "runId": "af9b2a8fb155",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\maa-runs2\\20261124_150618_maa-window-smoke_db5d54\\001_board_a\\design.brd",
+  "step": "maa-start",
+  "kind": "step-started",
+  "message": "attempt 1",
+  "time": "2026-11-24T15:06:18.4113146+08:00",
+  "error": null
+}
+{
+  "eventId": "60f2d70d9b",
+  "runId": "af9b2a8fb155",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\maa-runs2\\20261124_150618_maa-window-smoke_db5d54\\001_board_a\\design.brd",
+  "step": "maa-start",
+  "kind": "step-finished",
+  "message": "Succeeded in 2.88s maa entry=Start",
+  "time": "2026-11-24T15:06:21.2891248+08:00",
+  "error": null
+}
+{
+  "eventId": "f8cd5b3260",
+  "runId": "af9b2a8fb155",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+  "step": null,
+  "kind": "file-finished",
+  "message": "Succeeded",
+  "time": "2026-11-24T15:06:21.2907459+08:00",
+  "error": null
+}
+{
+  "eventId": "70df592585",
+  "runId": "af9b2a8fb155",
+  "file": null,
+  "step": null,
+  "kind": "run-finished",
+  "message": "Succeeded",
+  "time": "2026-11-24T15:06:21.2917809+08:00",
+  "error": null
+}

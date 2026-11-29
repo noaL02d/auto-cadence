@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "1.0",
+  "id": "orcad-open-design",
+  "name": "OrCAD X 打开设计文件",
+  "version": "1.0.0",
+  "description": "启动 OrCAD X 并把当前输入文件作为命令行参数打开，选择最高可用产品，等待设计窗口，截图后关闭。",
+  "appliesTo": [".brd"],
+  "defaults": {
+    "product": "OrCAD X",
+    "outputDirectory": "runs",
+    "stepTimeoutSeconds": 120,
+    "continueOnError": true,
+    "inputMode": "copy",
+    "inputName": "design.brd"
+  },
+  "windows": [
+    {
+      "id": "orcadx",
+      "process": "orcadx.exe",
+      "titleRegex": "OrCAD X|design",
+      "productChoice": "highest",
+      "inputMode": "background"
+    }
+  ],
+  "steps": [
+    {
+      "id": "launch-orcad-file",
+      "name": "启动 OrCAD X 并传入设计文件",
+      "kind": "native",
+      "timeoutSeconds": 120,
+      "nativeArgs": {
+        "command": "launch",
+        "exe": "D:\\software\\Cadence\\SPB_25.1\\tools\\bin\\orcadx.exe",
+        "args": "${input}",
+        "waitTitle": "Cadence Product Choices|OrCAD X|design",
+        "workdir": "D:\\software\\Cadence\\SPB_25.1\\tools\\bin"
+      }
+    },
+    {
+      "id": "select-orcad-product",
+      "name": "选择最高可用 OrCAD X 产品",
+      "kind": "native",
+      "timeoutSeconds": 30,
+      "nativeArgs": {
+        "command": "select-product",
+        "title": "Cadence Product Choices",
+        "highest": "true",
+        "inputMode": "background"
+      }
+    },
+    {
+      "id": "wait-orcad-design",
+      "name": "等待设计窗口",
+      "kind": "native",
+      "timeoutSeconds": 120,
+      "nativeArgs": {
+        "command": "wait-window",
+        "title": "OrCAD X Professional Plus|design|board_a"
+      }
+    },
+    {
+      "id": "settle-orcad-design",
+      "name": "等待设计内容加载",
+      "kind": "native",
+      "timeoutSeconds": 30,
+      "nativeArgs": {
+        "command": "wait",
+        "ms": "12000"
+      }
+    },
+    {
+      "id": "dump-orcad-design-ui",
+      "name": "导出设计界面 UIA 控件树",
+      "kind": "native",
+      "timeoutSeconds": 30,
+      "nativeArgs": {
+        "command": "uia-dump",
+        "out": "orcad-design-uia.json"
+      },
+      "expect": ["orcad-design-uia.json"]
+    },
+    {
+      "id": "capture-orcad-design",
+      "name": "截图设计窗口",
+      "kind": "native",
+      "timeoutSeconds": 30,
+      "nativeArgs": {
+        "command": "capture",
+        "capture": "orcad-design.png"
+      },
+      "expect": ["orcad-design.png"]
+    },
+    {
+      "id": "close-orcad-design",
+      "name": "关闭 OrCAD X",
+      "kind": "native",
+      "timeoutSeconds": 30,
+      "nativeArgs": {
+        "command": "close-window",
+        "gracefulOnly": "false"
+      }
+    }
+  ],
+  "pipeline": {},
+  "errorPolicy": {
+    "rules": [
+      {
+        "id": "product-dialog",
+        "priority": 10,
+        "category": "product-dialog",
+        "defaultAction": "retry-step",
+        "allowedActions": ["retry-step", "pause-for-user", "skip-file"],
+        "maxRetries": 1
+      },
+      {
+        "id": "timeout",
+        "priority": 20,
+        "category": "timeout",
+        "defaultAction": "pause-for-user",
+        "allowedActions": ["pause-for-user", "retry-step", "skip-file"],
+        "maxRetries": 1
+      }
+    ]
+  },
+  "assets": []
+}

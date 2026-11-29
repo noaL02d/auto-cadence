@@ -1,0 +1,82 @@
+Cadence Design Systems, Inc. netrev  Mon Dec 03 12:25:18 2001
+(C) Copyright 2002 Cadence Design Systems, Inc.
+
+------ Directives ------
+
+RIPUP_ETCH FALSE;
+RIPUP_SYMBOLS ALWAYS;
+MISSING SYMBOL AS ERROR FALSE;
+SCHEMATIC_DIRECTORY 'f:\grudra\pxl-lite\fulladder\sq';
+BOARD_DIRECTORY '';
+OLD_BOARD_NAME 'fulladd.brd';
+NEW_BOARD_NAME 'fulladd.brd';
+UPDATE_DEPTABLE FALSE;
+
+CmdLine: netrev.exe -5 -y 1 -n -i f:\grudra\pxl-lite\fulladder\sq f:\grudra\pxl-lite\fulladder\sq\fulladd.brd f:\grudra\pxl-lite\fulladder\sq\fulladd.brd
+
+------ Preparing to read pst files ------
+
+Starting to read f:/grudra/pxl-lite/fulladder/sq/pstchip.dat 
+   Finished reading f:/grudra/pxl-lite/fulladder/sq/pstchip.dat (00:00:00.09)
+Starting to read f:/grudra/pxl-lite/fulladder/sq/pstxprt.dat 
+   Finished reading f:/grudra/pxl-lite/fulladder/sq/pstxprt.dat (00:00:00.00)
+Starting to read f:/grudra/pxl-lite/fulladder/sq/pstxnet.dat 
+   Finished reading f:/grudra/pxl-lite/fulladder/sq/pstxnet.dat (00:00:00.46)
+
+------ Oversights/Warnings/Errors ------
+
+
+------ Library Paths ------
+MODULEPATH =  . 
+           H:\Links\wint_142\share\local\pcb/modules 
+
+PSMPATH =  C:\temp\customer\ 
+           . 
+           symbols 
+           .. 
+           ../symbols 
+           H:\Links\wint\share\pcb/pcb_lib/symbols 
+           H:\Links\wint\share\pcb/allegrolib/symbols 
+           F:\grudra\pxl-lite\Bench\allegrolib\ 
+
+PADPATH =  . 
+           symbols 
+           .. 
+           ../symbols 
+           H:\Links\wint\share\pcb/pcb_lib/symbols 
+           H:\Links\wint\share\pcb/allegrolib/symbols 
+           C:\temp\libraries\ 
+           F:\grudra\pxl-lite\Bench\allegrolib\ 
+
+
+------ Summary Statistics ------
+
+
+netrev run on Dec 3 12:25:18 2001
+   DESIGN NAME : 'FULLADD'
+   PACKAGING ON Nov 28 2001 18:44:56
+
+   COMPILE 'logic'
+   CHECK_PIN_NAMES OFF
+   CROSS_REFERENCE OFF
+   FEEDBACK OFF
+   INCREMENTAL OFF
+   INTERFACE_TYPE PHYSICAL
+   MAX_ERRORS 500
+   MERGE_MINIMUM 5
+   NET_NAME_CHARS '#%&()*+-./:=>?@[]^_`|'
+   NET_NAME_LENGTH 24
+   OVERSIGHTS ON
+   REPLACE_CHECK OFF
+   SINGLE_NODE_NETS ON
+   SPLIT_MINIMUM 0
+   SUPPRESS   20
+   WARNINGS ON
+
+ No error detected
+ No oversight detected
+ No warning detected
+
+cpu time      0:06:41
+elapsed time  0:00:02
+

@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "selectedWorkflow": "demo-route",
+  "config": {
+    "versionIssueAction": "ask",
+    "resultPathMode": "absolute",
+    "resultRoot": "runs",
+    "continueOnError": true
+  }
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Router lesson1 实测</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--text:#e6e8ec;--muted:#9ca3af;--accent:#7cc4ff;--line:#2a2f3a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 "Microsoft YaHei","Segoe UI",sans-serif}
+.topbar{position:sticky;top:0;z-index:5;display:flex;gap:18px;padding:12px 24px;background:#0f1115ee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.topbar a{color:var(--accent);text-decoration:none}.topbar a:hover{text-decoration:underline}
+main{max-width:1080px;margin:0 auto;padding:28px 28px 80px}
+h1{font-size:2rem;line-height:1.25;margin-top:.4rem}h2{margin-top:2rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}
+a{color:var(--accent)}code{background:#202634;padding:.12em .32em;border-radius:4px}
+pre{background:#11151d;border:1px solid var(--line);padding:14px;overflow:auto;border-radius:8px}
+table{border-collapse:collapse;width:100%;margin:16px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top}
+th{background:#1e2430;text-align:left}blockquote{border-left:4px solid var(--accent);margin:16px 0;padding:4px 16px;color:var(--muted);background:#151922}
+img{max-width:100%;height:auto}
+.mermaid{overflow:auto;margin:16px 0;padding:12px;background:#11151d;border:1px solid var(--line);border-radius:8px}
+</style>
+</head>
+<body><div class="topbar">
+  <a href="../../../index.html">Cadence 手册</a>
+  <a href="../../../manual/00_overview/README.html">总览</a>
+  <a href="../../../catalog/features.csv">功能目录</a>
+  <a href="../../../evidence/results.csv">实测矩阵</a>
+</div><main><h1 id="router-lesson1">Router lesson1 实测</h1>
+<p>本目录保存 2026-11-26 的 SPB 25.1 Router 全链路结果。输入使用随装 <code>lesson1.dsn</code> 的副本，安装目录样本未修改。</p>
+<h2 id="section">结论</h2>
+<ul>
+<li>产品：<code>Allegro PCB Router 256U L with ADV and DFM Option and HP Option</code></li>
+<li>产品证据：<code>router.did</code> 中的 <code>select_product</code></li>
+<li>完成率：100%</li>
+<li>未连接：0</li>
+<li>过孔：123</li>
+<li>Manhattan 比：1.0815</li>
+<li>阶段：setup → bus diagonal → fanout 5 → route 25 → clean 2 → output</li>
+</ul>
+<h2 id="section-1">文件</h2>
+<ul>
+<li><code>run.json</code>：多文件运行、步骤与错误状态。</li>
+<li><code>router-result.json</code>：结构化 Router 指标、产品、pass 和产物。</li>
+<li><code>router.do</code>：实际执行的 <code>.do</code>。</li>
+<li><code>final.sts</code>：Cadence 原始状态报告。</li>
+<li><code>final.rte</code>：布线几何。</li>
+<li><code>best.wir</code>：最优中间状态。</li>
+<li><code>router.did</code>：Cadence 自己记录的命令行和产品选择。</li>
+<li><code>router.stdout.txt</code>、<code>router.stderr.txt</code>：进程输出。</li>
+<li><code>events.jsonl</code>：运行事件流。</li>
+<li><code>router-report.json</code>：<code>router report --json</code> 的独立输出。</li>
+<li><code>router-capabilities.json</code>：当前 typed / unverified-syntax 工序清单。</li>
+<li><code>compare-before-after.json</code>：误选产品基线与此轮 256U 运行的差异。</li>
+<li><code>hashes.sha256</code>：关键输入输出与证据文件的 SHA-256。</li>
+</ul>
+<p>修复前的产品误选基线使用 <code>Allegro Package Designer L</code>，完成率同为 100%，但过孔为 193。修复后使用 Router 256U，过孔为 123；差异见 <code>compare-before-after.json</code>。</p>
+<p><code>demo.sts</code>、<code>demo.rte</code>、<code>11262136.did</code> 是同一轮修复前的保留证据，用于证明产品误选问题；最终结论以 <code>final.*</code>、<code>router.did</code> 和 <code>router-report.json</code> 为准。</p>
+<p>复跑命令：</p>
+<pre><code class="language-powershell">cadence-auto router run proof-route `
+  --dsn D:\software\Cadence\SPB_25.1\share\specctra\tutorial\lesson1.dsn `
+  --out D:\router-results
+</code></pre>
+</main>
+<script type="module">
+try {
+  const mermaid = (await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")).default;
+  const codeBlocks = Array.from(document.querySelectorAll("pre code.language-mermaid"));
+  codeBlocks.forEach((code) => {
+    const host = document.createElement("div");
+    host.className = "mermaid";
+    host.textContent = code.textContent;
+    code.parentElement.replaceWith(host);
+  });
+  mermaid.initialize({ startOnLoad: false, theme: "dark" });
+  await mermaid.run({ nodes: Array.from(document.querySelectorAll(".mermaid")) });
+} catch (error) {
+  console.warn("Mermaid unavailable; showing source blocks.", error);
+}
+</script>
+</body>
+</html>

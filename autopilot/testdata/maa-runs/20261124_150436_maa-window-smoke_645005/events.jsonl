@@ -1,0 +1,126 @@
+{
+  "eventId": "855233c756",
+  "runId": "93dc5d34dd01",
+  "file": null,
+  "step": null,
+  "kind": "run-started",
+  "message": "MaaFramework \u7A97\u53E3\u5192\u70DF :: 1 file(s)",
+  "time": "2026-11-24T15:04:36.1653433+08:00",
+  "error": null
+}
+{
+  "eventId": "11a65f183f",
+  "runId": "93dc5d34dd01",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+  "step": null,
+  "kind": "file-started",
+  "message": "file started",
+  "time": "2026-11-24T15:04:36.180021+08:00",
+  "error": null
+}
+{
+  "eventId": "5876dacbeb",
+  "runId": "93dc5d34dd01",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\maa-runs\\20261124_150436_maa-window-smoke_645005\\001_board_a\\design.brd",
+  "step": "maa-start",
+  "kind": "step-started",
+  "message": "attempt 1",
+  "time": "2026-11-24T15:04:36.1821823+08:00",
+  "error": null
+}
+{
+  "eventId": "2545776da7",
+  "runId": "93dc5d34dd01",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\maa-runs\\20261124_150436_maa-window-smoke_645005\\001_board_a\\design.brd",
+  "step": "maa-start",
+  "kind": "step-finished",
+  "message": "Failed in 2.45s IMaaResource failed to load resources. MaaJobStatus cannot be Failed.\nD:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\maa-runs\\20261124_150436_maa-window-smoke_645005\\001_board_a\\.maa-resource",
+  "time": "2026-11-24T15:04:38.6345226+08:00",
+  "error": null
+}
+{
+  "eventId": "8abc9c2034",
+  "runId": "93dc5d34dd01",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+  "step": "maa-start",
+  "kind": "error",
+  "message": "IMaaResource failed to load resources. MaaJobStatus cannot be Failed.\nD:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\maa-runs\\20261124_150436_maa-window-smoke_645005\\001_board_a\\.maa-resource",
+  "time": "2026-11-24T15:04:38.6382269+08:00",
+  "error": {
+    "eventId": "1b7006f8837f",
+    "runId": "93dc5d34dd01",
+    "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+    "step": "maa-start",
+    "category": "dialog-unknown",
+    "severity": "error",
+    "code": "STEP_FAILED",
+    "source": "maa",
+    "message": "IMaaResource failed to load resources. MaaJobStatus cannot be Failed.\nD:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\maa-runs\\20261124_150436_maa-window-smoke_645005\\001_board_a\\.maa-resource",
+    "windowTitle": null,
+    "uiaText": null,
+    "ocrText": null,
+    "screenshot": null,
+    "retryCount": 0,
+    "allowedActions": [
+      "pause-for-user",
+      "skip-file",
+      "abort-run"
+    ],
+    "chosenAction": null,
+    "resolved": false,
+    "time": "2026-11-24T15:04:38.6358395+08:00"
+  }
+}
+{
+  "eventId": "d3c634c085",
+  "runId": "93dc5d34dd01",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+  "step": "maa-start",
+  "kind": "error-decision",
+  "message": "skip-file",
+  "time": "2026-11-24T15:04:38.6399315+08:00",
+  "error": {
+    "eventId": "1b7006f8837f",
+    "runId": "93dc5d34dd01",
+    "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+    "step": "maa-start",
+    "category": "dialog-unknown",
+    "severity": "error",
+    "code": "STEP_FAILED",
+    "source": "maa",
+    "message": "IMaaResource failed to load resources. MaaJobStatus cannot be Failed.\nD:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\maa-runs\\20261124_150436_maa-window-smoke_645005\\001_board_a\\.maa-resource",
+    "windowTitle": null,
+    "uiaText": null,
+    "ocrText": null,
+    "screenshot": null,
+    "retryCount": 0,
+    "allowedActions": [
+      "pause-for-user",
+      "skip-file",
+      "abort-run"
+    ],
+    "chosenAction": "skip-file",
+    "resolved": false,
+    "time": "2026-11-24T15:04:38.6358395+08:00"
+  }
+}
+{
+  "eventId": "d2c6164278",
+  "runId": "93dc5d34dd01",
+  "file": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+  "step": null,
+  "kind": "file-finished",
+  "message": "Warning",
+  "time": "2026-11-24T15:04:38.6403545+08:00",
+  "error": null
+}
+{
+  "eventId": "64f6d677f1",
+  "runId": "93dc5d34dd01",
+  "file": null,
+  "step": null,
+  "kind": "run-finished",
+  "message": "Warning",
+  "time": "2026-11-24T15:04:38.6411241+08:00",
+  "error": null
+}

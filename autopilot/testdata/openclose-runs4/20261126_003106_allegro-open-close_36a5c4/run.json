@@ -1,0 +1,79 @@
+{
+  "runId": "3b9387f299ff",
+  "profileId": "allegro-open-close",
+  "status": "Succeeded",
+  "startedAt": "2026-11-26T00:31:06.6145683+08:00",
+  "endedAt": "2026-11-26T00:31:26.030164+08:00",
+  "runDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\openclose-runs4\\20261126_003106_allegro-open-close_36a5c4",
+  "files": [
+    {
+      "inputPath": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+      "workDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\openclose-runs4\\20261126_003106_allegro-open-close_36a5c4\\001_board_a",
+      "status": "Succeeded",
+      "currentStep": "close-allegro",
+      "startedAt": "2026-11-26T00:31:06.6291484+08:00",
+      "endedAt": "2026-11-26T00:31:26.0271755+08:00",
+      "steps": [
+        {
+          "stepId": "launch-allegro",
+          "name": "\u542F\u52A8 Allegro PCB Editor",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 7.37,
+          "message": "launched pid=19400 hwnd=1114150",
+          "artifacts": []
+        },
+        {
+          "stepId": "select-allegro-product",
+          "name": "\u9009\u62E9 Allegro Enterprise PCB Designer",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 0.51,
+          "message": "selected product=Allegro Enterprise PCB Designer",
+          "artifacts": []
+        },
+        {
+          "stepId": "wait-allegro-main",
+          "name": "\u7B49\u5F85 Allegro \u4E3B\u7A97\u53E3",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 2.23,
+          "message": "hwnd=917544 title=Allegro Enterprise PCB Designer 25.1 (P001)",
+          "artifacts": []
+        },
+        {
+          "stepId": "capture-allegro",
+          "name": "\u622A\u56FE Allegro \u4E3B\u7A97\u53E3",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 3.77,
+          "message": "captured",
+          "artifacts": [
+            "window.png"
+          ]
+        },
+        {
+          "stepId": "close-allegro",
+          "name": "\u5173\u95ED Allegro",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 5.5,
+          "message": "window/process closed",
+          "artifacts": []
+        }
+      ],
+      "artifacts": [
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\openclose-runs4\\20261126_003106_allegro-open-close_36a5c4\\001_board_a\\window.png"
+      ]
+    }
+  ],
+  "errors": [],
+  "artifacts": [
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\openclose-runs4\\20261126_003106_allegro-open-close_36a5c4\\001_board_a\\window.png"
+  ]
+}

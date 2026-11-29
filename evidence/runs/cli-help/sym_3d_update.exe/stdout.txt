@@ -1,0 +1,71 @@
+
+This batch utility will update library symbols to the new 3D internal representation
+used for 17.4 ISR019+. Only package symbols and mechanical symbols containing 3d model
+mapping data will be updated.
+
+Command line arguments:         
+
+sym_3d_update [-f <symbol file>]|[-c <symbol list file>] [-s <source path>] -o|-d <destination path>
+
+  REQUIRED ARGUMENT:
+
+   -d <destination path>: Full path location where the updated symbols will be created.
+   -o : Overwrite the exisiting symbols.
+          
+  OPTIONAL ARGUMENTS:
+
+    [-f <symbol file>]: Symbol file (.dra) to be updated.
+
+    [-c <symbol list file>]: Configuration file containing symbol names delimited by comma or new line:
+
+          plcc28.dra, 1206t.dra
+          soic8.dra, soic14.dra, soic16.dra
+
+    [-s <source path>]: Full path location of the directory containing the symbols (.dra files)
+	to be updated. If omitted, the path variable "psmpath" will be used as the search path. 
+	Only the first symbol will be checked and updated if duplicate symbols are found.
+
+Notes:
+
+    1. Mapped 3d models must be available on the search path defined by the "steppath" path
+	variable. 
+	
+    2. Changes will be reported in the generated log file "sym_3d_update.log".
+
+    3. Update the variable "psmpath" with the new destination in correct order.
+ 
+Examples:  
+      
+    1. Update all symbols under the "psmpath" search path variable:
+        sym_3d_update -d "C:\symbols_v174"
+        sym_3d_update -o
+
+    2. Update all symbols within the specified source directory:
+        sym_3d_update -s "C:\symbols" -d "C:\symbols_v174"
+        sym_3d_update -s "C:\symbols" -o
+
+    3. Update all symbols listed in the configuration file:              
+        sym_3d_update -c "C:\symbols\symList.txt" -s "C:\symbols" -d "C:\symbols_v174"  
+        sym_3d_update -c "C:\symbols\symList.txt" -s "C:\symbols" -o
+
+    4. Update one symbol:              
+        sym_3d_update -f "plcc28.dra"  -s "C:\symbols" -d "C:\symbols_v174"  
+        sym_3d_update -f "plcc28.dra"  -s "C:\symbols" -o
+
+Standard command line arguments:
+
+	[-help]
+		- This information
+	[-version]
+		- Program prints its version and exits
+	[-versionLong]
+		- Program prints its long version (if available) and exits
+
+Legend:
+	[...] - optional argument
+	<...> - provide indicated data. Typically a filename.
+	|     - provide one of these arguments. Example -j|-o 
+	...   - required argument
+	-$    - most Allegro programs accept this argument which means
+		do not prompt for missing command line arguments
+

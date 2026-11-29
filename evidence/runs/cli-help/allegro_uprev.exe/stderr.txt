@@ -1,0 +1,3 @@
+Invalid switch -h.
+Done dbdoctor
+         -h success.

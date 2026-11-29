@@ -1,0 +1,6 @@
+{
+  "Start": {
+    "recognition": "JustReturn",
+    "action": "DoNothing"
+  }
+}

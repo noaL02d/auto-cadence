@@ -1,0 +1,103 @@
+{
+  "runId": "2576caae9eb8",
+  "profileId": "orcad-open-design",
+  "status": "Succeeded",
+  "startedAt": "2026-11-26T00:50:30.0462194+08:00",
+  "endedAt": "2026-11-26T00:51:06.9644087+08:00",
+  "runDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095",
+  "files": [
+    {
+      "inputPath": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+      "workDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a",
+      "status": "Succeeded",
+      "currentStep": "close-orcad-design",
+      "startedAt": "2026-11-26T00:50:30.0665718+08:00",
+      "endedAt": "2026-11-26T00:51:06.9612498+08:00",
+      "steps": [
+        {
+          "stepId": "launch-orcad-file",
+          "name": "\u542F\u52A8 OrCAD X \u5E76\u4F20\u5165\u8BBE\u8BA1\u6587\u4EF6",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 1.32,
+          "message": "launched pid=12164 hwnd=852144",
+          "artifacts": []
+        },
+        {
+          "stepId": "select-orcad-product",
+          "name": "\u9009\u62E9\u6700\u9AD8\u53EF\u7528 OrCAD X \u4EA7\u54C1",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 0.35,
+          "message": "selected product=OrCAD X Professional Plus",
+          "artifacts": []
+        },
+        {
+          "stepId": "wait-orcad-design",
+          "name": "\u7B49\u5F85\u8BBE\u8BA1\u7A97\u53E3",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 1.71,
+          "message": "hwnd=1507372 title=OrCAD X Professional Plus",
+          "artifacts": []
+        },
+        {
+          "stepId": "settle-orcad-design",
+          "name": "\u7B49\u5F85\u8BBE\u8BA1\u5185\u5BB9\u52A0\u8F7D",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 12.02,
+          "message": "waited 12000ms",
+          "artifacts": []
+        },
+        {
+          "stepId": "dump-orcad-design-ui",
+          "name": "\u5BFC\u51FA\u8BBE\u8BA1\u754C\u9762 UIA \u63A7\u4EF6\u6811",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 21.25,
+          "message": "uia elements=414",
+          "artifacts": [
+            "orcad-design-uia.json"
+          ]
+        },
+        {
+          "stepId": "capture-orcad-design",
+          "name": "\u622A\u56FE\u8BBE\u8BA1\u7A97\u53E3",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 0.18,
+          "message": "captured",
+          "artifacts": [
+            "orcad-design.png"
+          ]
+        },
+        {
+          "stepId": "close-orcad-design",
+          "name": "\u5173\u95ED OrCAD X",
+          "status": "Succeeded",
+          "attempt": 1,
+          "exitCode": null,
+          "seconds": 0.06,
+          "message": "window/process closed",
+          "artifacts": []
+        }
+      ],
+      "artifacts": [
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\orcad-design-uia.json",
+        "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\orcad-design.png"
+      ]
+    }
+  ],
+  "errors": [],
+  "artifacts": [
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\orcad-design-uia.json",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\orcad-design-runs5\\20261126_005030_orcad-open-design_f9a095\\001_board_a\\orcad-design.png"
+  ]
+}

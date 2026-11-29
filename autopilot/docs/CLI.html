@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLI 指令</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--text:#e6e8ec;--muted:#9ca3af;--accent:#7cc4ff;--line:#2a2f3a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 "Microsoft YaHei","Segoe UI",sans-serif}
+.topbar{position:sticky;top:0;z-index:5;display:flex;gap:18px;padding:12px 24px;background:#0f1115ee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.topbar a{color:var(--accent);text-decoration:none}.topbar a:hover{text-decoration:underline}
+main{max-width:1080px;margin:0 auto;padding:28px 28px 80px}
+h1{font-size:2rem;line-height:1.25;margin-top:.4rem}h2{margin-top:2rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}
+a{color:var(--accent)}code{background:#202634;padding:.12em .32em;border-radius:4px}
+pre{background:#11151d;border:1px solid var(--line);padding:14px;overflow:auto;border-radius:8px}
+table{border-collapse:collapse;width:100%;margin:16px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top}
+th{background:#1e2430;text-align:left}blockquote{border-left:4px solid var(--accent);margin:16px 0;padding:4px 16px;color:var(--muted);background:#151922}
+img{max-width:100%;height:auto}
+.mermaid{overflow:auto;margin:16px 0;padding:12px;background:#11151d;border:1px solid var(--line);border-radius:8px}
+</style>
+</head>
+<body><div class="topbar">
+  <a href="../../index.html">Cadence 手册</a>
+  <a href="../../manual/00_overview/README.html">总览</a>
+  <a href="../../catalog/features.csv">功能目录</a>
+  <a href="../../evidence/results.csv">实测矩阵</a>
+</div><main><h1 id="cli">CLI 指令</h1>
+<p>状态目录默认是 <code>%LOCALAPPDATA%\CadenceAuto</code>，可用环境变量 <code>CADENCE_AUTO_STATE</code> 覆盖。首次运行会把内置 <code>profiles/</code>、<code>routers/</code> 和 <code>plugins/</code> 复制到同名工作区。</p>
+<h2 id="section">交互模式</h2>
+<p>直接运行 <code>cadence-auto</code> 或 <code>cadence-auto shell</code> 进入提示符：</p>
+<pre><code class="language-powershell">.\cadence-auto.cmd
+</code></pre>
+<pre><code class="language-text">cadence-auto&gt; file add a.dsn b.dsn
+cadence-auto&gt; router capabilities
+cadence-auto&gt; gui windows --filter allegro
+cadence-auto&gt; exit
+</code></pre>
+<p>提示符内输入普通子命令时不带 <code>cadence-auto</code> 前缀。支持 <code>help</code>、<code>pwd</code>、
+<code>cd &lt;目录&gt;</code>、<code>cls</code>、<code>exit</code> 和 <code>quit</code>。</p>
+<h2 id="section-1">文件</h2>
+<pre><code class="language-powershell">cadence-auto file add a.brd b.brd
+cadence-auto file add D:\boards\*.brd
+cadence-auto file add D:\boards\       # 添加目录内 .brd/.dsn/.mcm/.sip
+cadence-auto file view
+cadence-auto file del 2
+cadence-auto file del D:\boards\a.brd
+cadence-auto file clear
+cadence-auto file open                 # 打开 Windows 多选文件框
+</code></pre>
+<h2 id="section-2">流水线</h2>
+<pre><code class="language-powershell">cadence-auto workflow list
+cadence-auto workflow create my-flow --name &quot;我的流程&quot;
+cadence-auto workflow open my-flow
+cadence-auto workflow rename my-flow renamed-flow --name &quot;重命名后的流程&quot;
+cadence-auto workflow location set my-flow OUTPUT '${RUN_DIR}/router'
+cadence-auto workflow step add my-flow routing --kind plugin `
+  --plugin cadence.router --config reusable-route `
+  --bind INPUT=INPUT --bind OUTPUT=OUTPUT
+cadence-auto workflow step add my-flow route --kind cli --tool specctra.exe `
+  --arg design.dsn --arg -do --arg trace.do --arg -quit --expect trace_final.sts `
+  --param product=&quot;Allegro PCB Router 6U&quot; --timeout 600 --retries 1
+cadence-auto workflow step modify my-flow route --timeout 900 --arg design.dsn
+cadence-auto workflow step del my-flow route
+cadence-auto workflow view my-flow
+cadence-auto workflow view my-flow warnings
+cadence-auto workflow warnings my-flow
+cadence-auto workflow ignore-warning my-flow F001
+cadence-auto workflow select my-flow
+cadence-auto -create my-flow --name &quot;快捷创建&quot;   # 等价于 workflow create
+</code></pre>
+<p><code>kind</code> 支持 <code>cli</code>、<code>native</code>、<code>maa</code>、<code>check</code>、<code>plugin</code>。<code>--param</code> 用于写入 <code>nativeArgs</code>。Plugin 步骤使用 <code>--plugin</code>、<code>--config</code> 和可重复的 <code>--bind PORT=LOCATION</code> 描述端口绑定。</p>
+<p>位置变量通过 <code>workflow location set/list/del</code> 编辑。变量最终必须解析成绝对路径；<code>INPUT</code>、<code>RUN_DIR</code>、<code>RUN_ID</code>、<code>WORKFLOW_DIR</code> 是只读系统变量。支持 <code>${parent(INPUT)}</code>、<code>${filename(INPUT)}</code>、<code>${stem(INPUT)}</code>、<code>${join(...)}</code>。</p>
+<p><code>workflow open &lt;id&gt;</code> 进入专用会话，提示符为 <code>workflow(&lt;id&gt;)&gt;</code>。会话内 <code>view</code>、<code>location</code>、
+<code>step</code>、<code>attach</code> 和 <code>exec</code> 都自动使用当前 workflow。详见
+<a href="WORKFLOW_SESSION.html">Workflow 会话与隐藏 UID</a>。</p>
+<p>Workflow 和 Router 的显示 ID/名称可以重命名；内部 <code>uid</code> 保持稳定。Router 引用使用
+<code>configUid</code>，不能用可读 ID 改名来推断引用关系。</p>
+<p>完整表达式、端口和 Warning/Error 规则见 <a href="LOCATIONS.html">位置变量与插件端口</a>。</p>
+<pre><code class="language-powershell">cadence-auto plugin list
+cadence-auto plugin view cadence.router
+</code></pre>
+<h2 id="section-3">配置</h2>
+<pre><code class="language-powershell">cadence-auto config view
+cadence-auto config set versionAction ask       # ask | convert | skip
+cadence-auto config set resultPathMode absolute # absolute | relative
+cadence-auto config set resultRoot runs
+cadence-auto config set continueOnError true
+cadence-auto config set ignoreWarnings F001,W001
+</code></pre>
+<p><code>relative</code> 模式下，每个输入文件的结果写到它自己所在目录下的 <code>resultRoot/&lt;run-id&gt;/</code>，不再集中到一个绝对输出根。</p>
+<h2 id="section-4">执行</h2>
+<pre><code class="language-powershell">cadence-auto exec my-flow --continue-on-error
+cadence-auto exec my-flow --ignore-warning F001
+cadence-auto exec my-flow --location 'OUTPUT=${RUN_DIR}/alternate-router'
+cadence-auto exec my-flow --json
+</code></pre>
+<p><code>exec</code> 使用当前 <code>file</code> 列表中的全部文件，按顺序执行。也可以用 <code>-file -add</code>、<code>-workflow -create</code>、<code>-config -set</code>、<code>-exec</code> 的旧式带横杠写法。</p>
+<p>执行前会生成 <code>W V...</code>、<code>W F...</code>、<code>W P...</code> 问题，Warning 默认阻止执行。<code>--ignore-warning</code> 或 config 中的 <code>ignoreWarnings</code> 只对 Warning 生效，Error 永远阻止执行。</p>
+<p>内置 <code>orcad-open-close</code> 和 <code>allegro-open-close</code> 演示完整 GUI 生命周期：启动程序 → 自动选择最高可用产品档位 → 等待主窗口 → 截图 → 关闭窗口/进程。</p>
+<p><code>orcad-open-design</code> 在此基础上把当前 <code>.brd</code> 作为参数传给 OrCAD X，打开 design 标签页，等待内容加载，导出 UIA 树和截图，然后关闭。</p>
+<h2 id="router">Router 批处理</h2>
+<p>Router 的完整命令、非自动布线工序、产品选择和结果文件说明见 <a href="ROUTER_CLI.html">Router CLI</a>。</p>
+<pre><code class="language-powershell">cadence-auto router capabilities --json
+cadence-auto router create demo-route --name &quot;Router 测试&quot; --product &quot;Allegro PCB Router&quot;
+cadence-auto router rename demo-route renamed-route --name &quot;重命名后的 Router&quot;
+cadence-auto router product view demo-route
+cadence-auto router stage add demo-route setup --kind setup --unit mil --clearance 7 --width 7 --grid smart
+cadence-auto router stage add demo-route bus --kind bus --mode diagonal
+cadence-auto router stage add demo-route fanout --kind fanout --passes 5
+cadence-auto router stage add demo-route route --kind route --passes 25
+cadence-auto router stage add demo-route clean --kind clean --passes 2
+cadence-auto router stage add demo-route output --kind output --routes demo.rte --status demo.sts
+cadence-auto router plan demo-route
+cadence-auto workflow create board-flow
+cadence-auto router attach board-flow demo-route --step routing
+cadence-auto exec board-flow
+cadence-auto router run demo-route --dsn lesson1.dsn --out .\router-runs
+cadence-auto router report &lt;run-dir&gt; --json
+cadence-auto router compare &lt;run-a&gt; &lt;run-b&gt;
+</code></pre>
+<p>默认产品前缀 <code>Allegro PCB Router</code> 会在 UIA 实时读到的产品列表中优先选择 256U，其次 6U、Performance 和其他 Router 项。最终选择从 Cadence 自己生成的 <code>.did</code> 复核。</p>
+<p>旧版 workflow 若仍有内嵌 <code>routerPlan</code>，用 <code>router migrate &lt;workflow&gt; [--router &lt;id&gt;]</code> 将它拆成独立 Router 并插入一个引用步骤。迁移前的内嵌格式仍可读取，但新 workflow 不应再写入参数副本。</p>
+<p><code>critic</code>、<code>shield</code>、<code>filter</code>、<code>center</code>、<code>spread</code>、<code>testpoints</code>、<code>miter</code> 等阶段在当前本机文档没有落盘精确参数时可以使用 <code>--raw &quot;...&quot;</code>，结果会标为 <code>unverified-syntax</code>。</p>
+</main>
+<script type="module">
+try {
+  const mermaid = (await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")).default;
+  const codeBlocks = Array.from(document.querySelectorAll("pre code.language-mermaid"));
+  codeBlocks.forEach((code) => {
+    const host = document.createElement("div");
+    host.className = "mermaid";
+    host.textContent = code.textContent;
+    code.parentElement.replaceWith(host);
+  });
+  mermaid.initialize({ startOnLoad: false, theme: "dark" });
+  await mermaid.run({ nodes: Array.from(document.querySelectorAll(".mermaid")) });
+} catch (error) {
+  console.warn("Mermaid unavailable; showing source blocks.", error);
+}
+</script>
+</body>
+</html>

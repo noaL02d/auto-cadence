@@ -1,0 +1,18 @@
+﻿application,status,observed,date
+Capture.exe,product-dialog-only,13 entries; workspace unresponsive in one attempt,2026-11-24
+allegro.exe,partial,product dialog + Start Page; design opening blocked by license service,2026-11-24
+orcadx.exe,product-dialog-only,3 entries,2026-11-24
+aurora.exe,blocked,No product licenses found,2026-11-24
+apd.exe,blocked,No product licenses found,2026-11-24
+SystemSI.exe,product-dialog-only,12 TopWb choices,2026-11-24
+SystemPI.exe,product-dialog-only,4 TopWb choices,2026-11-24
+SystemTI.exe,product-dialog-only,2 TopWb choices,2026-11-24
+ModelEd.exe,blocked,PSpice Utility licensing error,2026-11-24
+padstack_editor.exe,verified-start,MainWindow,2026-11-24
+dbdoctor_ui.exe,verified-start,health monitor,2026-11-24
+allegro_free_viewer.exe,verified-start,read-only window,2026-11-24
+libcreator.exe,partial,Connection Error + workspace,2026-11-24
+modelintegrity.exe,verified-start,workspace,2026-11-24
+pcb3d.exe,blocked,no stable window; needs design/model,2026-11-24
+3DVU.exe,blocked,system error dialog,2026-11-24
+EDMFlowManagerJRE.exe,blocked,no interactive window; service/account needed,2026-11-24

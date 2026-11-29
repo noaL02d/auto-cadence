@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "tasks": [
+    { "id": "dbstat", "group": "检查与报告", "label": "数据库版本 / 元信息", "desc": "dbstat -v -e：版本、架构、最后编辑者", "applies": ["brd"], "runner": "cli", "tool": "dbstat.exe", "args": ["-v", "-e", "design.brd"], "expect": [] },
+    { "id": "report_bom", "group": "检查与报告", "label": "BOM", "desc": "report -v bom", "applies": ["brd"], "runner": "cli", "tool": "report.exe", "args": ["-v", "bom", "design.brd", "bom.txt"], "expect": ["bom.txt"] },
+    { "id": "report_drc", "group": "检查与报告", "label": "DRC 报告", "desc": "report -v drc", "applies": ["brd"], "runner": "cli", "tool": "report.exe", "args": ["-v", "drc", "design.brd", "drc.txt"], "expect": ["drc.txt"] },
+    { "id": "report_sum", "group": "检查与报告", "label": "设计摘要", "desc": "report -v sum：板框/悬空线等", "applies": ["brd"], "runner": "cli", "tool": "report.exe", "args": ["-v", "sum", "design.brd", "summary.txt"], "expect": ["summary.txt"] },
+    { "id": "report_net", "group": "检查与报告", "label": "网络表", "desc": "report -v net", "applies": ["brd"], "runner": "cli", "tool": "report.exe", "args": ["-v", "net", "design.brd", "netlist.txt"], "expect": ["netlist.txt"] },
+    { "id": "report_xsec", "group": "检查与报告", "label": "叠层 / 截面", "desc": "report -v x-section", "applies": ["brd"], "runner": "cli", "tool": "report.exe", "args": ["-v", "x-section", "design.brd", "xsection.txt"], "expect": ["xsection.txt"] },
+    { "id": "report_len", "group": "检查与报告", "label": "网络长度", "desc": "report -v eln", "applies": ["brd"], "runner": "cli", "tool": "report.exe", "args": ["-v", "eln", "design.brd", "length_net.txt"], "expect": ["length_net.txt"] },
+    { "id": "report_unc", "group": "检查与报告", "label": "未连接引脚", "desc": "report -v ucn", "applies": ["brd"], "runner": "cli", "tool": "report.exe", "args": ["-v", "ucn", "design.brd", "unconnected.txt"], "expect": ["unconnected.txt"] },
+    { "id": "report_via", "group": "检查与报告", "label": "每网络过孔", "desc": "report -v vialist_net", "applies": ["brd"], "runner": "cli", "tool": "report.exe", "args": ["-v", "vialist_net", "design.brd", "vias_by_net.txt"], "expect": ["vias_by_net.txt"] },
+
+    { "id": "gerber", "group": "制造输出", "label": "Gerber 光绘", "desc": "artwork：按设计里的 film 输出", "applies": ["brd"], "runner": "cli", "tool": "artwork.exe", "args": ["design.brd"], "prepare": "art_param", "expect": ["photoplot.log"] },
+    { "id": "drill", "group": "制造输出", "label": "Excellon 钻孔", "desc": "nctape", "applies": ["brd"], "runner": "cli", "tool": "nctape.exe", "args": ["design.brd"], "expect": ["*.drl"] },
+    { "id": "ipc2581", "group": "制造输出", "label": "IPC-2581", "desc": "含叠层、BOM、网络、铜层", "applies": ["brd"], "runner": "cli", "tool": "ipc2581_out.exe", "args": ["-l", "-b", "-d", "-n", "-p", "-k", "-O", "-I", "-S", "-o", "design_ipc2581.xml", "design.brd"], "expect": ["design_ipc2581.xml"] },
+    { "id": "ipc356", "group": "制造输出", "label": "IPC-356 网表测试", "desc": "ipc356_out", "applies": ["brd"], "runner": "cli", "tool": "ipc356_out.exe", "args": ["design.brd", "design"], "expect": ["design.ipc"] },
+    { "id": "pdf", "group": "制造输出", "label": "PDF 装配图", "desc": "pdf_out -r：含板框和位号", "applies": ["brd"], "runner": "cli", "tool": "pdf_out.exe", "args": ["design.brd", "-o", "design", "-r"], "expect": ["design.pdf"] },
+
+    { "id": "extracta", "group": "数据交换", "label": "逻辑视图 XML", "desc": "extracta -X：网表/引脚", "applies": ["brd"], "runner": "cli", "tool": "extracta.exe", "args": ["-X", "-q", "design.brd"], "expect": ["design.xml"] },
+    { "id": "idx", "group": "数据交换", "label": "IDX 机械交换", "desc": "idx_out：给结构/热设计", "applies": ["brd"], "runner": "cli", "tool": "idx_out.exe", "args": ["design.brd", "-o", "design"], "expect": ["design.idx"] },
+    { "id": "brd2dml", "group": "数据交换", "label": "DML（Sigrity）", "desc": "brd2dml：给 SI/PI 分析", "applies": ["brd"], "runner": "cli", "tool": "brd2dml.exe", "args": ["design.brd"], "expect": ["design.dml"] },
+    { "id": "techfile", "group": "数据交换", "label": "工艺/约束文件", "desc": "techfile -w：叠层与规则", "applies": ["brd"], "runner": "cli", "tool": "techfile.exe", "args": ["-w", "design.brd", "design.tcfx"], "expect": ["design.tcfx"] },
+
+    { "id": "uprev", "group": "格式 / 体检", "label": "格式升级副本", "desc": "allegro_uprev：旧板打开前必做", "applies": ["brd"], "runner": "cli", "tool": "allegro_uprev.exe", "args": ["design.brd", "design_up.brd"], "expect": ["design_up.brd"] },
+    { "id": "dbcheck", "group": "格式 / 体检", "label": "数据库体检（只查）", "desc": "dbdoctor -check_only", "applies": ["brd"], "runner": "cli", "tool": "dbdoctor.exe", "args": ["-check_only", "-no_backup", "design.brd"], "expect": [] },
+    { "id": "dbfix", "group": "格式 / 体检", "label": "数据库修复 + DRC", "desc": "dbdoctor -drc，输出新文件", "applies": ["brd"], "runner": "cli", "tool": "dbdoctor.exe", "args": ["-drc", "-no_backup", "-outfile", "design_fixed.brd", "design.brd"], "expect": ["design_fixed.brd"] },
+
+    { "id": "autoroute", "group": "布线", "label": "自动布线（完整）", "desc": "fanout → route → clean", "applies": ["dsn"], "runner": "router", "do": "trace.do", "expect": ["trace_final.sts"] },
+    { "id": "fanout", "group": "布线", "label": "只做扇出", "desc": "fanout 5 + 报告", "applies": ["dsn"], "runner": "router", "do": "fanout.do", "expect": ["fanout_final.sts"] },
+
+    { "id": "editor_info", "group": "编辑器（自动）", "label": "打开并统计", "desc": "器件/网络/DRC 计数", "applies": ["brd"], "runner": "editor", "skill": "cdxTaskInfo", "expect": ["info.txt"] },
+    { "id": "editor_drc", "group": "编辑器（自动）", "label": "打开并跑 DRC", "desc": "axlDRCUpdate + 计数", "applies": ["brd"], "runner": "editor", "skill": "cdxTaskDrc", "expect": ["drc_live.txt"] },
+
+    { "id": "open", "group": "编辑器（手动）", "label": "只打开", "desc": "打开板子，手动操作", "applies": ["brd"], "runner": "open" },
+    { "id": "open_gloss", "group": "编辑器（手动）", "label": "打开并进入平滑", "desc": "自动发出 gloss 命令", "applies": ["brd"], "runner": "open", "command": "gloss" },
+    { "id": "open_place", "group": "编辑器（手动）", "label": "打开并进入自动布局", "desc": "自动发出 place_auto_topgrid", "applies": ["brd"], "runner": "open", "command": "place_auto_topgrid" },
+    { "id": "open_tune", "group": "编辑器（手动）", "label": "打开并进入等长", "desc": "自动发出 delay_tune", "applies": ["brd"], "runner": "open", "command": "delay_tune" },
+    { "id": "open_testpoint", "group": "编辑器（手动）", "label": "打开并加测试点", "desc": "自动发出 add_testpoint", "applies": ["brd"], "runner": "open", "command": "add_testpoint" }
+  ]
+}

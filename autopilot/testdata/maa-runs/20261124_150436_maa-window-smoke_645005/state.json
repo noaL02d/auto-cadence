@@ -1,0 +1,13 @@
+{
+  "runId": "93dc5d34dd01",
+  "status": "Warning",
+  "startedAt": "2026-11-24T15:04:36.1597417+08:00",
+  "endedAt": "2026-11-24T15:04:38.6406203+08:00",
+  "files": [
+    {
+      "inputPath": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+      "status": "Warning",
+      "workDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\maa-runs\\20261124_150436_maa-window-smoke_645005\\001_board_a"
+    }
+  ]
+}

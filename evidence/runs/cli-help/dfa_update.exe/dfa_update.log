@@ -1,0 +1,22 @@
+(---------------------------------------------------------------------)
+(                                                                     )
+(     DFA Symbol Update Process                                       )
+(                                                                     )
+(    Software Version : 25.1P001                                      )
+(    Date/Time        : Tue Nov 24 13:00:17 2026                      )
+(                                                                     )
+(---------------------------------------------------------------------)
+
+
+
+
+------------------------------------------------------------
+ERROR: File D:/work_space/Research/Junchi Yan/cadence/evidence/runs/cli-help/dfa_update.exe/-h.dra does not exist; no update
+
+
+
+------------------------------------------------------------
+ SUMMARY:
+     Drawing file existance errors:     1
+
+   SUCCESSFUL updated symbols:          0

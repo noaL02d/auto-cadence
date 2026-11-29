@@ -1,0 +1,13 @@
+{
+  "runId": "f1730f3a0676",
+  "status": "Warning",
+  "startedAt": "2026-11-26T00:29:57.5937538+08:00",
+  "endedAt": "2026-11-26T00:29:59.3311958+08:00",
+  "files": [
+    {
+      "inputPath": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+      "status": "Warning",
+      "workDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\openclose-runs2\\20261126_002957_orcad-open-close_50f34c\\001_board_a"
+    }
+  ]
+}

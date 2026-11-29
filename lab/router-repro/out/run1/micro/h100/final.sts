@@ -1,0 +1,36 @@
+#Allegro PCB Router v25-1-0 made 2025/08/25 at 12:48:59
+#Host 
+#ROUTING STATUS <<< .\design.dsn >>>
+Start  Time: Report Time: Thu Nov 26 21:31:08 2026
+
+Nets         =        2   Connections         =        2
+Current Wire =        1   Reroute wires       =        1
+Completion   =  100.00%   Unconnections       =        0
+| ROUTING HISTORY ================================================================
+|     Pass     |   Conflicts |    |     |     |     |    |Red|      CPU Time     |
+|   Name   |No.| Cross| Clear|Fail|Unrte| Vias|XTalk|Len.| % |  Pass   |  Total  |
+|----------+---+------+------+----+-----+-----+-----+----+---+---------+---------|
+| Route    |  1|     0|     0|   0|    0|    0|    0|   0|  0|  0:00:00|  0:00:00|
+| Clean    |  2|     0|     0|   0|    0|    0|    0|   0|   |  0:00:00|  0:00:00|
+| Clean    |  3|     0|     0|   0|    0|    0|    0|   0|   |  0:00:00|  0:00:00|
+| Conflicts between polygon wires and fixed objects:   0
+| Stub Violations:   0
+| Net Order Violations:   0
+| Diffpair Uncoupled Length Violations:   0
+| Diffpair Phase Tolerance  Violations:   0
+| Total layerset violations:   0
+| Total layerset violations (exclude Fanout/Stagger/XNet Short side):   0
+# Overall Routing Time:  0:00:00
+#WIRING STATISTICS================================================================
+ PCB Area=800000.000  EIC=0  Area/EIC=  0.000
+ Components=3  SMDs=3
+ Signal Layers=2 Power Layers=0
+ Wire Junctions=0, at vias=0  Total Vias=0
+ Conflicts=0   Crossovers=0, Clearances=0, Crosstalk=0, Length=0
+ Manhattan length=  800.000  Horizontal=  800.000  Vertical=    0.000
+ Routed length= 1042.000  Horizontal=  800.000  Vertical=  242.000
+ Ratio Actual / Manhattan= 1.3025
+ Unconnected length=    0.000  Horizontal=    0.000  Vertical=    0.000
+ Layer Direct Pins Vias  TJs Conflicts  Length  Horizontal  Vertical 
+    L1  Horz     4    0    0       0   1042.000   800.000   242.000
+    L2  Vert     0    0    0       0      0.000     0.000     0.000

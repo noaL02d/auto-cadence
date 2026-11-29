@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSpice / PSpice Advanced Analysis</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--text:#e6e8ec;--muted:#9ca3af;--accent:#7cc4ff;--line:#2a2f3a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 "Microsoft YaHei","Segoe UI",sans-serif}
+.topbar{position:sticky;top:0;z-index:5;display:flex;gap:18px;padding:12px 24px;background:#0f1115ee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.topbar a{color:var(--accent);text-decoration:none}.topbar a:hover{text-decoration:underline}
+main{max-width:1080px;margin:0 auto;padding:28px 28px 80px}
+h1{font-size:2rem;line-height:1.25;margin-top:.4rem}h2{margin-top:2rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}
+a{color:var(--accent)}code{background:#202634;padding:.12em .32em;border-radius:4px}
+pre{background:#11151d;border:1px solid var(--line);padding:14px;overflow:auto;border-radius:8px}
+table{border-collapse:collapse;width:100%;margin:16px 0;display:block;overflow:auto}th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top}
+th{background:#1e2430;text-align:left}blockquote{border-left:4px solid var(--accent);margin:16px 0;padding:4px 16px;color:var(--muted);background:#151922}
+img{max-width:100%;height:auto}
+.mermaid{overflow:auto;margin:16px 0;padding:12px;background:#11151d;border:1px solid var(--line);border-radius:8px}
+</style>
+</head>
+<body><div class="topbar">
+  <a href="../../index.html">Cadence 手册</a>
+  <a href="../../manual/00_overview/README.html">总览</a>
+  <a href="../../catalog/features.csv">功能目录</a>
+  <a href="../../evidence/results.csv">实测矩阵</a>
+</div><main><h1 id="pspice-pspice-advanced-analysis">PSpice / PSpice Advanced Analysis</h1>
+<blockquote>
+<p>适用范围：Cadence OrCAD X / Allegro X 25.1（SPB_25.1）。本文的“实测”只代表本机在记录日期可达的状态；许可服务停止时，已有成功记录与当前 blocked 状态分开标注。</p>
+</blockquote>
+<h2 id="section">产品定位</h2>
+<p>PSpice 是模拟与混合信号仿真线：从 Capture 原理图或网表建立模型、运行直流/交流/瞬态/噪声等分析，再用波形查看器检查结果。Advanced Analysis 增加灵敏度、优化、蒙特卡洛、最坏情况和 Smoke 应力检查。</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>产品组</td>
+<td>PSpice / PSpice AA</td>
+</tr>
+<tr>
+<td>主要入口</td>
+<td><code>pspice.exe / pspiceaa.exe</code></td>
+</tr>
+<tr>
+<td>安装根</td>
+<td><code>D:\software\Cadence\SPB_25.1</code></td>
+</tr>
+<tr>
+<td>典型证据</td>
+<td>历史 GUI 证据见 <code>evidence/legacy/2026-11-19/</code>；模型工具启动证据见 <a href="../../evidence/gui-smoke.html">GUI 冒烟证据</a>。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-1">启动与许可门禁</h2>
+<p>PSpice 由产品选择框决定 AD/AA 与套件能力；Model Editor 也会出现 <code>25.1 PSpice Model Editor Product Choices</code>。当前复核没有签出许可，实际求解以历史样本和随装教程为依据，当前状态标为 blocked。</p>
+<p>启动器弹出的产品列表是<strong>当前 license 文件允许签出的档位</strong>，不是软件全部功能清单。自动化不要用“可执行文件存在”推断可运行；应先枚举产品框，再记录实际选择项和错误。</p>
+<h2 id="section-2">数据模型</h2>
+<p>核心对象是网表、模型、分析配置、波形数据和测量函数。原理图工程负责模型与连接，<code>.cir</code>/<code>.out</code> 是可批处理、可回归的文本接口。</p>
+<h2 id="section-3">功能模块</h2>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>作用</th>
+<th>输入</th>
+<th>输出</th>
+<th>注意事项</th>
+<th>实测状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PSpice 产品选择</td>
+<td>选择 AD、AA 或套件档位</td>
+<td>许可产品列表</td>
+<td>PSpice 会话与可用分析集</td>
+<td>不同档位影响高级分析入口</td>
+<td>indexed</td>
+</tr>
+<tr>
+<td>模型库与模型参数</td>
+<td>为器件绑定 .model/.lib/.subckt</td>
+<td>模型文件、器件符号、参数</td>
+<td>可仿真网表与模型实例</td>
+<td>模型路径和 pin mapping 错会导致拓扑错误</td>
+<td>indexed</td>
+</tr>
+<tr>
+<td>直流工作点（Bias Point）</td>
+<td>求静态工作点、节点电压和支路电流</td>
+<td>原理图/网表、DC 源</td>
+<td>工作点结果、.out</td>
+<td>先确认收敛和浮空节点</td>
+<td>indexed</td>
+</tr>
+<tr>
+<td>直流扫描（DC Sweep）</td>
+<td>扫描电源/参数并观察直流转移特性</td>
+<td>扫描源、范围、步长</td>
+<td>DC 曲线、数据文件</td>
+<td>避免扫描范围导致器件模型失真</td>
+<td>indexed</td>
+</tr>
+<tr>
+<td>交流扫描（AC Sweep）</td>
+<td>求小信号频率响应、增益与相位</td>
+<td>AC 源、频率范围、每十倍频点数</td>
+<td>幅频/相频曲线</td>
+<td>需要正确设置 AC magnitude；非线性器件用工作点线性化</td>
+<td>indexed</td>
+</tr>
+<tr>
+<td>瞬态分析（Time Domain）</td>
+<td>观察时域波形、开关和瞬态响应</td>
+<td>瞬态源、停止时间、最大步长</td>
+<td>波形数据、.out</td>
+<td>步长过大会漏掉尖峰；长仿真注意磁盘</td>
+<td>indexed</td>
+</tr>
+<tr>
+<td>噪声分析</td>
+<td>计算输入/输出噪声谱</td>
+<td>噪声源、输出节点、频率范围</td>
+<td>噪声曲线与积分噪声</td>
+<td>需要明确参考源和带宽</td>
+<td>indexed</td>
+</tr>
+<tr>
+<td>温度/参数扫描</td>
+<td>评估温度、元件容差或参数变化</td>
+<td>温度列表、参数范围</td>
+<td>多组波形/报告</td>
+<td>结果文件可能很大；只保留关键节点</td>
+<td>indexed</td>
+</tr>
+<tr>
+<td>波形与游标测量</td>
+<td>查看节点波形并测量峰值、上升时间、频率等</td>
+<td>仿真数据、信号选择</td>
+<td>波形、测量值</td>
+<td>测量函数依赖信号类型和单位</td>
+<td>indexed</td>
+</tr>
+<tr>
+<td>蒙特卡洛/最坏情况</td>
+<td>评估参数容差下的良率与边界</td>
+<td>容差分布、样本数、性能指标</td>
+<td>统计报告、良率/直方图</td>
+<td>样本数和模型分布决定运行时间</td>
+<td>partial</td>
+</tr>
+<tr>
+<td>灵敏度与优化</td>
+<td>识别关键参数并优化目标/约束</td>
+<td>设计变量、目标、约束、初始值</td>
+<td>灵敏度排序、优化结果</td>
+<td>优化可能改变设计变量；必须在副本上运行</td>
+<td>partial</td>
+</tr>
+<tr>
+<td>Smoke/应力检查</td>
+<td>检查器件在工况下的电压/功率/温度降额</td>
+<td>降额规则、器件应力模型</td>
+<td>违规清单与应力报告</td>
+<td>需要完整模型和降额库；结果依赖工况</td>
+<td>partial</td>
+</tr>
+<tr>
+<td>网表/仿真日志</td>
+<td>以文本方式复现和分析仿真</td>
+<td>原理图或 .cir 网表</td>
+<td>.cir/.out/.log</td>
+<td>PSpice 网表可作为无界面回归入口</td>
+<td>partial</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-4">主要输入与输出</h2>
+<p>输入：Capture 工程、<code>.cir</code> 网表、<code>.lib/.mod/.subckt</code> 模型、激励和分析设置。输出：<code>.out</code>、波形数据、测量值、蒙特卡洛/优化/应力报告。</p>
+<h2 id="section-5">注意事项</h2>
+<p>模型 pin mapping、AC 激励、瞬态步长和温度/容差设置是最常见的失真来源。PSpice AA 的高级分析可能改变设计变量，必须在副本上运行。</p>
+<h2 id="section-6">自动化入口</h2>
+<ul>
+<li>GUI：以原生窗口标题和控件树定位；Qt 与 MFC 对话框的控件树质量不同，AX 不可用时用截图+坐标兜底。</li>
+<li>CLI：优先使用工具自己的批处理帮助和退出码，不以 stdout 为空判断成功。</li>
+<li>SKILL：适用于 PCB Editor/APD 等共享 Allegro 引擎的会话；返回值类型要用 <code>%L</code> 输出。</li>
+</ul>
+<h2 id="section-7">相关页面</h2>
+<ul>
+<li><a href="../00_overview/README.html">总览与架构</a></li>
+<li><a href="../00_overview/file-formats.html">文件格式</a></li>
+<li><a href="../10_automation/README.html">自动化总览</a></li>
+</ul>
+</main>
+<script type="module">
+try {
+  const mermaid = (await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs")).default;
+  const codeBlocks = Array.from(document.querySelectorAll("pre code.language-mermaid"));
+  codeBlocks.forEach((code) => {
+    const host = document.createElement("div");
+    host.className = "mermaid";
+    host.textContent = code.textContent;
+    code.parentElement.replaceWith(host);
+  });
+  mermaid.initialize({ startOnLoad: false, theme: "dark" });
+  await mermaid.run({ nodes: Array.from(document.querySelectorAll(".mermaid")) });
+} catch (error) {
+  console.warn("Mermaid unavailable; showing source blocks.", error);
+}
+</script>
+</body>
+</html>

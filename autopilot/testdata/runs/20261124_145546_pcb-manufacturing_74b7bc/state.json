@@ -1,0 +1,18 @@
+{
+  "runId": "aa5a2ee958f8",
+  "status": 4,
+  "startedAt": "2026-11-24T14:55:46.7014614+08:00",
+  "endedAt": "2026-11-24T14:56:05.7818607+08:00",
+  "files": [
+    {
+      "inputPath": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_a.brd",
+      "status": 4,
+      "workDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\001_board_a"
+    },
+    {
+      "inputPath": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\board_b.brd",
+      "status": 4,
+      "workDirectory": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\runs\\20261124_145546_pcb-manufacturing_74b7bc\\002_board_b"
+    }
+  ]
+}

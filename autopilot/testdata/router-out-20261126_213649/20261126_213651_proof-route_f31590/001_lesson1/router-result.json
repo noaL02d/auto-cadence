@@ -1,0 +1,94 @@
+{
+  "runId": "641a33dafc68",
+  "status": "success",
+  "requestedProduct": "Allegro PCB Router",
+  "selectedProduct": "Allegro PCB Router 256U L with ADV and DFM Option and HP Option",
+  "productSelectionVerified": true,
+  "exitCode": 1438150740,
+  "completion": 100,
+  "unconnected": 0,
+  "vias": 123,
+  "actualManhattanRatio": 1.0815,
+  "passes": [
+    {
+      "name": "Fanout",
+      "number": 1,
+      "conflicts": 0,
+      "clear": 0,
+      "fail": 0,
+      "unrouted": 109,
+      "vias": 117
+    },
+    {
+      "name": "Route",
+      "number": 2,
+      "conflicts": 78,
+      "clear": 8,
+      "fail": 0,
+      "unrouted": 0,
+      "vias": 122
+    },
+    {
+      "name": "Route",
+      "number": 3,
+      "conflicts": 21,
+      "clear": 1,
+      "fail": 0,
+      "unrouted": 0,
+      "vias": 130
+    },
+    {
+      "name": "Route",
+      "number": 4,
+      "conflicts": 7,
+      "clear": 0,
+      "fail": 0,
+      "unrouted": 0,
+      "vias": 131
+    },
+    {
+      "name": "Route",
+      "number": 5,
+      "conflicts": 0,
+      "clear": 0,
+      "fail": 0,
+      "unrouted": 0,
+      "vias": 135
+    },
+    {
+      "name": "Clean",
+      "number": 6,
+      "conflicts": 0,
+      "clear": 0,
+      "fail": 0,
+      "unrouted": 0,
+      "vias": 125
+    },
+    {
+      "name": "Clean",
+      "number": 7,
+      "conflicts": 0,
+      "clear": 0,
+      "fail": 0,
+      "unrouted": 0,
+      "vias": 123
+    }
+  ],
+  "warnings": [
+    "product=Allegro PCB Router 256U L with ADV and DFM Option and HP Option; highest Router tier verified"
+  ],
+  "artifacts": [
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\router-out-20261126_213649\\20261126_213651_proof-route_f31590\\001_lesson1\\router.do",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\router-out-20261126_213649\\20261126_213651_proof-route_f31590\\001_lesson1\\router.stdout.txt",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\router-out-20261126_213649\\20261126_213651_proof-route_f31590\\001_lesson1\\router.stderr.txt",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\router-out-20261126_213649\\20261126_213651_proof-route_f31590\\001_lesson1\\demo.sts",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\router-out-20261126_213649\\20261126_213651_proof-route_f31590\\001_lesson1\\demo.rte",
+    "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\router-out-20261126_213649\\20261126_213651_proof-route_f31590\\001_lesson1\\11262136.did"
+  ],
+  "doFile": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\router-out-20261126_213649\\20261126_213651_proof-route_f31590\\001_lesson1\\router.do",
+  "statusFile": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\router-out-20261126_213649\\20261126_213651_proof-route_f31590\\001_lesson1\\demo.sts",
+  "routeFile": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\router-out-20261126_213649\\20261126_213651_proof-route_f31590\\001_lesson1\\demo.rte",
+  "stdout": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\router-out-20261126_213649\\20261126_213651_proof-route_f31590\\001_lesson1\\router.stdout.txt",
+  "stderr": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\router-out-20261126_213649\\20261126_213651_proof-route_f31590\\001_lesson1\\router.stderr.txt",
+  "didFile": "D:\\work_space\\Research\\Junchi Yan\\cadence\\autopilot\\testdata\\router-out-20261126_213649\\20261126_213651_proof-route_f31590\\001_lesson1\\11262136.did"
+}

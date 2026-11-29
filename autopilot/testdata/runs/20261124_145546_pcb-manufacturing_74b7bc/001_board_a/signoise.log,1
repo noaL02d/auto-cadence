@@ -1,0 +1,24 @@
+INFO: Loaded existing device file 'D:\work_space\Research\Junchi Yan\cadence\autopilot\testdata\runs\20261124_145546_pcb-manufacturing_74b7bc\001_board_a\devices.dml'
+INFO: Finished loading SigNoise device libraries
+WARNING: WARNING(SPSIMS-36): Device model lookup failed (SN74F153D__TI) - run SigNoise Audit
+WARNING: WARNING(SPSIMS-36): Device model lookup failed (SN74F109D__TI) - run SigNoise Audit
+WARNING: WARNING(SPSIMS-36): Device model lookup failed (SN74F32D__TI) - run SigNoise Audit
+WARNING: WARNING(SPSIMS-36): Device model lookup failed (SN74F245DW__TI) - run SigNoise Audit
+WARNING: WARNING(SPSIMS-36): Device model lookup failed (SN74F04D__TI) - run SigNoise Audit
+INFO: Loaded existing interconnect file 'D:\work_space\Research\Junchi Yan\cadence\autopilot\testdata\runs\20261124_145546_pcb-manufacturing_74b7bc\001_board_a\interconn.iml'
+INFO: Loaded existing interconnect file 'D:\software\Cadence\SPB_25.1\share\pcb\signal\cds_interconn.iml'
+INFO: Finished loading SigNoise interconnect libraries
+INFO: Field Solver bem2d for STL_1S_1R_1
+INFO: Executing command: bem2d 0 "C:/Users/bikuh/AppData/Local/Temp/#Taaaaai00700.in" 0.00127
+INFO: Field Solver bem2d for STL_1S_1R_2
+INFO: Executing command: bem2d 0 "C:/Users/bikuh/AppData/Local/Temp/#Taaaaaj00700.in" 0.00127
+INFO: FSvia NarrowBand generation for VIA_DESIGN_VIA_L1A0W500L7A90W500 at 0.01 GHz.
+INFO: FSvia NarrowBand generation for VIA_DESIGN_VIA_L1A0W500L7A180W500 at 0.01 GHz.
+INFO: FSvia NarrowBand generation for VIA_DESIGN_VIA_L1A0W500L7A135W500 at 0.01 GHz.
+INFO: Field Solver bem2d for STL_1S_1R_3
+INFO: Executing command: bem2d 0 "C:/Users/bikuh/AppData/Local/Temp/#Taaaahr00700.in" 0.00127
+INFO: Field Solver bem2d for STL_1S_1R_4
+INFO: Executing command: bem2d 0 "C:/Users/bikuh/AppData/Local/Temp/#Taaaahs00700.in" 0.00127
+INFO: FSvia NarrowBand generation for VIA_DESIGN_VIA_L1A0W1200L7A90W1200 at 0.01 GHz.
+INFO: FSvia NarrowBand generation for VIA_DESIGN_VIA_L1A0W1200L7A0W1200 at 0.01 GHz.
+INFO: FSvia NarrowBand generation for VIA_DESIGN_VIA_L1A0W1200L7A45W1200 at 0.01 GHz.

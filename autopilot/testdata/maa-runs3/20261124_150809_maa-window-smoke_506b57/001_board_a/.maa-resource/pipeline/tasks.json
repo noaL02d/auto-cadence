@@ -1,0 +1,6 @@
+{
+  "Start": {
+    "recognition": "DirectHit",
+    "action": "DoNothing"
+  }
+}
