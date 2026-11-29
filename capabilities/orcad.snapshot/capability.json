@@ -52,5 +52,13 @@
   ],
   "evidence": [
     "screenshot:after"
-  ]
+  ],
+  "cli": {
+    "command": [
+      "orcad",
+      "snapshot"
+    ],
+    "summary": "Snapshot OrCAD X (workflow only)",
+    "standalone": false
+  }
 }

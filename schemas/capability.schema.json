@@ -110,6 +110,41 @@
     },
     "mock": {
       "type": "object"
+    },
+    "cli": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "maxItems": 3
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "summary": {
+          "type": "string"
+        },
+        "standalone": {
+          "type": "boolean"
+        },
+        "positional": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 1
+        },
+        "hidden": {
+          "type": "boolean"
+        }
+      }
     }
   },
   "$defs": {

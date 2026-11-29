@@ -61,5 +61,19 @@
   ],
   "evidence": [
     "trace"
-  ]
+  ],
+  "cli": {
+    "command": [
+      "allegro",
+      "check"
+    ],
+    "aliases": [
+      "pcb check"
+    ],
+    "summary": "Run a PCB database check",
+    "standalone": true,
+    "positional": [
+      "input"
+    ]
+  }
 }

@@ -17,7 +17,10 @@
 | Interpreter（控制流、错误、wait） | 完成 |
 | Router AppRuntime（策略编译、specctra、结果解析） | 完成（真机待验证） |
 | Workspace / WorkflowService / RunService / doctor | 完成 |
-| CLI 命令树 | 完成 |
+| CLI 命令树 | 完成；含 `file`、`init`、`completion`、动态 capability 命令 |
+| Capability CLI 元数据 + 命令索引 | 完成（保留名/别名冲突检查、最长路径匹配） |
+| 交互 shell + 行编辑器 | 完成；Linux 实测，Windows 分支未编译验证 |
+| Tab 补全与 shell 补全脚本 | 完成（bash/zsh/fish/PowerShell） |
 | 内置 workflow/capability/app/strategy/schema | 完成 |
 | Windows `ac-agent` | 已移植并扩展（launch/click-menu/probe 等） |
 
@@ -29,7 +32,7 @@ cmake --build --preset linux-debug -j
 ctest --preset linux-debug --output-on-failure
 ```
 
-结果：2/2 CTest 通过；`ac_tests` 94 项断言通过；7 条内置 workflow 全部通过 `fmt --check`、`validate --mock --strict` 和 mock 运行。
+结果：6/6 CTest 通过；`ac_tests` 138 项断言通过；7 条内置 workflow 全部通过 `fmt --check`、`validate --mock --strict` 和 mock 运行。
 
 ## 已验证（本机 Linux + mock）
 
@@ -50,6 +53,22 @@ ac run start orcad-open-close --input testdata/board_a.brd --mock
 ac run start allegro-open-close --input testdata/board_a.brd --mock
 ac run start orcad-open-design --input testdata/board_a.brd --mock
 ac run start ui-window-capture --mock
+
+ac capability commands
+ac capability lint
+ac router autoroute testdata/lesson1.dsn --mock
+ac allegro gerber testdata/board_a.brd --mock
+ac allegro drc testdata/board_a.brd --mock
+ac file inspect testdata/board_a.brd
+ac file which testdata/board_a.brd
+ac file hash testdata/board_a.brd
+ac init /tmp/ac_workspace --template minimal
+ac completion bash
+
+ac shell
+# ac> open pcb-review
+# pcb-review> run --input testdata/board_a.brd --mock
+# pcb-review> back
 ```
 
 验证点：每条 run 产出 `plan.json`、`events.jsonl`、`ui-trace.jsonl`、`session.json`、`run.json`；`assert` 基于输出对象工作；多输入 foreach 正常。
@@ -62,6 +81,8 @@ ac run start ui-window-capture --mock
 - **Cadence 二进制格式**：`.brd`/`.dsn` 只作为输入文件传递，不在内核中解析。
 - **分离式 run / cancel**：当前 run 同步执行；`cancel` 写入标记，供未来 detach 模式在节点边界检查。
 - **MCP server**：尚未实现；Application API 已按可复用方式分层。
+- **Windows 交互式终端**：行编辑器的 Windows 分支（`ReadConsoleInputW`）已实现但未在 Windows 编译/运行验证；Linux 分支已实测。
+- **有状态直接调用**：`open/close/snapshot` 仍只作为 workflow 步骤；`--session` / `session serve` 待研究。
 - **Windows 矩阵**：DPI、中英文、权限、RDP、多屏等仍需按 `docs/EXTENDING.md` 清单执行。
 
 ## 下一步建议

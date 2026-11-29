@@ -52,5 +52,13 @@
   ],
   "evidence": [
     "screenshot:after"
-  ]
+  ],
+  "cli": {
+    "command": [
+      "allegro",
+      "snapshot"
+    ],
+    "summary": "Snapshot Allegro PCB Editor (workflow only)",
+    "standalone": false
+  }
 }

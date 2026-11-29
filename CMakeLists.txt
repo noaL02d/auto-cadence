@@ -18,9 +18,14 @@ file(GLOB AC_CORE_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/apps/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/application/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/tui/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/cli/args.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/cli/capability_commands.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/cli/commands.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/cli/completion.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/cli/completion_commands.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/cli/output.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/cli/shell.cpp"
 )
 
 add_library(ac_core STATIC ${AC_CORE_SOURCES})
@@ -44,6 +49,18 @@ if(AC_BUILD_TESTS)
     target_compile_definitions(ac_tests PRIVATE AC_TEST_HOME="${CMAKE_CURRENT_SOURCE_DIR}")
     add_test(NAME ac_tests COMMAND ac_tests)
     add_test(NAME ac_smoke_help COMMAND ac --help)
+    add_test(NAME ac_capability_commands COMMAND ac capability commands)
+    set_tests_properties(ac_capability_commands PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    add_test(NAME ac_capability_lint COMMAND ac capability lint)
+    set_tests_properties(ac_capability_lint PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    add_test(NAME ac_router_help COMMAND ac router autoroute --help)
+    set_tests_properties(ac_router_help PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    add_test(NAME ac_file_hash COMMAND ac file hash testdata/board_a.brd)
+    set_tests_properties(ac_file_hash PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endif()
 
 if(WIN32 AND AC_BUILD_AGENT)

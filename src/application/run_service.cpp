@@ -1,10 +1,13 @@
 #include "ac/run_service.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <sstream>
 
 #include "ac/call_executor.hpp"
 #include "ac/interpreter.hpp"
+#include "ac/planner.hpp"
+#include "ac/scope.hpp"
 #include "ac/util.hpp"
 #include "ac/workflow_service.hpp"
 
@@ -45,6 +48,158 @@ Json read_json_lines(const fs::path& path) {
         if (error.empty()) out.push(std::move(entry));
     }
     return out;
+}
+
+bool path_type(const std::string& type) {
+    return type == "file" || type == "path" || type == "image" || type == "directory";
+}
+
+std::string absolute_path_text(const std::string& text) {
+    std::error_code ec;
+    fs::path path = util::u8path(text);
+    if (path.is_relative()) path = fs::absolute(path, ec);
+    if (fs::exists(path, ec)) path = fs::weakly_canonical(path, ec);
+    return util::path_to_utf8(path);
+}
+
+std::vector<std::string> string_values(const Json& value) {
+    std::vector<std::string> out;
+    if (value.is_string()) {
+        out.push_back(value.as_string());
+    } else if (value.is_array()) {
+        for (const auto& item : value.elements()) {
+            if (item.is_string()) out.push_back(item.as_string());
+        }
+    }
+    return out;
+}
+
+std::string command_slug(const std::string& command, const std::string& fallback) {
+    std::string slug;
+    for (unsigned char c : command.empty() ? fallback : command) {
+        if (std::isalnum(c)) {
+            slug.push_back(static_cast<char>(std::tolower(c)));
+        } else if (!slug.empty() && slug.back() != '-') {
+            slug.push_back('-');
+        }
+    }
+    while (!slug.empty() && slug.back() == '-') slug.pop_back();
+    return slug.empty() ? "capability" : slug;
+}
+
+void apply_defaults(const Capability& capability, Json& params) {
+    for (const auto& port : capability.params) {
+        if (!params.contains(port.name) && port.hasDefault) params[port.name] = port.defaultValue;
+    }
+}
+
+Error validate_params(const Capability& capability, Json& params) {
+    for (const auto& port : capability.params) {
+        if (port.required && !params.contains(port.name)) {
+            return Error{"usage", "C120",
+                         "missing required option --" + port.name + " for " + capability.id};
+        }
+        if (!params.contains(port.name)) continue;
+        const Json& value = params[port.name];
+        if (port.type == "number" && !value.is_number()) {
+            return Error{"usage", "C123", "--" + port.name + " must be a number"};
+        }
+        if (port.type == "bool" && !value.is_bool()) {
+            return Error{"usage", "C123", "--" + port.name + " must be true or false"};
+        }
+        if (port.type == "list" && !value.is_array()) {
+            return Error{"usage", "C123", "--" + port.name + " must be a list"};
+        }
+        if (port.type == "map" && !value.is_object()) {
+            return Error{"usage", "C123", "--" + port.name + " must be a JSON object"};
+        }
+        if (!path_type(port.type) && port.type != "string" && port.type != "number" &&
+            port.type != "bool" && port.type != "list" && port.type != "map" &&
+            port.type != "session") {
+            continue;
+        }
+        if (port.type == "string" || port.type == "number" || port.type == "bool" ||
+            port.type == "list" || port.type == "map" || port.type == "session") {
+            continue;
+        }
+        for (const auto& text : string_values(value)) {
+            if (!port.extensions.empty()) {
+                const std::string ext = util::lower(util::path_to_utf8(util::u8path(text).extension()));
+                bool accepted = false;
+                for (const auto& allowed : port.extensions) {
+                    if (ext == util::lower(allowed)) {
+                        accepted = true;
+                        break;
+                    }
+                }
+                if (!accepted) {
+                    return Error{"usage", "C121",
+                                 "--" + port.name + " expects " + port.extensions.front() +
+                                     ", got " + ext};
+                }
+            }
+            if (port.name == "input" && port.type == "file") {
+                std::error_code ec;
+                if (!fs::exists(util::u8path(text), ec)) {
+                    return Error{"io", "C122", "input file not found: " + text};
+                }
+            }
+        }
+    }
+    return Error{};
+}
+
+void absolutize_params(const Capability& capability, Json& params) {
+    for (const auto& port : capability.params) {
+        if (!path_type(port.type)) continue;
+        if (!params.contains(port.name)) continue;
+        Json& value = params[port.name];
+        if (value.is_string()) {
+            value = Json(absolute_path_text(value.as_string()));
+        } else if (value.is_array()) {
+            Json::Array items;
+            for (const auto& item : value.elements()) {
+                items.push_back(item.is_string() ? Json(absolute_path_text(item.as_string())) : item);
+            }
+            value = Json(std::move(items));
+        }
+    }
+}
+
+Json capability_result_json(const Capability& capability, const CapabilityRunRequest& request,
+                            const CapabilityRunResult& result) {
+    Json out = Json::object();
+    out["capability"] = capability.id;
+    out["command"] = request.command;
+    out["runId"] = result.summary.info.id;
+    out["status"] = result.summary.info.status;
+    out["outputs"] = result.outputs;
+    if (!result.error.code.empty()) out["error"] = result.error.to_json();
+    return out;
+}
+
+RunContext make_run_context(Workspace& workspace, const std::string& run_id, const fs::path& run_dir,
+                            const Json& params, bool mock, bool explain_drivers,
+                            const fs::path& workflow_dir, RunRecorder& recorder,
+                            SessionManager& sessions) {
+    RunContext context;
+    context.runId = run_id;
+    context.params = params;
+    context.runDir = run_dir;
+    context.artifactsDir = recorder.artifacts_dir();
+    context.workflowDir = workflow_dir;
+    context.strategiesDir = workspace.strategies_dir();
+    context.mock = mock;
+    context.explain_drivers = explain_drivers;
+    context.defaultTimeoutMs = workspace.config().defaultTimeoutMs;
+    context.capabilities = &workspace.capabilities();
+    context.apps = &workspace.apps();
+    context.locators = &workspace.locators();
+    context.drivers = &workspace.drivers();
+    context.runtimes = &workspace.runtimes();
+    context.sessions = &sessions;
+    context.recorder = &recorder;
+    return context;
 }
 
 }  // namespace
@@ -140,23 +295,10 @@ RunSummary RunService::start(const RunRequest& request) {
     recorder.event("run", "info", "run started",
                    Json::Object{{"workflow", document.id}, {"mock", request.mock}});
 
-    RunContext context;
-    context.runId = run_id;
-    context.params = params;
-    context.runDir = run_dir;
-    context.artifactsDir = recorder.artifacts_dir();
-    context.workflowDir = workflows.workflow_dir(request.workflow_id);
-    context.strategiesDir = workspace_.strategies_dir();
-    context.mock = request.mock;
-    context.explain_drivers = request.explain_drivers;
-    context.defaultTimeoutMs = workspace_.config().defaultTimeoutMs;
-    context.capabilities = &workspace_.capabilities();
-    context.apps = &workspace_.apps();
-    context.locators = &workspace_.locators();
-    context.drivers = &workspace_.drivers();
-    context.runtimes = &workspace_.runtimes();
-    context.sessions = &sessions;
-    context.recorder = &recorder;
+    RunContext context =
+        make_run_context(workspace_, run_id, run_dir, params, request.mock,
+                         request.explain_drivers, workflows.workflow_dir(request.workflow_id),
+                         recorder, sessions);
 
     RunSummary summary;
     summary.info = info;
@@ -194,6 +336,156 @@ RunSummary RunService::start(const RunRequest& request) {
     recorder.session(sessions.snapshot());
     recorder.complete(summary);
     return summary;
+}
+
+CapabilityRunResult RunService::start_capability(const CapabilityRunRequest& request) {
+    CapabilityRunResult outcome;
+    const Capability* capability = workspace_.capabilities().find(request.capability_id);
+    if (!capability) {
+        throw AcError("capability", "C100", "capability not found: " + request.capability_id);
+    }
+    if (!capability->cli.standalone) {
+        throw AcError("usage", "C110",
+                      "'" + (request.command.empty() ? capability->id : request.command) +
+                          "' requires a live session and is workflow-only");
+    }
+
+    Json params = request.params;
+    apply_defaults(*capability, params);
+
+    const std::string slug = command_slug(request.command, capability->id);
+    const fs::path root =
+        request.output_root.empty() ? workspace_.runs_dir() : request.output_root;
+    const std::string run_id =
+        (request.plan_only ? "plan-" : "") + util::timestamp_compact() + "_cli-" + slug + "_" +
+        util::random_hex(3);
+    const fs::path run_dir = root / run_id;
+
+    const CapabilityPort* out_port = capability->param("out");
+    if (out_port && !params.contains("out")) {
+        if (out_port->type == "directory") {
+            params["out"] = Json(util::path_to_utf8(run_dir / "out"));
+        } else {
+            const std::string ext =
+                out_port->extensions.empty() ? ".out" : out_port->extensions.front();
+            params["out"] = Json(util::path_to_utf8(run_dir / "out" / (slug + ext)));
+        }
+    }
+
+    Error validation = validate_params(*capability, params);
+    if (!validation.code.empty()) throw AcError(validation);
+    absolutize_params(*capability, params);
+
+    WorkflowDoc document;
+    document.schemaVersion = "2.0";
+    document.id = "cli-" + slug;
+    document.uid = "cli-" + util::random_hex(8);
+    document.name = capability->name;
+    document.version = "2.0.0";
+    Node node;
+    node.kind = NodeKind::Call;
+    node.id = "call";
+    node.capability = capability->id;
+    document.body.push_back(node);
+
+    PlanContext plan_context;
+    plan_context.capabilities = &workspace_.capabilities();
+    plan_context.apps = &workspace_.apps();
+    plan_context.drivers = &workspace_.drivers();
+    plan_context.mock = request.mock;
+    outcome.plan = make_plan(document, params, plan_context, run_id);
+    if (request.plan_only) return outcome;
+
+    if (!request.output_root.empty()) {
+        std::error_code ec;
+        if (!fs::is_directory(request.output_root, ec)) util::ensure_dir(request.output_root);
+    }
+    util::ensure_dir(run_dir);
+    if (out_port) {
+        const Json* out_value = params.find("out");
+        if (out_value && out_value->is_string()) {
+            const fs::path out_path = util::u8path(out_value->as_string());
+            if (out_port->type == "directory") util::ensure_dir(out_path);
+            else util::ensure_dir(out_path.parent_path());
+        }
+    }
+
+    RunRecorder recorder(run_dir, run_id);
+    SessionManager sessions(run_dir);
+    recorder.plan(outcome.plan);
+
+    RunInfo info;
+    info.id = run_id;
+    info.workflowId = document.id;
+    info.workflowUid = document.uid;
+    info.status = "running";
+    info.startedAt = util::now_iso8601();
+    info.dir = run_dir;
+    info.params = params;
+
+    outcome.summary.info = info;
+    outcome.summary.inputs = 1;
+    outcome.summary.succeeded = 0;
+    outcome.summary.failed = 0;
+
+    RunContext context = make_run_context(workspace_, run_id, run_dir, params, request.mock, false,
+                                          workspace_.home(), recorder, sessions);
+
+    recorder.event("run", "info", "capability run started",
+                   Json::Object{{"capability", capability->id},
+                                {"command", request.command},
+                                {"mock", request.mock}});
+
+    Scope scope;
+    scope.set("RUN_DIR", util::path_to_utf8(run_dir));
+    scope.set("RUN_ID", run_id);
+    scope.set("WORKFLOW_DIR", util::path_to_utf8(workspace_.home()));
+    scope.set("ARTIFACTS_DIR", util::path_to_utf8(recorder.artifacts_dir()));
+    scope.set("MOCK", request.mock);
+    for (const auto& [name, value] : params.fields()) scope.set(name, value);
+
+    try {
+        CallExecutor executor(workspace_.capabilities(), workspace_.apps(), workspace_.drivers(),
+                              workspace_.runtimes(), sessions, recorder);
+        DriverResult result = executor.execute(node, params, scope, context);
+        if (result.ok) {
+            outcome.outputs = result.outputs;
+            outcome.summary.info.status = "succeeded";
+            outcome.summary.succeeded = 1;
+            recorder.event("run", "info", "capability run succeeded");
+        } else {
+            outcome.error = result.error.code.empty()
+                                ? Error{"capability", "C108", "capability failed: " + capability->id}
+                                : result.error;
+            outcome.summary.info.status = "failed";
+            outcome.summary.failed = 1;
+            outcome.summary.errors.push(outcome.error.to_json());
+            recorder.event("run", "error", outcome.error.message);
+        }
+    } catch (const AcError& error) {
+        outcome.error = error.info();
+        outcome.summary.info.status = "failed";
+        outcome.summary.failed = 1;
+        outcome.summary.errors.push(outcome.error.to_json());
+        recorder.event("run", "error", error.what());
+    } catch (const std::exception& error) {
+        outcome.error = Error{"runtime", "R399", error.what()};
+        outcome.summary.info.status = "failed";
+        outcome.summary.failed = 1;
+        outcome.summary.errors.push(outcome.error.to_json());
+        recorder.event("run", "error", error.what());
+    }
+
+    outcome.summary.info.finishedAt = util::now_iso8601();
+    outcome.summary.artifacts = recorder.artifacts();
+    try {
+        util::atomic_write(run_dir / "capability-result.json",
+                           capability_result_json(*capability, request, outcome).dump(2) + "\n");
+    } catch (const std::exception&) {
+    }
+    recorder.session(sessions.snapshot());
+    recorder.complete(outcome.summary);
+    return outcome;
 }
 
 fs::path RunService::locate_run(const std::string& run_id) const {

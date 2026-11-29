@@ -11,6 +11,7 @@ runs/
 test-runs/
 .test-runs/
 *.log
+.ac_history
 
 # OS / editor
 .DS_Store

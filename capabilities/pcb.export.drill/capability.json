@@ -62,5 +62,19 @@
   ],
   "evidence": [
     "trace"
-  ]
+  ],
+  "cli": {
+    "command": [
+      "allegro",
+      "drill"
+    ],
+    "aliases": [
+      "pcb drill"
+    ],
+    "summary": "Export Excellon drill data",
+    "standalone": true,
+    "positional": [
+      "input"
+    ]
+  }
 }

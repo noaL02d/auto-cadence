@@ -73,5 +73,19 @@
   ],
   "evidence": [
     "trace"
-  ]
+  ],
+  "cli": {
+    "command": [
+      "allegro",
+      "ipc2581"
+    ],
+    "aliases": [
+      "pcb ipc2581"
+    ],
+    "summary": "Export IPC-2581",
+    "standalone": true,
+    "positional": [
+      "input"
+    ]
+  }
 }

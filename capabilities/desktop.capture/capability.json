@@ -59,5 +59,14 @@
   ],
   "evidence": [
     "screenshot:after"
-  ]
+  ],
+  "cli": {
+    "command": [
+      "desktop",
+      "capture"
+    ],
+    "summary": "Capture a desktop window (low-level, debug)",
+    "standalone": false,
+    "hidden": true
+  }
 }

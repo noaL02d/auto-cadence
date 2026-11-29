@@ -67,5 +67,19 @@
   ],
   "evidence": [
     "trace"
-  ]
+  ],
+  "cli": {
+    "command": [
+      "allegro",
+      "artwork"
+    ],
+    "aliases": [
+      "pcb artwork"
+    ],
+    "summary": "Export PCB Gerber artwork",
+    "standalone": true,
+    "positional": [
+      "input"
+    ]
+  }
 }

@@ -128,6 +128,42 @@ RouterCompileResult compile_router(const Json& strategy) {
     return result;
 }
 
+fs::path resolve_strategy_path(const DriverRequest& request, const std::string& name,
+                               std::string& error) {
+    std::error_code ec;
+    const fs::path given = util::u8path(name);
+    std::vector<fs::path> candidates;
+    if (given.is_absolute()) {
+        candidates.push_back(given);
+    } else {
+        candidates.push_back(fs::current_path(ec) / given);
+        candidates.push_back(request.strategiesDir / given);
+    }
+    if (given.extension() != ".json") {
+        fs::path with_ext = given;
+        with_ext += ".json";
+        if (with_ext.is_absolute()) {
+            candidates.push_back(with_ext);
+        } else {
+            candidates.push_back(fs::current_path(ec) / with_ext);
+            candidates.push_back(request.strategiesDir / with_ext);
+        }
+    }
+    for (const auto& candidate : candidates) {
+        if (fs::is_regular_file(candidate, ec)) return fs::weakly_canonical(candidate, ec);
+    }
+
+    std::string available;
+    for (const auto& entry : fs::directory_iterator(request.strategiesDir, ec)) {
+        if (entry.path().extension() != ".json") continue;
+        if (!available.empty()) available += ", ";
+        available += util::path_to_utf8(entry.path().stem());
+    }
+    error = "router strategy not found: " + name;
+    if (!available.empty()) error += " (available: " + available + ")";
+    return {};
+}
+
 std::string resolve_specctra(const DriverRequest& request) {
     const std::string configured = request.args.get_string("exe");
     if (!configured.empty()) return util::expand_env(configured);
@@ -238,13 +274,10 @@ public:
 
         const std::string strategy_name =
             request.args.get_string("strategy", "router-autoroute");
-        fs::path strategy_path = util::u8path(strategy_name);
-        if (strategy_path.is_relative()) {
-            strategy_path = request.strategiesDir / (strategy_name + ".json");
-        }
-        if (!fs::exists(strategy_path, ec)) {
-            result.error = Error{"router", "R022",
-                                 "router strategy not found: " + util::path_to_utf8(strategy_path)};
+        std::string strategy_error;
+        const fs::path strategy_path = resolve_strategy_path(request, strategy_name, strategy_error);
+        if (strategy_path.empty()) {
+            result.error = Error{"router", "R022", strategy_error};
             return finish(false, result.error.message);
         }
 

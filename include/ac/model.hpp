@@ -36,6 +36,20 @@ struct CapabilityDriverSpec {
     Json with = Json::object();
 };
 
+// Optional CLI surface declared by a capability. A capability without a
+// command is still callable through `ac capability run <id>`.
+struct CapabilityCli {
+    std::vector<std::string> command;   // ["router", "autoroute"]
+    std::vector<std::string> aliases;   // ["pcb gerber"]
+    std::string summary;
+    bool standalone = false;
+    std::vector<std::string> positional;  // port names allowed as positionals
+    bool hidden = false;
+
+    bool declared() const { return !command.empty(); }
+    std::string path() const;
+};
+
 struct Capability {
     std::string schemaVersion = "1.0";
     std::string uid;
@@ -50,6 +64,7 @@ struct Capability {
     std::vector<std::string> verify;
     std::vector<std::string> evidence;
     std::vector<CapabilityDriverSpec> drivers;
+    CapabilityCli cli;
     Json raw = Json::object();
 
     const CapabilityPort* param(const std::string& name) const;

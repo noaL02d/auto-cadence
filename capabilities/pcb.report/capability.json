@@ -71,5 +71,19 @@
   ],
   "evidence": [
     "trace"
-  ]
+  ],
+  "cli": {
+    "command": [
+      "allegro",
+      "report"
+    ],
+    "aliases": [
+      "pcb report"
+    ],
+    "summary": "Generate a PCB report (bom/drc/sum)",
+    "standalone": true,
+    "positional": [
+      "input"
+    ]
+  }
 }

@@ -49,6 +49,15 @@ const CapabilityPort* Capability::param(const std::string& name) const {
     return nullptr;
 }
 
+std::string CapabilityCli::path() const {
+    std::string out;
+    for (const auto& part : command) {
+        if (!out.empty()) out += " ";
+        out += part;
+    }
+    return out;
+}
+
 const CapabilityPort* Capability::output(const std::string& name) const {
     for (const auto& port : outputs) {
         if (port.name == name) return &port;
@@ -214,6 +223,18 @@ Capability parse_capability(const Json& json, std::string* error) {
         if (spec.id.empty()) return fail("capability " + capability.id + " has a driver without id");
         if (spec.kind.empty()) return fail("driver " + spec.id + " has no kind");
         capability.drivers.push_back(std::move(spec));
+    }
+
+    if (const Json* cli = json.find("cli")) {
+        if (!cli->is_object()) return fail("capability " + capability.id + " cli must be an object");
+        capability.cli.command = string_list((*cli)["command"]);
+        capability.cli.aliases = string_list((*cli)["aliases"]);
+        capability.cli.summary = cli->get_string("summary", capability.name);
+        capability.cli.standalone = cli->get_bool("standalone", false);
+        capability.cli.positional = string_list((*cli)["positional"]);
+        capability.cli.hidden = cli->get_bool("hidden", false);
+    } else {
+        capability.cli.summary = capability.name;
     }
     return capability;
 }

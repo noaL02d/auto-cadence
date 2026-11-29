@@ -1,5 +1,6 @@
 #include "ac/facade.hpp"
 
+#include "ac/command_index.hpp"
 #include "ac/util.hpp"
 
 #ifndef AC_VERSION
@@ -53,6 +54,16 @@ Json ApplicationFacade::doctor() {
     check("manifest-load", workspace_.load_errors().empty(),
           std::to_string(workspace_.load_errors().size()) + " load errors");
 
+    CommandIndex commands;
+    commands.build(workspace_.capabilities());
+    std::size_t runnable = 0;
+    for (const auto* entry : commands.all()) {
+        if (entry->standalone && !entry->hidden) ++runnable;
+    }
+    check("command-table", commands.errors().empty(),
+          std::to_string(runnable) + " runnable, " +
+              std::to_string(commands.errors().size()) + " conflicts");
+
     Json drivers = Json::object();
     for (IDriver* driver : workspace_.drivers().all()) {
         const DriverProbe probe = driver->probe(nullptr);
@@ -73,6 +84,10 @@ Json ApplicationFacade::doctor() {
     out["apps"] = app_count;
     out["workflows"] = workflows_.list().size();
     out["locators"] = workspace_.locators().all().size();
+    out["commands"] = runnable;
+    Json command_errors = Json::array();
+    for (const auto& error : commands.errors()) command_errors.push(Json(error));
+    out["commandErrors"] = std::move(command_errors);
     out["config"] = workspace_.config().to_json();
     return out;
 }

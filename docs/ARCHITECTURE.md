@@ -5,7 +5,7 @@
 ## 1. 分层
 
 ```text
-Surfaces        CLI · script runner · MCP（未来）
+Surfaces        CLI · interactive shell · script runner · MCP（未来）
                      │ 同一 Application API
 Application     Workspace · WorkflowService · RunService
                      │
@@ -41,12 +41,13 @@ Engine 不 include 任何 Cadence 软件知识。软件差异由 capability mani
 |---|---|
 | `include/ac/contracts`、`src/contracts` | JSON 值/解析/序列化、AST、capability/app/locator/run/plan/error 模型 |
 | `include/ac/workflow`、`src/workflow` | DSL 词法/语法、formatter、表达式求值、validator、planner |
-| `include/ac/capability`、`src/capability` | capability/app/locator 注册表、driver 链解析 |
+| `include/ac/capability`、`src/capability` | capability/app/locator 注册表、driver 链解析、CLI 命令索引 |
 | `include/ac/drivers`、`src/drivers` | 驱动接口、进程执行、mock/cli/desktop/console/vision |
 | `include/ac/apps`、`src/apps` | 需要多步编排的软件运行时（Router） |
 | `include/ac/engine`、`src/engine` | scope、解释器、调用执行、会话、记录器 |
-| `include/ac/application`、`src/application` | workspace、workflow/run 服务、facade、doctor |
-| `include/ac/cli`、`src/cli` | 参数、命令、输出、退出码 |
+| `include/ac/application`、`src/application` | workspace、workflow/run 服务、facade、doctor、init、file 工具 |
+| `include/ac/tui`、`src/tui` | 跨平台行编辑器、历史、Tab 补全、ANSI 颜色 |
+| `include/ac/cli`、`src/cli` | 参数、命令、动态 capability 分发、shell、补全脚本、输出 |
 | `agents/` | `ac-agent.exe`：Win32 / UI Automation 代理 |
 
 ## 3. 运行流程

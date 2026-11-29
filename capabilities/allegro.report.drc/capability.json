@@ -67,5 +67,16 @@
   ],
   "evidence": [
     "trace"
-  ]
+  ],
+  "cli": {
+    "command": [
+      "allegro",
+      "drc"
+    ],
+    "summary": "Run an Allegro DRC report",
+    "standalone": true,
+    "positional": [
+      "input"
+    ]
+  }
 }

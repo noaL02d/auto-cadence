@@ -52,6 +52,33 @@ Capability 是 workflow 与传输之间的唯一合同。Workflow 只写 `call <
 | `verify` | 调用后表达式；失败为 `C103` |
 | `evidence` | 期望的证据类型（trace、截图、产物） |
 | `mock` | mock 驱动的输出覆盖值 |
+| `cli` | 可选：命令路径、别名、是否可直接运行、位置参数、是否隐藏 |
+
+### 1.1 CLI 命令
+
+`cli` 让 capability 自带命令行入口；`ac` 启动时汇总成命令树：
+
+```json
+"cli": {
+  "command": ["allegro", "gerber"],
+  "aliases": ["pcb gerber"],
+  "summary": "Export Allegro Gerber artwork",
+  "standalone": true,
+  "positional": ["input"]
+}
+```
+
+- `command`：2–3 段路径，首段是 app/领域分组。
+- `standalone: true`：可直接运行；`false`：只保留名称，标记为 workflow-only。
+- `positional`：允许用位置参数传入的端口名（最多一个）。
+- 命令路径不得占用保留名；冲突在加载时报告，`ac capability lint` 可见。
+- 参数、输出、默认值和扩展名仍以 `params` / `outputs` 为准。
+
+```bash
+ac allegro gerber board.brd --out out/board --mock
+ac router autoroute lesson1.dsn --strategy strategies/my-strategy.json
+ac capability run cadence.router.autoroute --input lesson1.dsn --mock
+```
 
 ## 2. Driver 动作与 `with` 模板
 

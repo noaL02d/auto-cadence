@@ -8,7 +8,8 @@ bool boolean_option(const std::string& name) {
         "json",      "mock",       "check",      "explain-drivers", "help",
         "version",   "verbose",    "force",      "strict",          "all",
         "quiet",     "disabled",   "enabled",    "detached",        "allow-warnings",
-        "raw",       "follow",
+        "raw",       "follow",     "hash",       "supported",       "no-packs",
+        "plan",      "dry-run",    "yes",        "active",
     };
     return flags.find(name) != flags.end();
 }

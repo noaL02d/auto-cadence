@@ -10,14 +10,18 @@
 6. **写 `with`**：工具名、参数模板、工作目录、期望文件。
 7. **定后置**：`verify`，例如 `file_exists(outputs.report)`。
 8. **定证据**：`evidence` 声明（trace/截图/产物）。
-9. **加 mock**：至少包含 `{ "id": "mock", "kind": "mock", "priority": 100 }`；需要特定输出值时写 `mock` 字段。
-10. **验证**：
+9. **加 CLI（可选）**：无状态能力写 `cli.command`（2–3 段路径）、`aliases`、`summary`、`standalone: true` 和 `positional`；会直接出现在 `<app> <command>` 下，不需要改 CLI 代码。有状态能力写 `standalone: false` 以占用命令名。
+10. **加 mock**：至少包含 `{ "id": "mock", "kind": "mock", "priority": 100 }`；需要特定输出值时写 `mock` 字段。
+11. **验证**：
 
 ```bash
 ac capability view my.capability
+ac capability lint
+ac capability commands
 ac capability health
 ac workflow plan <id> --input ... --explain-drivers
 ac run start <workflow> --input ... --mock
+ac myapp myaction --mock
 ```
 
 ## 2. 新增一个软件

@@ -62,5 +62,13 @@
   "evidence": [
     "screenshot:after",
     "ui-trace"
-  ]
+  ],
+  "cli": {
+    "command": [
+      "orcad",
+      "open"
+    ],
+    "summary": "Open OrCAD X (workflow only)",
+    "standalone": false
+  }
 }

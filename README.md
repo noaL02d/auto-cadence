@@ -50,6 +50,16 @@ ac run events <run-id>
 
 # 查看执行计划与 driver 链（不执行）
 ac workflow plan pcb-review --input testdata/board_a.brd --explain-drivers
+
+# 直接跑无状态能力（不需要写 workflow）
+ac router autoroute testdata/lesson1.dsn --mock
+ac allegro gerber testdata/board_a.brd --mock
+ac capability commands
+
+# 交互式工作：进入 workflow 上下文后直接 run/validate/step
+ac
+# ac> open pcb-review
+# pcb-review> run --input testdata/board_a.brd --mock
 ```
 
 `--home <dir>` 可显式指定工作区根目录；否则依次使用 `AC_HOME`、当前目录或上级目录。
@@ -126,18 +136,24 @@ workflow pcb-review(version: 2, name: "PCB review and Gerber export") {
 ## CLI 一览
 
 ```text
+file inspect|hash|which|list
 workflow list|cat|view|create|rename|delete|fmt|apply|validate|plan|test
 workflow step add|modify|move|delete|enable|disable
 workflow var set|delete|list
-run start|status|events|list|cancel
-capability list|view|health
-app list|view|probe
-session list
-artifact list|read
+<app> <command> ...                 # capability 自带命令，例如 router autoroute / allegro gerber
+run start|status|events|list|cancel|artifacts|artifact
+session list|show|close|clean
+capability list|view|health|commands|which|run|lint
+app list|view|probe|locators
+config list|get|set|unset
+init
+completion bash|zsh|fish|powershell
+shell
 doctor
-config list|get|set
 debug agent|windows|uia|screenshot
 ```
+
+直接运行 `ac`（终端环境）进入交互式 shell：`open pcb-review` 进入 workflow 上下文后，可以直接输入 `run`、`validate`、`step add ...`，不必重复 workflow id。支持 Tab 补全、上下左右、历史、`Ctrl` 快捷键和 y/n 确认。
 
 所有命令支持 `--json`。退出码：`0` 成功、`2` 用法错误、`10` 校验/断言失败、`20` 运行失败、`30` 环境不可用。
 

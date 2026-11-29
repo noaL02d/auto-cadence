@@ -62,5 +62,13 @@
   "evidence": [
     "screenshot:after",
     "ui-trace"
-  ]
+  ],
+  "cli": {
+    "command": [
+      "allegro",
+      "open"
+    ],
+    "summary": "Open Allegro PCB Editor (workflow only)",
+    "standalone": false
+  }
 }

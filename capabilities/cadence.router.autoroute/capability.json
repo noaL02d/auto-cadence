@@ -25,6 +25,9 @@
     "strategy": {
       "type": "string",
       "default": "router-autoroute"
+    },
+    "exe": {
+      "type": "path"
     }
   },
   "outputs": {
@@ -83,5 +86,19 @@
     "unconnected": 0,
     "vias": 123,
     "selectedProduct": "Allegro PCB Router 256U L (mock)"
+  },
+  "cli": {
+    "command": [
+      "router",
+      "autoroute"
+    ],
+    "aliases": [
+      "router route"
+    ],
+    "summary": "Autoroute a .dsn design (default strategy: router-autoroute)",
+    "standalone": true,
+    "positional": [
+      "input"
+    ]
   }
 }

@@ -2,6 +2,7 @@
 
 #include <cctype>
 #include <cstdlib>
+#include <iomanip>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -9,7 +10,9 @@
 #include "ac/agent_client.hpp"
 #include "ac/app_runtime.hpp"
 #include "ac/cli/args.hpp"
+#include "ac/cli/commands_extra.hpp"
 #include "ac/cli/output.hpp"
+#include "ac/command_index.hpp"
 #include "ac/driver_chain.hpp"
 #include "ac/facade.hpp"
 #include "ac/formatter.hpp"
@@ -17,6 +20,8 @@
 #include "ac/parser.hpp"
 #include "ac/planner.hpp"
 #include "ac/run_service.hpp"
+#include "ac/shell.hpp"
+#include "ac/tui.hpp"
 #include "ac/util.hpp"
 #include "ac/workflow_service.hpp"
 
@@ -106,7 +111,10 @@ void print_diff(const std::string& diff) {
 
 int workflow_command(ApplicationFacade& facade, const ParsedArgs& args,
                      const std::vector<std::string>& rest) {
-    if (rest.empty()) usage_error("workflow needs a subcommand: list, cat, view, create, ...");
+    if (rest.empty()) {
+        print_core_help("workflow");
+        return 0;
+    }
     const std::string sub = rest[0];
     WorkflowService& workflows = facade.workflows();
     const bool mock_mode = args.flag("mock") || facade.workspace().config().mock;
@@ -372,9 +380,45 @@ int workflow_command(ApplicationFacade& facade, const ParsedArgs& args,
     usage_error("unknown workflow subcommand: " + sub);
 }
 
+int read_artifact(ApplicationFacade& facade, const std::string& run_id,
+                  const std::string& name) {
+    const fs::path dir = facade.runs().locate_run(run_id);
+    fs::path path = util::u8path(name);
+    if (path.is_relative()) {
+        std::error_code ec;
+        if (fs::exists(dir / "artifacts" / name, ec)) path = dir / "artifacts" / name;
+        else if (fs::exists(dir / name, ec)) path = dir / name;
+        else path = dir / "artifacts" / name;
+    }
+    if (!fs::exists(path)) throw AcError("io", "A410", "artifact not found: " + name);
+    const std::string text = util::read_file(path);
+    bool binary = false;
+    for (unsigned char c : text) {
+        if (c == 0) {
+            binary = true;
+            break;
+        }
+    }
+    if (json_output() || binary || text.size() > 2 * 1024 * 1024) {
+        Json out = Json::Object{{"path", util::path_to_utf8(path)},
+                                {"size", static_cast<long long>(text.size())},
+                                {"binary", binary}};
+        if (json_output()) print_json(envelope_ok(out));
+        else print_line(util::path_to_utf8(path));
+    } else {
+        std::cout << text;
+        if (!text.empty() && text.back() != '\n') std::cout << "\n";
+    }
+    return 0;
+}
+
 int run_command(ApplicationFacade& facade, const ParsedArgs& args,
                 const std::vector<std::string>& rest) {
-    std::string sub = rest.empty() ? "start" : rest[0];
+    if (rest.empty()) {
+        print_core_help("run");
+        return 0;
+    }
+    std::string sub = rest[0];
     if (sub == "list") {
         Json runs = Json::array();
         for (const auto& run : facade.runs().list_runs()) runs.push(run);
@@ -429,6 +473,24 @@ int run_command(ApplicationFacade& facade, const ParsedArgs& args,
         else print_line("cancel requested for " + run_id);
         return 0;
     }
+    if (sub == "artifacts") {
+        const std::string run_id = require_at(rest, 1, "run id");
+        const Json status = facade.runs().status(run_id);
+        const Json& artifacts = status["artifacts"];
+        if (json_output()) {
+            print_json(envelope_ok(artifacts));
+        } else {
+            for (const auto& item : artifacts.elements()) {
+                if (item.is_string()) print_line(item.as_string());
+            }
+        }
+        return 0;
+    }
+    if (sub == "artifact") {
+        const std::string run_id = require_at(rest, 1, "run id");
+        const std::string name = require_at(rest, 2, "artifact name or path");
+        return read_artifact(facade, run_id, name);
+    }
     if (sub == "resume") {
         usage_error("run resume is not implemented; re-run the workflow with the same inputs");
     }
@@ -461,76 +523,6 @@ int run_command(ApplicationFacade& facade, const ParsedArgs& args,
         }
     }
     return summary.info.status == "succeeded" ? 0 : 20;
-}
-
-int capability_command(ApplicationFacade& facade, const ParsedArgs& args,
-                       const std::vector<std::string>& rest) {
-    const std::string sub = rest.empty() ? "list" : rest[0];
-    CapabilityRegistry& registry = facade.workspace().capabilities();
-    const bool mock_mode = args.flag("mock") || facade.workspace().config().mock;
-    if (sub == "list") {
-        Json list = Json::array();
-        for (const Capability* capability : registry.all()) {
-            Json entry = Json::object();
-            entry["id"] = capability->id;
-            entry["name"] = capability->name;
-            entry["version"] = capability->version;
-            entry["app"] = capability->app;
-            entry["params"] = capability->params.size();
-            entry["outputs"] = capability->outputs.size();
-            list.push(std::move(entry));
-        }
-        if (json_output()) print_json(envelope_ok(list));
-        else {
-            for (const Capability* capability : registry.all()) {
-                print_line(capability->id + "  " + capability->name + "  [" + capability->app +
-                           "]  v" + capability->version);
-            }
-        }
-        return 0;
-    }
-    if (sub == "view" || sub == "get") {
-        const std::string id = require_at(rest, 1, "capability id");
-        const Capability* capability = registry.find(id);
-        if (!capability) throw AcError("io", "C404", "capability not found: " + id);
-        if (json_output()) print_json(envelope_ok(capability->raw));
-        else print_line(capability->raw.dump(2));
-        return 0;
-    }
-    if (sub == "health") {
-        Json list = Json::array();
-        for (const Capability* capability : registry.all()) {
-            const AppProfile* app = facade.workspace().apps().find(capability->app);
-            const DriverChain chain = resolve_driver_chain(
-                *capability, app, facade.workspace().drivers(), mock_mode);
-            Json entry = Json::object();
-            entry["id"] = capability->id;
-            entry["app"] = capability->app;
-            entry["selected"] = chain.selected;
-            Json drivers = Json::array();
-            for (const auto& driver : chain.entries) {
-                drivers.push(Json::Object{{"id", driver.spec.id},
-                                          {"kind", driver.spec.kind},
-                                          {"status", driver.probe.text()},
-                                          {"detail", driver.probe.detail}});
-            }
-            entry["drivers"] = std::move(drivers);
-            Json warnings = Json::array();
-            for (const auto& warning : chain.warnings) warnings.push(Json(warning));
-            entry["warnings"] = std::move(warnings);
-            list.push(std::move(entry));
-        }
-        if (json_output()) print_json(envelope_ok(list));
-        else {
-            for (const auto& entry : list.elements()) {
-                print_line(entry.get_string("id") + " -> " +
-                           (entry.get_string("selected").empty() ? "<none>"
-                                                                 : entry.get_string("selected")));
-            }
-        }
-        return 0;
-    }
-    usage_error("unknown capability subcommand: " + sub);
 }
 
 int app_command(ApplicationFacade& facade, const ParsedArgs&, const std::vector<std::string>& rest) {
@@ -589,38 +581,203 @@ int app_command(ApplicationFacade& facade, const ParsedArgs&, const std::vector<
         }
         return 0;
     }
-    usage_error("unknown app subcommand: " + sub);
-}
-
-Json latest_sessions(ApplicationFacade& facade) {
-    const auto runs = facade.runs().list_runs();
-    if (runs.empty()) return Json::array();
-    const std::string run_id = runs.front().get_string("runId");
-    try {
-        const fs::path dir = facade.runs().locate_run(run_id);
-        std::error_code ec;
-        if (!fs::exists(dir / "session.json", ec)) return Json::array();
-        const Json data = load_json_file(dir / "session.json");
-        return data["sessions"];
-    } catch (const std::exception&) {
-        return Json::array();
-    }
-}
-
-int session_command(ApplicationFacade& facade, const ParsedArgs&, const std::vector<std::string>& rest) {
-    const std::string sub = rest.empty() ? "list" : rest[0];
-    if (sub == "list") {
-        const Json sessions = latest_sessions(facade);
-        if (json_output()) print_json(envelope_ok(sessions));
+    if (sub == "locators") {
+        const std::string id = require_at(rest, 1, "app id");
+        const AppProfile* app = registry.find(id);
+        if (!app) throw AcError("io", "A404", "app not found: " + id);
+        Json list = Json::array();
+        for (const Locator* locator : facade.workspace().locators().for_app(id)) {
+            list.push(Json::Object{{"id", locator->id},
+                                   {"screen", locator->screen},
+                                   {"strategy", locator->strategy},
+                                   {"confidence", locator->confidence},
+                                   {"lastVerified", locator->lastVerified}});
+        }
+        if (json_output()) print_json(envelope_ok(list));
         else {
-            for (const auto& session : sessions.elements()) {
-                print_line(session.get_string("app") + "  " + session.get_string("state") + "  " +
-                           session.get_string("id"));
+            for (const auto& locator : list.elements()) {
+                std::ostringstream confidence;
+                confidence << std::fixed << std::setprecision(2)
+                           << locator.get_number("confidence");
+                print_line(locator.get_string("id") + "  " + locator.get_string("strategy") +
+                           "  " + locator.get_string("screen") + "  confidence=" +
+                           confidence.str());
             }
         }
         return 0;
     }
-    usage_error("session " + sub + " is not supported in this build");
+    usage_error("unknown app subcommand: " + sub);
+}
+
+Json all_sessions(ApplicationFacade& facade) {
+    Json out = Json::array();
+    for (const auto& run : facade.runs().list_runs()) {
+        const std::string run_id = run.get_string("runId");
+        try {
+            const fs::path dir = facade.runs().locate_run(run_id);
+            std::error_code ec;
+            if (!fs::exists(dir / "session.json", ec)) continue;
+            const Json data = load_json_file(dir / "session.json");
+            for (const auto& session : data["sessions"].elements()) {
+                Json entry = session;
+                entry["runId"] = run_id;
+                entry["runStatus"] = run.get_string("status");
+                out.push(std::move(entry));
+            }
+        } catch (const std::exception&) {
+        }
+    }
+    return out;
+}
+
+Json* find_session(Json& sessions, const std::string& id, std::size_t& matches) {
+    matches = 0;
+    Json* found = nullptr;
+    for (auto& session : sessions.elements()) {
+        const std::string candidate = session.get_string("id");
+        if (candidate == id || (!id.empty() && candidate.rfind(id, 0) == 0)) {
+            ++matches;
+            found = &session;
+        }
+    }
+    return matches == 1 ? found : nullptr;
+}
+
+void mark_session_closed(ApplicationFacade& facade, const std::string& run_id,
+                         const std::string& id) {
+    try {
+        const fs::path dir = facade.runs().locate_run(run_id);
+        const fs::path path = dir / "session.json";
+        std::error_code ec;
+        if (!fs::exists(path, ec)) return;
+        Json data = load_json_file(path);
+        for (auto& session : data["sessions"].elements()) {
+            if (session.get_string("id") == id) {
+                session["state"] = "closed";
+                session["updatedAt"] = util::now_iso8601();
+            }
+        }
+        util::atomic_write(path, data.dump(2) + "\n");
+    } catch (const std::exception&) {
+    }
+}
+
+int session_command(ApplicationFacade& facade, const ParsedArgs& args,
+                    const std::vector<std::string>& rest) {
+    const std::string sub = rest.empty() ? "list" : rest[0];
+    if (sub == "list") {
+        const Json sessions = all_sessions(facade);
+        Json filtered = Json::array();
+        for (const auto& session : sessions.elements()) {
+            if (args.has("run") && session.get_string("runId") != args.get("run")) continue;
+            if (args.has("app") && session.get_string("app") != args.get("app")) continue;
+            if (args.flag("active") && session.get_string("state") == "closed") continue;
+            filtered.push(session);
+        }
+        if (json_output()) {
+            print_json(envelope_ok(filtered));
+        } else {
+            for (const auto& session : filtered.elements()) {
+                const std::string state = session.get_string("state");
+                print_line(session.get_string("id") + "  " + session.get_string("app") + "  " +
+                           (state == "closed" ? dim(state) : green(state)) + "  " +
+                           session.get_string("runId"));
+            }
+        }
+        return 0;
+    }
+    if (sub == "show") {
+        const std::string id = require_at(rest, 1, "session id");
+        Json sessions = all_sessions(facade);
+        std::size_t matches = 0;
+        Json* session = find_session(sessions, id, matches);
+        if (!session) {
+            if (matches > 1) usage_error("session id is ambiguous: " + id);
+            throw AcError("io", "S404", "session not found: " + id);
+        }
+        if (json_output()) print_json(envelope_ok(*session));
+        else {
+            print_line("id:        " + session->get_string("id"));
+            print_line("app:       " + session->get_string("app"));
+            print_line("state:     " + session->get_string("state"));
+            print_line("run:       " + session->get_string("runId"));
+            print_line("updated:   " + session->get_string("updatedAt"));
+            const Json& data = (*session)["data"];
+            if (data.contains("title")) print_line("title:     " + data.get_string("title"));
+            if (data.contains("hwnd")) print_line("hwnd:      " + data.get_string("hwnd"));
+        }
+        return 0;
+    }
+    if (sub == "close") {
+        const std::string id = require_at(rest, 1, "session id");
+        Json sessions = all_sessions(facade);
+        std::size_t matches = 0;
+        Json* session = find_session(sessions, id, matches);
+        if (!session) {
+            if (matches > 1) usage_error("session id is ambiguous: " + id);
+            throw AcError("io", "S404", "session not found: " + id);
+        }
+        const std::string session_id = session->get_string("id");
+        const std::string run_id = session->get_string("runId");
+        if (session->get_string("state") == "closed") {
+            print_line("session already closed");
+            return 0;
+        }
+        if (!args.flag("force")) {
+            const std::string hwnd = (*session)["data"].get_string("hwnd");
+            if (hwnd.empty()) {
+                throw AcError("environment", "S405",
+                              "session has no window handle; use --force to mark it closed");
+            }
+            AgentClient agent;
+            if (!agent.available()) {
+                throw AcError("environment", "S406",
+                              "ac-agent is not available; use --force to mark it closed");
+            }
+            Json request = Json::object();
+            request["hwnd"] = hwnd;
+            Error error;
+            agent.call("close-window", request, 15000, &error);
+            if (!error.code.empty()) throw AcError(error);
+        }
+        mark_session_closed(facade, run_id, session_id);
+        print_line("closed " + session_id);
+        return 0;
+    }
+    if (sub == "clean") {
+        const Json sessions = all_sessions(facade);
+        Json candidates = Json::array();
+        for (const auto& session : sessions.elements()) {
+            if (session.get_string("state") == "closed") continue;
+            const std::string status = session.get_string("runStatus");
+            if (status == "failed" || status == "cancelled") candidates.push(session);
+        }
+        if (args.flag("force")) {
+            for (const auto& session : candidates.elements()) {
+                mark_session_closed(facade, session.get_string("runId"),
+                                    session.get_string("id"));
+            }
+            if (json_output()) print_json(envelope_ok(candidates));
+            else print_line("closed " + std::to_string(candidates.elements().size()) +
+                            " stale session(s)");
+            return 0;
+        }
+        if (json_output()) print_json(envelope_ok(candidates));
+        else {
+            for (const auto& session : candidates.elements()) {
+                print_line("stale " + session.get_string("id") + "  " +
+                           session.get_string("app"));
+            }
+            if (!candidates.elements().empty()) {
+                print_line(dim("run 'ac session clean --force' to mark them closed"));
+            }
+        }
+        return 0;
+    }
+    if (sub == "attach") {
+        usage_error("session attach is planned; open a new run instead");
+    }
+    usage_error("unknown session subcommand: " + sub);
 }
 
 int artifact_command(ApplicationFacade& facade, const ParsedArgs&,
@@ -640,34 +797,7 @@ int artifact_command(ApplicationFacade& facade, const ParsedArgs&,
     }
     if (sub == "read") {
         const std::string name = require_at(rest, 2, "artifact name or path");
-        const fs::path dir = facade.runs().locate_run(run_id);
-        fs::path path = util::u8path(name);
-        if (path.is_relative()) {
-            std::error_code ec;
-            if (fs::exists(dir / "artifacts" / name, ec)) path = dir / "artifacts" / name;
-            else if (fs::exists(dir / name, ec)) path = dir / name;
-            else path = dir / "artifacts" / name;
-        }
-        if (!fs::exists(path)) throw AcError("io", "A410", "artifact not found: " + name);
-        const std::string text = util::read_file(path);
-        bool binary = false;
-        for (unsigned char c : text) {
-            if (c == 0) {
-                binary = true;
-                break;
-            }
-        }
-        if (json_output() || binary || text.size() > 2 * 1024 * 1024) {
-            Json out = Json::Object{{"path", util::path_to_utf8(path)},
-                                    {"size", static_cast<long long>(text.size())},
-                                    {"binary", binary}};
-            if (json_output()) print_json(envelope_ok(out));
-            else print_line(util::path_to_utf8(path));
-        } else {
-            std::cout << text;
-            if (!text.empty() && text.back() != '\n') std::cout << "\n";
-        }
-        return 0;
+        return read_artifact(facade, run_id, name);
     }
     usage_error("unknown artifact subcommand: " + sub);
 }
@@ -717,6 +847,20 @@ int config_command(ApplicationFacade& facade, const ParsedArgs&,
         facade.workspace().save_config(config);
         if (json_output()) print_json(envelope_ok(config.to_json()));
         else print_line(key + " = " + value);
+        return 0;
+    }
+    if (sub == "unset") {
+        const std::string key = require_at(rest, 1, "config key");
+        const Config defaults;
+        if (key == "resultRoot") config.resultRoot = defaults.resultRoot;
+        else if (key == "resultPathMode") config.resultPathMode = defaults.resultPathMode;
+        else if (key == "defaultTimeoutMs") config.defaultTimeoutMs = defaults.defaultTimeoutMs;
+        else if (key == "mock") config.mock = defaults.mock;
+        else throw AcError("usage", "C400", "unknown config key: " + key);
+        config.raw = config.to_json();
+        facade.workspace().save_config(config);
+        if (json_output()) print_json(envelope_ok(config.to_json()));
+        else print_line(key + " restored to default");
         return 0;
     }
     usage_error("unknown config subcommand: " + sub);
@@ -779,7 +923,7 @@ int doctor_command(ApplicationFacade& facade) {
                    report.get_string("platform") + "]");
         print_line("home: " + report.get_string("home"));
         for (const auto& check : report["checks"].elements()) {
-            print_line(std::string(check.get_bool("ok") ? "ok   " : "fail ") +
+            print_line((check.get_bool("ok") ? green("ok  ") : red("fail")) + "  " +
                        check.get_string("check") + "  " + check.get_string("detail"));
         }
         for (const auto& [driver, info] : report["drivers"].fields()) {
@@ -788,12 +932,14 @@ int doctor_command(ApplicationFacade& facade) {
         }
         print_line("capabilities: " + std::to_string(report.get_int("capabilities")) +
                    "  apps: " + std::to_string(report.get_int("apps")) +
-                   "  workflows: " + std::to_string(report.get_int("workflows")));
+                   "  workflows: " + std::to_string(report.get_int("workflows")) +
+                   "  commands: " + std::to_string(report.get_int("commands")));
     }
     return report.get_bool("ok") ? 0 : 30;
 }
 
-int dispatch(ApplicationFacade& facade, const ParsedArgs& args) {
+int dispatch(ApplicationFacade& facade, const ParsedArgs& args,
+             const std::vector<std::string>& raw) {
     const auto& positional = args.positional;
     if (positional.empty()) {
         print_help();
@@ -803,83 +949,98 @@ int dispatch(ApplicationFacade& facade, const ParsedArgs& args) {
     const std::vector<std::string> rest(positional.begin() + 1, positional.end());
 
     if (command == "help") {
-        print_help();
+        if (rest.empty() || !print_command_help(facade, rest)) print_help();
         return 0;
     }
     if (command == "version") {
         print_line("auto-cadence " AC_VERSION);
         return 0;
     }
+    if (command == "file") return file_command(facade, args, rest);
     if (command == "workflow" || command == "wf") return workflow_command(facade, args, rest);
     if (command == "run") return run_command(facade, args, rest);
-    if (command == "capability" || command == "cap") return capability_command(facade, args, rest);
+    if (command == "capability" || command == "cap") {
+        return capability_command(facade, args, rest, raw);
+    }
     if (command == "app") return app_command(facade, args, rest);
     if (command == "session") return session_command(facade, args, rest);
     if (command == "artifact") return artifact_command(facade, args, rest);
     if (command == "config") return config_command(facade, args, rest);
     if (command == "doctor") return doctor_command(facade);
+    if (command == "init") return init_command(args, rest);
+    if (command == "shell") return run_shell(facade.workspace().home());
+    if (command == "completion") return completion_command(args, rest);
+    if (command == "__complete") return complete_command(facade, raw);
     if (command == "debug") return debug_command(args, rest);
-    usage_error("unknown command: " + command);
+    return capability_dynamic_command(facade, args, raw);
 }
 
 }  // namespace
 
 void print_help() {
-    std::cout <<
-        "auto-cadence " AC_VERSION " - intent-first Cadence automation\n"
-        "\n"
-        "Usage: ac <command> [options]\n"
-        "\n"
-        "Workflow:\n"
-        "  workflow list|cat|view|create|rename|delete|fmt|apply|validate|plan|test\n"
-        "  workflow step add|modify|move|delete|enable|disable <id> <step-id> ...\n"
-        "  workflow var set|delete|list <id> ...\n"
-        "\n"
-        "Execution:\n"
-        "  run start <workflow> [--input FILE ...] [--param k=v ...] [--mock]\n"
-        "  run status|events|cancel|list\n"
-        "\n"
-        "Catalog:\n"
-        "  capability list|view|health\n"
-        "  app list|view|probe\n"
-        "  session list\n"
-        "  artifact list|read <run-id> ...\n"
-        "\n"
-        "Environment:\n"
-        "  doctor\n"
-        "  config list|get|set\n"
-        "  debug agent|windows|uia|screenshot\n"
-        "\n"
-        "Global options:\n"
-        "  --home <dir>       workspace root (defaults to AC_HOME or cwd)\n"
-        "  --json             machine-readable output\n"
-        "  --mock             use the mock driver chain\n"
-        "  --explain-drivers  show every driver candidate in plan output\n"
-        "  --verbose\n"
-        "  -h, --help\n"
-        "  -V, --version\n";
+    print_line(bold("auto-cadence " AC_VERSION) + " - intent-first Cadence automation");
+    print_line("");
+    print_line(bold("Input & authoring"));
+    print_line("  " + cyan("file") + "        inspect, hash, list and route input files");
+    print_line("  " + cyan("workflow") + "    create, validate, format, plan and edit workflows");
+    print_line("");
+    print_line(bold("Business actions"));
+    print_line("  " + cyan("<app>") + "       capability commands, e.g. 'router autoroute', 'allegro gerber'");
+    print_line("");
+    print_line(bold("Execution & state"));
+    print_line("  " + cyan("run") + "         start workflows and inspect runs/artifacts");
+    print_line("  " + cyan("session") + "     list, show and close live software sessions");
+    print_line("");
+    print_line(bold("Catalog & environment"));
+    print_line("  " + cyan("capability") + "  list, view, health, commands, which, run, lint");
+    print_line("  " + cyan("app") + "         list, view, probe and locators");
+    print_line("  " + cyan("config") + "      workspace configuration");
+    print_line("  " + cyan("doctor") + "      environment diagnostics");
+    print_line("  " + cyan("init") + "        initialize a workspace");
+    print_line("  " + cyan("completion") + "  print shell completion");
+    print_line("  " + cyan("shell") + "       open the interactive CLI");
+    print_line("");
+    print_line(dim("Developer: ac debug ..."));
+    print_line("");
+    print_line(bold("Global options"));
+    print_line("  --home <dir>       workspace root (defaults to AC_HOME or cwd)");
+    print_line("  --json             machine-readable output");
+    print_line("  --mock             use the mock driver chain");
+    print_line("  --explain-drivers  show every driver candidate in plan output");
+    print_line("  --verbose");
+    print_line("  -h, --help");
+    print_line("  -V, --version");
 }
 
 int run(const std::vector<std::string>& argv) {
     std::string error;
     ParsedArgs args = parse_cli_args(argv, &error);
     if (!error.empty()) {
-        print_stderr("usage: " + error);
+        print_stderr(red("usage: ") + error);
         return 2;
     }
     set_json_output(args.flag("json"));
     set_verbose(args.flag("verbose"));
-    if (args.flag("help")) {
-        print_help();
-        return 0;
-    }
-    if (args.flag("version")) {
-        print_line("auto-cadence " AC_VERSION);
-        return 0;
-    }
     try {
+        if (args.flag("help")) {
+            if (args.positional.empty()) {
+                print_help();
+                return 0;
+            }
+            ApplicationFacade facade(home_from(args));
+            if (!print_command_help(facade, args.positional)) print_help();
+            return 0;
+        }
+        if (args.flag("version")) {
+            print_line("auto-cadence " AC_VERSION);
+            return 0;
+        }
         ApplicationFacade facade(home_from(args));
-        return dispatch(facade, args);
+        if (args.positional.empty() && !args.flag("json") && tui::stdin_is_tty() &&
+            tui::stdout_is_tty()) {
+            return run_shell(facade.workspace().home());
+        }
+        return dispatch(facade, args, argv);
     } catch (const AcError& caught) {
         print_error(caught);
         return exit_code_for(caught);

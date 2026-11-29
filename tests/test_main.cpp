@@ -9,8 +9,12 @@
 #include "ac/app_runtime.hpp"
 #include "ac/call_executor.hpp"
 #include "ac/cli/args.hpp"
+#include "ac/command_index.hpp"
+#include "ac/completion.hpp"
 #include "ac/drivers.hpp"
 #include "ac/expression.hpp"
+#include "ac/facade.hpp"
+#include "ac/file_tools.hpp"
 #include "ac/formatter.hpp"
 #include "ac/interpreter.hpp"
 #include "ac/json.hpp"
@@ -24,6 +28,8 @@
 #include "ac/run_service.hpp"
 #include "ac/scope.hpp"
 #include "ac/session.hpp"
+#include "ac/sha256.hpp"
+#include "ac/shell.hpp"
 #include "ac/util.hpp"
 #include "ac/validator.hpp"
 #include "ac/workflow_service.hpp"
@@ -583,7 +589,209 @@ void test_diff() {
     CHECK(diff.find("+c") != std::string::npos);
 }
 
+void test_sha256() {
+    ac::Sha256 hash;
+    hash.update(std::string_view("abc"));
+    CHECK_EQ(hash.hex_digest(),
+             std::string("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));
+    ac::Sha256 empty;
+    CHECK_EQ(empty.hex_digest(),
+             std::string("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"));
+}
+
+void test_command_index() {
+    {
+        ac::CapabilityRegistry registry;
+        ac::Capability one;
+        one.id = "demo.one";
+        one.name = "Demo one";
+        one.app = "demo";
+        one.cli.command = {"demo", "one"};
+        one.cli.standalone = true;
+        registry.add(one);
+        ac::Capability two;
+        two.id = "demo.two";
+        two.name = "Demo two";
+        two.app = "demo";
+        two.cli.command = {"demo", "two"};
+        two.cli.aliases = {"demo uno"};
+        registry.add(two);
+
+        ac::CommandIndex index;
+        index.build(registry);
+        CHECK(index.errors().empty());
+        CHECK(index.resolve({"demo", "one"}) != nullptr);
+        CHECK(index.find_by_path("demo uno") != nullptr);
+        CHECK(index.is_group("demo"));
+        CHECK_EQ(index.in_group("demo").size(), std::size_t(2));
+        CHECK_EQ(index.find_by_capability("demo.two")->command, std::string("demo two"));
+    }
+    {
+        ac::CapabilityRegistry registry;
+        ac::Capability a;
+        a.id = "demo.a";
+        a.app = "demo";
+        a.cli.command = {"demo", "same"};
+        registry.add(a);
+        ac::Capability b;
+        b.id = "demo.b";
+        b.app = "demo";
+        b.cli.command = {"demo", "same"};
+        registry.add(b);
+        ac::CommandIndex index;
+        index.build(registry);
+        CHECK(!index.errors().empty());
+        CHECK(index.resolve({"demo", "same"}) == nullptr);
+    }
+    {
+        ac::CapabilityRegistry registry;
+        ac::Capability reserved;
+        reserved.id = "demo.reserved";
+        reserved.app = "demo";
+        reserved.cli.command = {"run", "x"};
+        reserved.cli.standalone = true;
+        registry.add(reserved);
+        ac::CommandIndex index;
+        index.build(registry);
+        CHECK(!index.errors().empty());
+        CHECK(index.resolve({"run", "x"}) == nullptr);
+    }
+}
+
+void test_shell_translation() {
+    using V = std::vector<std::string>;
+    const std::string workflow = "pcb-review";
+    CHECK(ac::cli::translate_shell_command("", {"run"}) == V({"run"}));
+    CHECK(ac::cli::translate_shell_command(workflow, {"run"}) ==
+          V({"run", "start", workflow}));
+    CHECK(ac::cli::translate_shell_command(workflow, {"run", "--mock"}) ==
+          V({"run", "start", workflow, "--mock"}));
+    CHECK(ac::cli::translate_shell_command(workflow, {"run", "status", "r1"}) ==
+          V({"run", "status", "r1"}));
+    CHECK(ac::cli::translate_shell_command(workflow, {"validate", "--mock"}) ==
+          V({"workflow", "validate", workflow, "--mock"}));
+    CHECK(ac::cli::translate_shell_command(workflow, {"step", "add", "s1"}) ==
+          V({"workflow", "step", "add", workflow, "s1"}));
+    CHECK(ac::cli::translate_shell_command(workflow, {"var", "set", "V", "1"}) ==
+          V({"workflow", "var", "set", workflow, "V", "1"}));
+    CHECK(ac::cli::translate_shell_command(workflow, {"rename", "new-id"}) ==
+          V({"workflow", "rename", workflow, "new-id"}));
+}
+
+void test_file_tools() {
+    ac::Capability capability;
+    capability.id = "demo.board";
+    capability.app = "demo";
+    ac::CapabilityPort input;
+    input.name = "input";
+    input.type = "file";
+    input.extensions = {".brd"};
+    capability.params.push_back(input);
+    ac::CapabilityRegistry registry;
+    registry.add(capability);
+    CHECK(ac::capability_accepts_extension(capability, ".brd"));
+    CHECK(!ac::capability_accepts_extension(capability, ".dsn"));
+    CHECK_EQ(ac::capabilities_accepting(registry, "brd").size(), std::size_t(1));
+
+    const fs::path dir = temp_dir("ac_files");
+    const fs::path file = dir / "board.brd";
+    ac::util::write_file(file, "binary-ish content");
+    const ac::Json info = ac::file_info_json(file, true, registry);
+    CHECK(info.get_bool("exists"));
+    CHECK_EQ(info.get_string("extension"), std::string(".brd"));
+    CHECK_EQ(info.get_string("sha256").size(), std::size_t(64));
+    CHECK_EQ(info["acceptedBy"].elements().size(), std::size_t(1));
+    fs::remove_all(dir);
+}
+
+
 #ifdef AC_TEST_HOME
+void test_repo_capability_run() {
+    const fs::path home = AC_TEST_HOME;
+    if (!fs::exists(home / "capabilities")) {
+        std::cerr << "skip capability run test: capabilities not found\n";
+        return;
+    }
+    const fs::path output = temp_dir("ac_cap_runs");
+    ac::Workspace workspace(home);
+    ac::RunService runs(workspace);
+
+    ac::CapabilityRunRequest router;
+    router.capability_id = "cadence.router.autoroute";
+    router.command = "router autoroute";
+    router.params["input"] = ac::util::path_to_utf8(home / "testdata" / "lesson1.dsn");
+    router.mock = true;
+    router.output_root = output;
+    const ac::CapabilityRunResult router_result = runs.start_capability(router);
+    CHECK(router_result.ok());
+    CHECK_EQ(router_result.outputs.get_number("completion"), 100.0);
+    CHECK(fs::exists(router_result.summary.info.dir / "plan.json"));
+    CHECK(fs::exists(router_result.summary.info.dir / "capability-result.json"));
+    CHECK(!router_result.summary.artifacts.empty());
+
+    ac::CapabilityRunRequest gerber;
+    gerber.capability_id = "allegro.export.gerber";
+    gerber.command = "allegro gerber";
+    gerber.params["input"] = ac::util::path_to_utf8(home / "testdata" / "board_a.brd");
+    gerber.mock = true;
+    gerber.output_root = output;
+    const ac::CapabilityRunResult gerber_result = runs.start_capability(gerber);
+    CHECK(gerber_result.ok());
+    CHECK(gerber_result.outputs.contains("log"));
+    CHECK(fs::exists(ac::util::u8path(gerber_result.outputs.get_string("log"))));
+
+#ifndef _WIN32
+    // A custom strategy file is accepted; the fake specctra exits without a
+    // status file, so the failure is R026 rather than "strategy not found".
+    ac::CapabilityRunRequest custom;
+    custom.capability_id = "cadence.router.autoroute";
+    custom.command = "router autoroute";
+    custom.params["input"] = ac::util::path_to_utf8(home / "testdata" / "lesson1.dsn");
+    custom.params["out"] = ac::util::path_to_utf8(output / "custom_out");
+    custom.params["strategy"] =
+        ac::util::path_to_utf8(home / "strategies" / "router-autoroute.json");
+    custom.params["exe"] = "/bin/true";
+    custom.mock = false;
+    custom.output_root = output;
+    const ac::CapabilityRunResult custom_result = runs.start_capability(custom);
+    CHECK(!custom_result.ok());
+    CHECK_EQ(custom_result.error.code, std::string("R026"));
+#endif
+
+    ac::CapabilityRunRequest workflow_only;
+    workflow_only.capability_id = "allegro.open";
+    workflow_only.command = "allegro open";
+    workflow_only.params["input"] = ac::util::path_to_utf8(home / "testdata" / "board_a.brd");
+    workflow_only.mock = true;
+    workflow_only.output_root = output;
+    CHECK_THROWS(runs.start_capability(workflow_only));
+
+    fs::remove_all(output);
+}
+
+void test_completion_repo() {
+    const fs::path home = AC_TEST_HOME;
+    if (!fs::exists(home / "capabilities")) return;
+    ac::ApplicationFacade facade(home);
+    ac::CommandIndex index;
+    index.build(facade.workspace().capabilities());
+    ac::CompletionEngine engine(facade, index);
+
+    auto has = [](const std::vector<std::string>& values, const std::string& value) {
+        return std::find(values.begin(), values.end(), value) != values.end();
+    };
+    const auto root = engine.candidates({}, "");
+    CHECK(has(root, "workflow"));
+    CHECK(has(root, "router"));
+    CHECK(has(root, "allegro"));
+    const auto group = engine.candidates({"allegro"}, "");
+    CHECK(has(group, "gerber"));
+    const auto workflows = engine.candidates({"run", "start"}, "");
+    CHECK(has(workflows, "pcb-review"));
+    const auto options = engine.candidates({"router", "autoroute"}, "--st");
+    CHECK(has(options, "--strategy"));
+}
+
 void test_repo_run_service() {
     const fs::path home = AC_TEST_HOME;
     if (!fs::exists(home / "workflows" / "router-autoroute" / "workflow.json")) {
@@ -637,7 +845,13 @@ int main() {
     run_test("workflow-service", test_workflow_service);
     run_test("cli-args", test_cli_args);
     run_test("diff", test_diff);
+    run_test("sha256", test_sha256);
+    run_test("command-index", test_command_index);
+    run_test("shell-translation", test_shell_translation);
+    run_test("file-tools", test_file_tools);
 #ifdef AC_TEST_HOME
+    run_test("repo-capability-run", test_repo_capability_run);
+    run_test("repo-completion", test_completion_repo);
     run_test("repo-run-service", test_repo_run_service);
 #endif
 

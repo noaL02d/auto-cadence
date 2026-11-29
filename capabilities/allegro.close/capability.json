@@ -39,5 +39,13 @@
   "verify": [],
   "evidence": [
     "ui-trace"
-  ]
+  ],
+  "cli": {
+    "command": [
+      "allegro",
+      "close"
+    ],
+    "summary": "Close Allegro PCB Editor (workflow only)",
+    "standalone": false
+  }
 }
