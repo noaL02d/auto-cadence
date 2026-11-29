@@ -1,0 +1,19 @@
+{
+  "id": "allegro/menu/file/export/gerber",
+  "app": "allegro",
+  "screen": "main",
+  "strategy": "uia",
+  "match": {
+    "controlType": "MenuItem",
+    "name": "^Gerber",
+    "path": "MenuBar/MenuItem[File]/MenuItem[Export]/MenuItem[Gerber]"
+  },
+  "variants": [
+    {
+      "locale": "zh-CN",
+      "name": "^光绘"
+    }
+  ],
+  "confidence": 0.7,
+  "lastVerified": "2026-11-29"
+}

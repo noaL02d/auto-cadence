@@ -1,88 +1,189 @@
-# auto-cadence：Cadence SPB 25.1 全家桶手册与自动化平台
+# auto-cadence
 
-本仓库包含 `Cadence OrCAD X and Allegro X 25.1`（本机 `SPB_25.1`）的功能、输入输出、注意事项与自动化接口手册，以及 `autopilot/` CLI 自动化平台，面向 AI/脚本批量调用 GUI/CLI/SKILL。
+面向 Cadence 全家桶的**意图驱动自动化内核**。产品面是 CLI / 脚本 / 未来的 MCP server；GUI 只是 capability 背后的一种传输方式。C++20 重写，核心可移植、无第三方运行时依赖，Windows 驱动通过独立的 `ac-agent.exe` 访问 Win32 / UI Automation。
 
-## 入口
+> 本仓库只支持 v2 模型（workflow AST + capability + app/locator + driver）。旧的 `profile.json`、`kind: native/maa` 不再兼容。
 
-- [离线 HTML 门户](index.html)
-- [总览](manual/00_overview/README.md)
-- [功能全量目录](catalog/features.csv)
-- [命令全量目录](catalog/commands.csv)
-- [SKILL 名称目录](catalog/skill-functions.csv)
-- [CLI 工具目录](catalog/cli-tools.csv)
-- [实测矩阵](evidence/results.csv)
-- [Cadence Autopilot：CLI 自动化平台](autopilot/README.md)
+## 设计目标
 
-## 覆盖范围
+- **Workflow 只写业务意图**：`call allegro.open(input: board)`，不出现 exe、窗口标题、控件名、坐标或 MAA 节点。
+- **Capability 是扩展点**：带类型契约、driver 优先级、前置/后置条件和证据要求；新增功能不改解释器。
+- **Driver 是传输阶梯**：控制台 → UIA → 键盘 → 视觉 → 批处理 CLI → mock，逐级回退并留痕。
+- **AST 是唯一真相**：`workflow.json` 落盘，`workflow.cflow` 是 DSL 投影；CLI 按节点 id 修改并输出 diff。
+- **可回放**：每次 run 产出 `plan.json`、`events.jsonl`、`ui-trace.jsonl`、`session.json`、`run.json` 和产物。
+- **轻量**：单可执行文件；JSON、DSL、表达式、解释器全部内置；Windows 代理单独构建。
 
-| 章节 | 内容 |
-|---|---|
-| 01 Capture | 原理图、CIS、ERC、网表、BOM、交叉探测 |
-| 02 PSpice | DC/AC/TRAN、噪声、测量、AA、模型 |
-| 03 Allegro PCB Editor | 数据模型、叠层、约束、布线、铜皮、高速、DRC、制造 |
-| 04 Router | SPECCTRA DSN/DO/RTE/SES、Fanout/Route/Clean |
-| 05 APD/SiP | Die、Wirebond、Flip-chip、基板、BGA |
-| 06 Sigrity | Aurora、SystemSI/PI/TI、Topology Workbench |
-| 07 库与数据 | Padstack、Library Creator、DB Doctor、Viewer、模型工具 |
-| 08 制造交换 | Gerber、钻孔、IPC-2581、IPC-356、PDF、IDX、STEP、DML |
-| 09 协作/3D | EDM/Pulse、PCB3D、3D Viewer、设计迁移 |
-| 10 自动化 | GUI、CLI、SKILL/TCP 桥、自动化接口、并发与安全 |
+## 构建
 
-## Autopilot
-
-`autopilot/` 是 CLI 驱动的共享执行平台：MaaFramework C++ 运行时 + 原生 `CadenceAgent.exe` + C# Core + Workflow/Plugin 运行时。项目不包含自己的图形前端；MCP 为第二阶段。Cadence 产品自身的 GUI 仍可通过 `cadence-auto gui` 自动化。
+Windows（Visual Studio 2022 / MSVC）：
 
 ```powershell
-cd autopilot
-.\tools\build.ps1 -Test
-.\cadence-auto.cmd profile list
+cmake --preset windows-x64
+cmake --build --preset windows-x64
+ctest --preset windows-x64
 ```
 
-## 环境事实
+产物在 `build/windows-x64/bin/`（Visual Studio 多配置生成器下为 `bin/Release/`）：`ac.exe`、`ac-agent.exe`、`ac_tests.exe`。也可以直接在仓库根目录运行 `ac.cmd`（自动查找上述可执行文件）。
 
-- 安装：`D:\software\Cadence\SPB_25.1`
-- 文件版本：`25.1-2025`
-- GUI 版本：`25.1-2025-P001`
-- 产品组：Allegro X、Allegro X EDM and Pulse、APD、OrCAD X、Capture CIS、PSpice
-- 许可：`CDS_LIC_FILE=5280@localhost`
-- 2026-11-24 复核时许可端口未监听；产品框可枚举，但 Aurora/APD 实际会话报 `No product licenses found`。历史 2026-11-19 成功证据保留在 `evidence/legacy/2026-11-19/`。
+Linux（可移植核心 + mock 驱动，用于 CI）：
 
-## 数据规模
+```bash
+cmake --preset linux-debug
+cmake --build --preset linux-debug
+ctest --preset linux-debug
+```
 
-- `catalog/applications.csv`：397 个可执行组件
-- `catalog/features.csv`：103 个功能条目
-- `catalog/commands.csv`：2094 条编辑器命令
-- `catalog/skill-functions.csv`：1207 个 `axl*` 名称
-- `catalog/cli-tools.csv`：70 个批处理帮助主题
-- `catalog/file-formats.csv`：25 类文件格式
+也可以直接运行 `tools/build.ps1`（Windows）或 `tools/build.sh`（Linux）。
+
+## 快速开始（无需 Cadence）
+
+```bash
+# 工作区根目录必须包含 workflows/ capabilities/ apps/ strategies/
+ac doctor
+ac workflow list
+ac workflow cat pcb-review
+
+# 用 mock 驱动完整跑通一条流程
+ac run start pcb-review --input testdata/board_a.brd --mock
+ac run status <run-id>
+ac run events <run-id>
+
+# 查看执行计划与 driver 链（不执行）
+ac workflow plan pcb-review --input testdata/board_a.brd --explain-drivers
+```
+
+`--home <dir>` 可显式指定工作区根目录；否则依次使用 `AC_HOME`、当前目录或上级目录。
 
 ## 目录
 
 ```text
-cadence/
-  README.md
-  index.html
-  manual/                 中文模块正文
-  catalog/                CSV/JSON 机器索引
-  evidence/               实测结果、截图、日志、来源、旧证据
-  lab/                    可运行探针、批处理、GUI 工具箱、SKILL 桥
-  diagrams/               功能架构图
-  tools/                  目录生成、CLI 探针、门户生成、链接校验
+auto-cadence
+├─ include/ac, src/          C++20 核心
+│  ├─ contracts/             JSON、AST、capability/app/run 模型
+│  ├─ workflow/              DSL、表达式、校验、planner
+│  ├─ capability/            registry、driver 链
+│  ├─ drivers/               mock、cli、desktop(ac-agent)、console、vision
+│  ├─ apps/                  需要编排的软件运行时（Router）
+│  ├─ engine/                解释器、调用执行、会话、记录
+│  ├─ application/           工作区、workflow/run 服务、facade
+│  └─ cli/                   CLI 参数、命令、输出
+├─ agents/                   Windows Win32/UIA 代理（ac-agent）
+├─ workflows/<id>/           workflow.json（AST）+ workflow.cflow（DSL）
+├─ capabilities/<id>/        capability.json
+├─ apps/<app>/               app.json + locators/*.json
+├─ strategies/               Router 参数集
+├─ schemas/                  JSON Schema
+├─ testdata/                 可安全提交的小样本
+└─ tests/                    内置测试
 ```
 
-## 证据口径
+## 分层与依赖方向
 
-`verified` 仅表示本机执行并观察到期望结果；`partial`、`blocked`、`review` 和 `indexed` 都有独立含义。详细定义见 [证据方法](manual/00_overview/evidence-method.md)。
-
-所有设计修改测试均使用副本。本目录不修改 license 文件、不绕过授权、不把“窗口打开”写成“功能跑通”。
-
-## 重新生成
-
-```powershell
-python tools\build_catalogs.py
-pwsh -NoProfile -File tools\probe_cli.ps1
-pwsh -NoProfile -File tools\probe_cli.ps1 -SampleRuns
-python tools\generate_manual.py
-pwsh -NoProfile -File tools\build_portal.ps1
-pwsh -NoProfile -File tools\validate_docs.ps1
+```text
+CLI / script / MCP（薄适配器）
+        ↓
+Application（workspace、workflow service、run service）
+        ↓
+Engine（interpreter、call executor、session、recorder）
+        ↓
+Workflow（AST、DSL、表达式、validator、planner）
+        ↓
+Capability（manifest、registry、driver chain、verify）
+        ↓
+Drivers（mock / cli / desktop / console / vision）
+        ↓
+Cadence GUI / 批处理工具
 ```
+
+关键约束：Engine 不认识具体软件；软件知识放在 `apps/`、capability manifest 和 driver 参数里。新增 capability、软件或 driver 都是加法。
+
+## Workflow DSL
+
+```text
+workflow pcb-review(version: 2, name: "PCB review and Gerber export") {
+  params { boards: file[.brd] required }
+  vars { OUT_ROOT: join(RUN_DIR, "out") }
+  defaults { timeout: 300s; on_error: stop }
+
+  foreach board in boards {
+    let out = join(OUT_ROOT, stem(board))
+
+    [open] call allegro.open(input: board) as app
+    [ready] wait app.ready(timeout: 180s)
+
+    [drc] call allegro.report.drc(input: board, out: join(out, "drc.txt")) as drc
+    [gerber] call allegro.export.gerber(input: board, out: out) as gerber
+    assert exists(drc.report), "DRC report missing"
+    assert exists(gerber.log), "Gerber did not run"
+
+    [close] call allegro.close(app: app)
+  }
+}
+```
+
+`workflow.json` 是权威格式；`workflow.cflow` 由 formatter 生成。CLI 编辑按节点 id 定位，修改后立即校验并输出 unified diff。
+
+## CLI 一览
+
+```text
+workflow list|cat|view|create|rename|delete|fmt|apply|validate|plan|test
+workflow step add|modify|move|delete|enable|disable
+workflow var set|delete|list
+run start|status|events|list|cancel
+capability list|view|health
+app list|view|probe
+session list
+artifact list|read
+doctor
+config list|get|set
+debug agent|windows|uia|screenshot
+```
+
+所有命令支持 `--json`。退出码：`0` 成功、`2` 用法错误、`10` 校验/断言失败、`20` 运行失败、`30` 环境不可用。
+
+## 真实 Cadence 运行
+
+1. 设置 Cadence 安装根目录：
+
+   ```powershell
+   $env:CADENCE_ROOT = "D:\software\Cadence\SPB_25.1"
+   ```
+
+2. 构建 Windows 代理（默认随主工程构建），确认 `ac-agent.exe` 与 `ac.exe` 在同一目录。
+
+3. 先看计划：
+
+   ```powershell
+   .\ac.exe workflow plan pcb-review --input D:\data\a.brd --explain-drivers
+   ```
+
+4. 执行：
+
+   ```powershell
+   .\ac.exe run start pcb-review --input D:\data\a.brd
+   ```
+
+当前构建中 `desktop` 驱动覆盖 `launch / capture / close / wait / menu / uia / type`；`cli` 驱动覆盖 Cadence 批处理工具；`console` 与 `vision` 是明确标记的占位扩展点（plan 中显示为 degraded/unavailable，会自动回退）。
+
+## 证据模型
+
+每次 run：
+
+```text
+runs/<run-id>/
+  plan.json       解析后的 capability、driver 候选与选中项
+  events.jsonl    业务事件
+  ui-trace.jsonl  每次 driver 尝试、耗时、置信度
+  session.json    应用会话快照
+  run.json        汇总、错误、产物
+  artifacts/      driver 产物（批处理工具输出可能位于工作目录）
+```
+
+## 文档
+
+- [架构](docs/ARCHITECTURE.md)
+- [CLI](docs/CLI.md)
+- [Workflow DSL](docs/WORKFLOW.md)
+- [Capability 契约](docs/CAPABILITIES.md)
+- [扩展指南](docs/EXTENDING.md)
+- [实现状态](docs/STATUS.md)

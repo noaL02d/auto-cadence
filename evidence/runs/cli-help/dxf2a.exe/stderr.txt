@@ -1,2 +1,0 @@
-Switch 'h' is invalid.
-Valid switches: [avugtpmfsFL]

@@ -1,0 +1,33 @@
+{
+  "id": "router",
+  "name": "Allegro PCB Router",
+  "processes": [
+    "specctra.exe"
+  ],
+  "versions": [
+    "25.1-*"
+  ],
+  "inputMode": "background",
+  "locales": [
+    "en-US",
+    "zh-CN"
+  ],
+  "executables": {
+    "specctra": "${CADENCE_ROOT}/tools/bin/32bit/specctra.exe",
+    "router": "${CADENCE_ROOT}/tools/bin/32bit/specctra.exe"
+  },
+  "channels": {
+    "skill": false,
+    "tcl": false,
+    "python": false
+  },
+  "windows": [
+    {
+      "id": "main",
+      "process": "specctra.exe",
+      "titleRegex": "Router|SPECCTRA|Cadence Product Choices",
+      "productDialog": "Cadence Product Choices",
+      "productStrategy": "highest"
+    }
+  ]
+}

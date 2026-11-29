@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://auto-cadence.local/schemas/locator.schema.json",
+  "title": "UI locator",
+  "type": "object",
+  "required": [
+    "id",
+    "app",
+    "strategy",
+    "match"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "app": {
+      "type": "string"
+    },
+    "screen": {
+      "type": "string"
+    },
+    "strategy": {
+      "enum": [
+        "uia",
+        "console",
+        "vision",
+        "keyboard"
+      ]
+    },
+    "match": {
+      "type": "object"
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "lastVerified": {
+      "type": "string"
+    }
+  }
+}

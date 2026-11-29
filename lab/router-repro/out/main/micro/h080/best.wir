@@ -1,8 +1,0 @@
-(wiring 
-# Wiring file created by Allegro PCB Router v25-1-0 made 2025/08/25 at 12:48:59
- (resolution mil 10)
-# Net N1 
- (wire (path L1 60  1000 4000 1000 5010 9000 5010
-     9000 4000))
-# Net N2 
-)

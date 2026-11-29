@@ -1,13 +1,26 @@
 # Build outputs
+build/
+out/
 bin/
 obj/
-__pycache__/
-*.pyc
+cmake-build-*/
+compile_commands.json
+
+# Runs and generated evidence
+runs/
+test-runs/
+.test-runs/
+*.log
 
 # OS / editor
 .DS_Store
 Thumbs.db
 *.user
+.vs/
+.vscode/
 
 # Cadence lock files
 *.lck
+
+# Local workspace config
+config.json

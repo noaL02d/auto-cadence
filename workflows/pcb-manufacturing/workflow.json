@@ -1,0 +1,552 @@
+{
+  "body": [
+    {
+      "body": [
+        {
+          "column": 5,
+          "kind": "let",
+          "line": 14,
+          "name": "out",
+          "value": {
+            "args": [
+              {
+                "value": {
+                  "column": 20,
+                  "line": 14,
+                  "name": "OUT_ROOT",
+                  "t": "var"
+                }
+              },
+              {
+                "value": {
+                  "args": [
+                    {
+                      "value": {
+                        "column": 35,
+                        "line": 14,
+                        "name": "board",
+                        "t": "var"
+                      }
+                    }
+                  ],
+                  "callee": {
+                    "column": 30,
+                    "line": 14,
+                    "name": "stem",
+                    "t": "var"
+                  },
+                  "t": "call"
+                }
+              }
+            ],
+            "callee": {
+              "column": 15,
+              "line": 14,
+              "name": "join",
+              "t": "var"
+            },
+            "t": "call"
+          }
+        },
+        {
+          "args": [
+            {
+              "name": "input",
+              "value": {
+                "column": 46,
+                "line": 16,
+                "name": "board",
+                "t": "var"
+              }
+            },
+            {
+              "name": "out",
+              "value": {
+                "column": 58,
+                "line": 16,
+                "name": "out",
+                "t": "var"
+              }
+            }
+          ],
+          "capability": "pcb.database.check",
+          "column": 15,
+          "id": "dbcheck",
+          "kind": "call",
+          "line": 16
+        },
+        {
+          "args": [
+            {
+              "name": "input",
+              "value": {
+                "column": 34,
+                "line": 17,
+                "name": "board",
+                "t": "var"
+              }
+            },
+            {
+              "name": "kind",
+              "value": {
+                "column": 47,
+                "line": 17,
+                "t": "string",
+                "v": "bom"
+              }
+            },
+            {
+              "name": "out",
+              "value": {
+                "args": [
+                  {
+                    "value": {
+                      "column": 64,
+                      "line": 17,
+                      "name": "out",
+                      "t": "var"
+                    }
+                  },
+                  {
+                    "value": {
+                      "column": 69,
+                      "line": 17,
+                      "t": "string",
+                      "v": "bom.txt"
+                    }
+                  }
+                ],
+                "callee": {
+                  "column": 59,
+                  "line": 17,
+                  "name": "join",
+                  "t": "var"
+                },
+                "t": "call"
+              }
+            }
+          ],
+          "as": "bom",
+          "capability": "pcb.report",
+          "column": 11,
+          "id": "bom",
+          "kind": "call",
+          "line": 17
+        },
+        {
+          "args": [
+            {
+              "name": "input",
+              "value": {
+                "column": 34,
+                "line": 18,
+                "name": "board",
+                "t": "var"
+              }
+            },
+            {
+              "name": "kind",
+              "value": {
+                "column": 47,
+                "line": 18,
+                "t": "string",
+                "v": "drc"
+              }
+            },
+            {
+              "name": "out",
+              "value": {
+                "args": [
+                  {
+                    "value": {
+                      "column": 64,
+                      "line": 18,
+                      "name": "out",
+                      "t": "var"
+                    }
+                  },
+                  {
+                    "value": {
+                      "column": 69,
+                      "line": 18,
+                      "t": "string",
+                      "v": "drc.txt"
+                    }
+                  }
+                ],
+                "callee": {
+                  "column": 59,
+                  "line": 18,
+                  "name": "join",
+                  "t": "var"
+                },
+                "t": "call"
+              }
+            }
+          ],
+          "as": "drc",
+          "capability": "pcb.report",
+          "column": 11,
+          "id": "drc",
+          "kind": "call",
+          "line": 18
+        },
+        {
+          "args": [
+            {
+              "name": "input",
+              "value": {
+                "column": 38,
+                "line": 19,
+                "name": "board",
+                "t": "var"
+              }
+            },
+            {
+              "name": "kind",
+              "value": {
+                "column": 51,
+                "line": 19,
+                "t": "string",
+                "v": "sum"
+              }
+            },
+            {
+              "name": "out",
+              "value": {
+                "args": [
+                  {
+                    "value": {
+                      "column": 68,
+                      "line": 19,
+                      "name": "out",
+                      "t": "var"
+                    }
+                  },
+                  {
+                    "value": {
+                      "column": 73,
+                      "line": 19,
+                      "t": "string",
+                      "v": "summary.txt"
+                    }
+                  }
+                ],
+                "callee": {
+                  "column": 63,
+                  "line": 19,
+                  "name": "join",
+                  "t": "var"
+                },
+                "t": "call"
+              }
+            }
+          ],
+          "as": "summary",
+          "capability": "pcb.report",
+          "column": 15,
+          "id": "summary",
+          "kind": "call",
+          "line": 19
+        },
+        {
+          "args": [
+            {
+              "name": "input",
+              "value": {
+                "column": 46,
+                "line": 20,
+                "name": "board",
+                "t": "var"
+              }
+            },
+            {
+              "name": "out",
+              "value": {
+                "column": 58,
+                "line": 20,
+                "name": "out",
+                "t": "var"
+              }
+            }
+          ],
+          "as": "artwork",
+          "capability": "pcb.export.artwork",
+          "column": 15,
+          "id": "artwork",
+          "kind": "call",
+          "line": 20
+        },
+        {
+          "args": [
+            {
+              "name": "input",
+              "value": {
+                "column": 42,
+                "line": 21,
+                "name": "board",
+                "t": "var"
+              }
+            },
+            {
+              "name": "out",
+              "value": {
+                "column": 54,
+                "line": 21,
+                "name": "out",
+                "t": "var"
+              }
+            }
+          ],
+          "capability": "pcb.export.drill",
+          "column": 13,
+          "id": "drill",
+          "kind": "call",
+          "line": 21
+        },
+        {
+          "args": [
+            {
+              "name": "input",
+              "value": {
+                "column": 46,
+                "line": 22,
+                "name": "board",
+                "t": "var"
+              }
+            },
+            {
+              "name": "out",
+              "value": {
+                "column": 58,
+                "line": 22,
+                "name": "out",
+                "t": "var"
+              }
+            }
+          ],
+          "as": "ipc",
+          "capability": "pcb.export.ipc2581",
+          "column": 15,
+          "id": "ipc2581",
+          "kind": "call",
+          "line": 22
+        },
+        {
+          "column": 5,
+          "condition": {
+            "args": [
+              {
+                "value": {
+                  "column": 23,
+                  "line": 24,
+                  "name": "report",
+                  "t": "field",
+                  "target": {
+                    "column": 19,
+                    "line": 24,
+                    "name": "bom",
+                    "t": "var"
+                  }
+                }
+              }
+            ],
+            "callee": {
+              "column": 12,
+              "line": 24,
+              "name": "exists",
+              "t": "var"
+            },
+            "t": "call"
+          },
+          "kind": "assert",
+          "line": 24,
+          "message": "BOM report missing"
+        },
+        {
+          "column": 5,
+          "condition": {
+            "args": [
+              {
+                "value": {
+                  "column": 23,
+                  "line": 25,
+                  "name": "report",
+                  "t": "field",
+                  "target": {
+                    "column": 19,
+                    "line": 25,
+                    "name": "drc",
+                    "t": "var"
+                  }
+                }
+              }
+            ],
+            "callee": {
+              "column": 12,
+              "line": 25,
+              "name": "exists",
+              "t": "var"
+            },
+            "t": "call"
+          },
+          "kind": "assert",
+          "line": 25,
+          "message": "DRC report missing"
+        },
+        {
+          "column": 5,
+          "condition": {
+            "args": [
+              {
+                "value": {
+                  "column": 27,
+                  "line": 26,
+                  "name": "report",
+                  "t": "field",
+                  "target": {
+                    "column": 19,
+                    "line": 26,
+                    "name": "summary",
+                    "t": "var"
+                  }
+                }
+              }
+            ],
+            "callee": {
+              "column": 12,
+              "line": 26,
+              "name": "exists",
+              "t": "var"
+            },
+            "t": "call"
+          },
+          "kind": "assert",
+          "line": 26,
+          "message": "Summary report missing"
+        },
+        {
+          "column": 5,
+          "condition": {
+            "args": [
+              {
+                "value": {
+                  "column": 27,
+                  "line": 27,
+                  "name": "log",
+                  "t": "field",
+                  "target": {
+                    "column": 19,
+                    "line": 27,
+                    "name": "artwork",
+                    "t": "var"
+                  }
+                }
+              }
+            ],
+            "callee": {
+              "column": 12,
+              "line": 27,
+              "name": "exists",
+              "t": "var"
+            },
+            "t": "call"
+          },
+          "kind": "assert",
+          "line": 27,
+          "message": "Artwork photoplot missing"
+        },
+        {
+          "column": 5,
+          "condition": {
+            "args": [
+              {
+                "value": {
+                  "column": 23,
+                  "line": 28,
+                  "name": "xml",
+                  "t": "field",
+                  "target": {
+                    "column": 19,
+                    "line": 28,
+                    "name": "ipc",
+                    "t": "var"
+                  }
+                }
+              }
+            ],
+            "callee": {
+              "column": 12,
+              "line": 28,
+              "name": "exists",
+              "t": "var"
+            },
+            "t": "call"
+          },
+          "kind": "assert",
+          "line": 28,
+          "message": "IPC-2581 export missing"
+        }
+      ],
+      "column": 3,
+      "in": {
+        "column": 20,
+        "line": 13,
+        "name": "boards",
+        "t": "var"
+      },
+      "kind": "foreach",
+      "line": 13,
+      "var": "board"
+    }
+  ],
+  "defaults": {
+    "onError": "stop",
+    "timeoutMs": 600000
+  },
+  "id": "pcb-manufacturing",
+  "name": "PCB manufacturing package",
+  "params": {
+    "boards": {
+      "column": 5,
+      "extensions": [
+        ".brd"
+      ],
+      "line": 3,
+      "required": true,
+      "type": "file"
+    }
+  },
+  "schemaVersion": "2.0",
+  "uid": "75284538c7d10cf08c0c12e24d1abaa1",
+  "vars": {
+    "OUT_ROOT": {
+      "args": [
+        {
+          "value": {
+            "column": 20,
+            "line": 6,
+            "name": "RUN_DIR",
+            "t": "var"
+          }
+        },
+        {
+          "value": {
+            "column": 29,
+            "line": 6,
+            "t": "string",
+            "v": "manufacturing"
+          }
+        }
+      ],
+      "callee": {
+        "column": 15,
+        "line": 6,
+        "name": "join",
+        "t": "var"
+      },
+      "t": "call"
+    }
+  },
+  "version": "2.0.0"
+}

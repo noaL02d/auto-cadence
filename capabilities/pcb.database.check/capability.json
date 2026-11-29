@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0",
+  "uid": "cap-pcb-dbcheck",
+  "id": "pcb.database.check",
+  "name": "PCB database check",
+  "version": "2.0.0",
+  "appliesTo": {
+    "app": "allegro",
+    "versions": [
+      "25.1-*"
+    ]
+  },
+  "params": {
+    "input": {
+      "type": "file",
+      "extensions": [
+        ".brd"
+      ],
+      "required": true
+    },
+    "out": {
+      "type": "directory",
+      "required": true
+    }
+  },
+  "outputs": {
+    "stdout": {
+      "type": "file",
+      "extensions": [
+        ".log"
+      ],
+      "required": true
+    }
+  },
+  "requires": [],
+  "drivers": [
+    {
+      "id": "cli",
+      "kind": "cli",
+      "priority": 10,
+      "action": "exec",
+      "with": {
+        "tool": "dbdoctor",
+        "args": [
+          "-check_only",
+          "-no_backup",
+          "{input}"
+        ],
+        "cwd": "{out}",
+        "stdout": "{out}/dbdoctor.log"
+      }
+    },
+    {
+      "id": "mock",
+      "kind": "mock",
+      "priority": 100
+    }
+  ],
+  "verify": [
+    "file_exists(outputs.stdout)"
+  ],
+  "evidence": [
+    "trace"
+  ]
+}

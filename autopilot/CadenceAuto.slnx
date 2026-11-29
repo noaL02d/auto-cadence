@@ -1,9 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/CadenceAuto.Cli/CadenceAuto.Cli.csproj" />
-    <Project Path="src/CadenceAuto.Core/CadenceAuto.Core.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/CadenceAuto.Core.Tests/CadenceAuto.Core.Tests.csproj" />
-  </Folder>
-</Solution>

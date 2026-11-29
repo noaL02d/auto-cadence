@@ -1,0 +1,20 @@
+workflow orcad-open-close(version: 2, name: "OrCAD X open, snapshot and close") {
+  params {
+    boards: file[.brd] required
+  }
+  vars {
+    OUT_ROOT: join(RUN_DIR, "out")
+  }
+  defaults {
+    timeout: 3m
+    on_error: stop
+  }
+
+  foreach board in boards {
+    let out = join(OUT_ROOT, stem(board))
+    [open] call orcad.open(input: board) as app
+    [ready] wait app.ready(timeout: 2m)
+    [snapshot] call orcad.snapshot(app: app, out: join(out, "orcad.png"))
+    [close] call orcad.close(app: app)
+  }
+}

@@ -1,0 +1,19 @@
+workflow router-autoroute(version: 2, name: "Router autoroute with acceptance checks") {
+  params {
+    designs: file[.dsn] required
+  }
+  vars {
+    OUT_ROOT: join(RUN_DIR, "router")
+  }
+  defaults {
+    timeout: 15m
+    on_error: stop
+  }
+
+  foreach design in designs {
+    let out = join(OUT_ROOT, stem(design))
+    [route] call cadence.router.autoroute(input: design, out: out, strategy: "router-autoroute") as routed
+    assert routed.completion >= 99.9, "routing did not complete"
+    assert routed.unconnected == 0, "unconnected nets remain"
+  }
+}

@@ -1,3 +1,0 @@
-Switch 'h' is invalid.
-Valid switches: [afmscdplxbev]
-ERROR(SPMHUT-39): Error retrieving the command line switches.

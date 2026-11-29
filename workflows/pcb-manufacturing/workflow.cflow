@@ -1,0 +1,28 @@
+workflow pcb-manufacturing(version: 2, name: "PCB manufacturing package") {
+  params {
+    boards: file[.brd] required
+  }
+  vars {
+    OUT_ROOT: join(RUN_DIR, "manufacturing")
+  }
+  defaults {
+    timeout: 10m
+    on_error: stop
+  }
+
+  foreach board in boards {
+    let out = join(OUT_ROOT, stem(board))
+    [dbcheck] call pcb.database.check(input: board, out: out)
+    [bom] call pcb.report(input: board, kind: "bom", out: join(out, "bom.txt")) as bom
+    [drc] call pcb.report(input: board, kind: "drc", out: join(out, "drc.txt")) as drc
+    [summary] call pcb.report(input: board, kind: "sum", out: join(out, "summary.txt")) as summary
+    [artwork] call pcb.export.artwork(input: board, out: out) as artwork
+    [drill] call pcb.export.drill(input: board, out: out)
+    [ipc2581] call pcb.export.ipc2581(input: board, out: out) as ipc
+    assert exists(bom.report), "BOM report missing"
+    assert exists(drc.report), "DRC report missing"
+    assert exists(summary.report), "Summary report missing"
+    assert exists(artwork.log), "Artwork photoplot missing"
+    assert exists(ipc.xml), "IPC-2581 export missing"
+  }
+}

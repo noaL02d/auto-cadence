@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0",
+  "uid": "cap-orcad-snapshot",
+  "id": "orcad.snapshot",
+  "name": "Snapshot OrCAD X",
+  "version": "2.0.0",
+  "appliesTo": {
+    "app": "orcad",
+    "versions": [
+      "25.1-*"
+    ]
+  },
+  "params": {
+    "app": {
+      "type": "session",
+      "required": true
+    },
+    "out": {
+      "type": "file",
+      "extensions": [
+        ".png"
+      ],
+      "required": true
+    }
+  },
+  "outputs": {
+    "image": {
+      "type": "file",
+      "extensions": [
+        ".png"
+      ],
+      "required": true
+    }
+  },
+  "requires": [],
+  "drivers": [
+    {
+      "id": "desktop",
+      "kind": "desktop",
+      "priority": 10,
+      "action": "capture",
+      "locator": "orcad/main"
+    },
+    {
+      "id": "mock",
+      "kind": "mock",
+      "priority": 100
+    }
+  ],
+  "verify": [
+    "file_exists(outputs.image)"
+  ],
+  "evidence": [
+    "screenshot:after"
+  ]
+}

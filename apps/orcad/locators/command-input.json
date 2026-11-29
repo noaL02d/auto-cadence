@@ -1,0 +1,19 @@
+{
+  "id": "orcad/command-input",
+  "app": "orcad",
+  "screen": "main",
+  "strategy": "uia",
+  "match": {
+    "controlType": "Edit",
+    "name": "Command|命令",
+    "editable": true
+  },
+  "variants": [
+    {
+      "locale": "zh-CN",
+      "name": "命令"
+    }
+  ],
+  "confidence": 0.6,
+  "lastVerified": "2026-11-29"
+}

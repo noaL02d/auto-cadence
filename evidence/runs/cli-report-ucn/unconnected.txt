@@ -1,7 +1,0 @@
-Unconnected Pin Pairs Report
-D:/work_space/Research/Junchi Yan/cadence/evidence/runs/cli-report-ucn/design.brd
-Tue Nov 24 13:02:20 2026
- 
-Total Unconnected Pin Pairs: 0
- 
-

@@ -1,0 +1,18 @@
+{
+  "id": "orcad/main",
+  "app": "orcad",
+  "screen": "main",
+  "strategy": "uia",
+  "match": {
+    "controlType": "Window",
+    "titleRegex": "OrCAD X|design"
+  },
+  "variants": [
+    {
+      "locale": "zh-CN",
+      "titleRegex": "OrCAD X|设计"
+    }
+  ],
+  "confidence": 0.8,
+  "lastVerified": "2026-11-29"
+}

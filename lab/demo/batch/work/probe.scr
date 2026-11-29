@@ -1,3 +1,0 @@
-skill load("D:/cdx_batch/probe.il")
-skill cdxBatchProbe("D:/cdx_batch/probe.txt")
-exit

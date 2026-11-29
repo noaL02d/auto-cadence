@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://auto-cadence.local/schemas/app.schema.json",
+  "title": "Application profile",
+  "type": "object",
+  "required": [
+    "id",
+    "processes",
+    "windows"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "processes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "versions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "locales": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "inputMode": {
+      "enum": [
+        "background",
+        "foreground",
+        "mixed"
+      ]
+    },
+    "executables": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "channels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "windows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "titleRegex"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "titleRegex": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "process": {
+            "type": "string"
+          },
+          "productDialog": {
+            "type": "string"
+          },
+          "productStrategy": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

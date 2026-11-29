@@ -1,8 +1,0 @@
-
-Starting DBDOCTOR for drawing D:/work_space/Research/Junchi Yan/cadence/evidence/runs/cli-dbdoctor-check/design.brd
-Checking db records
-    checking for orphans...
-    Checked 100 percent
-Run batch DRC to correctly regenerate DRC errs.
-
-Done dbdoctor

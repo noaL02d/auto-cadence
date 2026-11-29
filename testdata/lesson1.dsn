@@ -1,0 +1,13 @@
+(pcb lesson1
+  (units mil)
+  (resolution mil 10)
+  (structure
+    (layer F.Cu (type signal) (property index 0))
+    (layer B.Cu (type signal) (property index 1))
+    (boundary (path pcb 0 0 0 1000 0 1000 1000 0 1000 0 0)))
+  (placement
+    (component R1 (place R1 100 100 front 0))
+    (component R2 (place R2 300 100 front 0)))
+  (network
+    (net GND (pins R1-2 R2-2))
+    (net SIG (pins R1-1 R2-1))))

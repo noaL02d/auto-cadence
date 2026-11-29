@@ -1,0 +1,20 @@
+workflow orcad-open-design(version: 2, name: "OrCAD X open a design and capture it") {
+  params {
+    designs: file[.brd] required
+  }
+  vars {
+    OUT_ROOT: join(RUN_DIR, "designs")
+  }
+  defaults {
+    timeout: 4m
+    on_error: stop
+  }
+
+  foreach design in designs {
+    let out = join(OUT_ROOT, stem(design))
+    [open] call orcad.open(input: design) as app
+    [ready] wait app.ready(timeout: 3m)
+    [snapshot] call orcad.snapshot(app: app, out: join(out, "design.png"))
+    [close] call orcad.close(app: app)
+  }
+}

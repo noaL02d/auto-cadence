@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "1.0",
+  "uid": "cap-allegro-report-drc",
+  "id": "allegro.report.drc",
+  "name": "Allegro DRC report",
+  "version": "2.0.0",
+  "appliesTo": {
+    "app": "allegro",
+    "versions": [
+      "25.1-*"
+    ]
+  },
+  "params": {
+    "input": {
+      "type": "file",
+      "extensions": [
+        ".brd"
+      ],
+      "required": true
+    },
+    "out": {
+      "type": "file",
+      "extensions": [
+        ".txt"
+      ],
+      "required": true
+    }
+  },
+  "outputs": {
+    "report": {
+      "type": "file",
+      "extensions": [
+        ".txt"
+      ],
+      "required": true
+    }
+  },
+  "requires": [],
+  "drivers": [
+    {
+      "id": "cli",
+      "kind": "cli",
+      "priority": 10,
+      "action": "exec",
+      "with": {
+        "tool": "report",
+        "args": [
+          "-v",
+          "drc",
+          "{input}",
+          "{out}"
+        ],
+        "expect": [
+          "{out}"
+        ],
+        "report": "{out}"
+      }
+    },
+    {
+      "id": "mock",
+      "kind": "mock",
+      "priority": 100
+    }
+  ],
+  "verify": [
+    "file_exists(outputs.report)"
+  ],
+  "evidence": [
+    "trace"
+  ]
+}

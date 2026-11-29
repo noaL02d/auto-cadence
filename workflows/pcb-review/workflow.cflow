@@ -1,0 +1,24 @@
+workflow pcb-review(version: 2, name: "PCB review, DRC and Gerber export") {
+  params {
+    boards: file[.brd] required
+  }
+  vars {
+    OUT_ROOT: join(RUN_DIR, "out")
+  }
+  defaults {
+    timeout: 5m
+    on_error: stop
+  }
+
+  foreach board in boards {
+    let out = join(OUT_ROOT, stem(board))
+    [open] call allegro.open(input: board) as app
+    [ready] wait app.ready(timeout: 3m)
+    [drc] call allegro.report.drc(input: board, out: join(out, "drc.txt")) as drc
+    [gerber] call allegro.export.gerber(input: board, out: out) as gerber
+    [snapshot] call allegro.snapshot(app: app, out: join(out, "board.png"))
+    assert exists(drc.report), "DRC report was not produced"
+    assert exists(gerber.log), "Gerber photoplot did not run"
+    [close] call allegro.close(app: app)
+  }
+}

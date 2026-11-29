@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "1.0",
+  "id": "router-autoroute",
+  "name": "Router autoroute baseline",
+  "version": "2.0.0",
+  "unit": "mil",
+  "productChoice": "Allegro PCB Router",
+  "stages": [
+    {
+      "id": "setup",
+      "kind": "setup",
+      "params": {
+        "clearance": "7",
+        "width": "7",
+        "grid": "smart"
+      }
+    },
+    {
+      "id": "bus",
+      "kind": "bus",
+      "params": {
+        "mode": "diagonal"
+      }
+    },
+    {
+      "id": "fanout",
+      "kind": "fanout",
+      "params": {
+        "passes": "5"
+      }
+    },
+    {
+      "id": "route-primary",
+      "kind": "route",
+      "params": {
+        "passes": "25"
+      }
+    },
+    {
+      "id": "clean-primary",
+      "kind": "clean",
+      "params": {
+        "passes": "2"
+      }
+    },
+    {
+      "id": "route-final",
+      "kind": "route",
+      "params": {
+        "passes": "50",
+        "effort": "16"
+      }
+    },
+    {
+      "id": "clean-final",
+      "kind": "clean",
+      "params": {
+        "passes": "4"
+      }
+    },
+    {
+      "id": "output",
+      "kind": "output",
+      "params": {
+        "routes": "final.rte",
+        "status": "final.sts"
+      }
+    }
+  ]
+}

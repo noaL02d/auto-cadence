@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0",
+  "uid": "cap-desktop-capture",
+  "id": "desktop.capture",
+  "name": "Capture a desktop window",
+  "version": "2.0.0",
+  "appliesTo": {
+    "app": "allegro",
+    "versions": [
+      "25.1-*"
+    ]
+  },
+  "params": {
+    "window": {
+      "type": "string",
+      "default": "Cadence"
+    },
+    "out": {
+      "type": "file",
+      "extensions": [
+        ".png"
+      ],
+      "required": true
+    },
+    "source": {
+      "type": "string",
+      "default": "window"
+    }
+  },
+  "outputs": {
+    "image": {
+      "type": "file",
+      "extensions": [
+        ".png"
+      ],
+      "required": true
+    }
+  },
+  "requires": [],
+  "drivers": [
+    {
+      "id": "desktop",
+      "kind": "desktop",
+      "priority": 10,
+      "action": "capture",
+      "locator": "allegro/main",
+      "with": {
+        "window": "{window}"
+      }
+    },
+    {
+      "id": "mock",
+      "kind": "mock",
+      "priority": 100
+    }
+  ],
+  "verify": [
+    "file_exists(outputs.image)"
+  ],
+  "evidence": [
+    "screenshot:after"
+  ]
+}

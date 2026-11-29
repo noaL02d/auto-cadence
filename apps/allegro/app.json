@@ -1,0 +1,43 @@
+{
+  "id": "allegro",
+  "name": "Allegro PCB Editor",
+  "processes": [
+    "allegro.exe"
+  ],
+  "versions": [
+    "25.1-*"
+  ],
+  "inputMode": "background",
+  "locales": [
+    "en-US",
+    "zh-CN"
+  ],
+  "executables": {
+    "editor": "${CADENCE_ROOT}/tools/bin/allegro.exe",
+    "allegro": "${CADENCE_ROOT}/tools/bin/allegro.exe",
+    "report": "${CADENCE_ROOT}/tools/bin/report.exe",
+    "artwork": "${CADENCE_ROOT}/tools/bin/artwork.exe",
+    "nctape": "${CADENCE_ROOT}/tools/bin/nctape.exe",
+    "ipc2581": "${CADENCE_ROOT}/tools/bin/ipc2581_out.exe",
+    "dbdoctor": "${CADENCE_ROOT}/tools/bin/dbdoctor.exe",
+    "pdf": "${CADENCE_ROOT}/tools/bin/pdf_out.exe",
+    "idx": "${CADENCE_ROOT}/tools/bin/idx_out.exe",
+    "techfile": "${CADENCE_ROOT}/tools/bin/techfile.exe",
+    "brd2dml": "${CADENCE_ROOT}/tools/bin/brd2dml.exe",
+    "extracta": "${CADENCE_ROOT}/tools/bin/extracta.exe"
+  },
+  "channels": {
+    "skill": true,
+    "tcl": false,
+    "python": false
+  },
+  "windows": [
+    {
+      "id": "main",
+      "process": "allegro.exe",
+      "titleRegex": "Allegro|Cadence Product Choices",
+      "productDialog": "ALLEGRO Product Choices",
+      "productStrategy": "highest"
+    }
+  ]
+}

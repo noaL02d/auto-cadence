@@ -1,0 +1,231 @@
+{
+  "body": [
+    {
+      "body": [
+        {
+          "column": 5,
+          "kind": "let",
+          "line": 14,
+          "name": "out",
+          "value": {
+            "args": [
+              {
+                "value": {
+                  "column": 20,
+                  "line": 14,
+                  "name": "OUT_ROOT",
+                  "t": "var"
+                }
+              },
+              {
+                "value": {
+                  "args": [
+                    {
+                      "value": {
+                        "column": 35,
+                        "line": 14,
+                        "name": "board",
+                        "t": "var"
+                      }
+                    }
+                  ],
+                  "callee": {
+                    "column": 30,
+                    "line": 14,
+                    "name": "stem",
+                    "t": "var"
+                  },
+                  "t": "call"
+                }
+              }
+            ],
+            "callee": {
+              "column": 15,
+              "line": 14,
+              "name": "join",
+              "t": "var"
+            },
+            "t": "call"
+          }
+        },
+        {
+          "args": [
+            {
+              "name": "input",
+              "value": {
+                "column": 37,
+                "line": 15,
+                "name": "board",
+                "t": "var"
+              }
+            }
+          ],
+          "as": "app",
+          "capability": "allegro.open",
+          "column": 12,
+          "id": "open",
+          "kind": "call",
+          "line": 15
+        },
+        {
+          "column": 13,
+          "condition": {
+            "args": [
+              {
+                "name": "timeout",
+                "value": {
+                  "column": 37,
+                  "duration": true,
+                  "line": 16,
+                  "t": "number",
+                  "v": 120000
+                }
+              }
+            ],
+            "callee": {
+              "column": 22,
+              "line": 16,
+              "name": "ready",
+              "t": "field",
+              "target": {
+                "column": 18,
+                "line": 16,
+                "name": "app",
+                "t": "var"
+              }
+            },
+            "t": "call"
+          },
+          "id": "ready",
+          "kind": "wait",
+          "line": 16
+        },
+        {
+          "args": [
+            {
+              "name": "app",
+              "value": {
+                "column": 43,
+                "line": 17,
+                "name": "app",
+                "t": "var"
+              }
+            },
+            {
+              "name": "out",
+              "value": {
+                "args": [
+                  {
+                    "value": {
+                      "column": 58,
+                      "line": 17,
+                      "name": "out",
+                      "t": "var"
+                    }
+                  },
+                  {
+                    "value": {
+                      "column": 63,
+                      "line": 17,
+                      "t": "string",
+                      "v": "allegro.png"
+                    }
+                  }
+                ],
+                "callee": {
+                  "column": 53,
+                  "line": 17,
+                  "name": "join",
+                  "t": "var"
+                },
+                "t": "call"
+              }
+            }
+          ],
+          "capability": "allegro.snapshot",
+          "column": 16,
+          "id": "snapshot",
+          "kind": "call",
+          "line": 17
+        },
+        {
+          "args": [
+            {
+              "name": "app",
+              "value": {
+                "column": 37,
+                "line": 18,
+                "name": "app",
+                "t": "var"
+              }
+            }
+          ],
+          "capability": "allegro.close",
+          "column": 13,
+          "id": "close",
+          "kind": "call",
+          "line": 18
+        }
+      ],
+      "column": 3,
+      "in": {
+        "column": 20,
+        "line": 13,
+        "name": "boards",
+        "t": "var"
+      },
+      "kind": "foreach",
+      "line": 13,
+      "var": "board"
+    }
+  ],
+  "defaults": {
+    "onError": "stop",
+    "timeoutMs": 180000
+  },
+  "id": "allegro-open-close",
+  "name": "Allegro open, snapshot and close",
+  "params": {
+    "boards": {
+      "column": 5,
+      "extensions": [
+        ".brd"
+      ],
+      "line": 3,
+      "required": true,
+      "type": "file"
+    }
+  },
+  "schemaVersion": "2.0",
+  "uid": "a119b52ef6055951ee74ef6f7ed63de9",
+  "vars": {
+    "OUT_ROOT": {
+      "args": [
+        {
+          "value": {
+            "column": 20,
+            "line": 6,
+            "name": "RUN_DIR",
+            "t": "var"
+          }
+        },
+        {
+          "value": {
+            "column": 29,
+            "line": 6,
+            "t": "string",
+            "v": "out"
+          }
+        }
+      ],
+      "callee": {
+        "column": 15,
+        "line": 6,
+        "name": "join",
+        "t": "var"
+      },
+      "t": "call"
+    }
+  },
+  "version": "2.0.0"
+}

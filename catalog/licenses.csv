@@ -1,9 +1,0 @@
-﻿license_id,product,observed_choices,highest_or_representative,notes,source
-ALLEGRO,Allegro PCB Editor,5,Allegro Enterprise PCB Designer,历史 GUI 可签出；2026-11-24 端口未监听，打开设计 blocked,本机启动器/随装 batchhelp；以实际签出为准
-ORCADX,OrCAD X / Presto,3,OrCAD X Professional Plus,产品框可枚举；当前未继续打开主会话,本机启动器/随装 batchhelp；以实际签出为准
-APD,APD / SiP,4,Allegro X APD Expert,历史布局会话成功；2026-11-24 选择后无许可,本机启动器/随装 batchhelp；以实际签出为准
-ROUTER,Allegro PCB Router,24,Allegro PCB Router 256U L,按容量和选项区分；历史 6U 批处理成功,本机启动器/随装 batchhelp；以实际签出为准
-AURORA,Sigrity Aurora,2,Sigrity Aurora PCB Analysis Token (2),历史 13 工作流枚举；2026-11-24 选择后无许可,本机启动器/随装 batchhelp；以实际签出为准
-SYSTEMSI,SystemSI / Topology Workbench,12,Sigrity Enterprise / SystemSI Suite,产品框可枚举,本机启动器/随装 batchhelp；以实际签出为准
-SYSTEMPI,SystemPI,4,Advanced PI II,产品框可枚举,本机启动器/随装 batchhelp；以实际签出为准
-CAPTURE,Capture / Capture CIS,13（本机对话框）,OrCAD X Capture and CIS,产品选择框随许可变化,本机启动器/随装 batchhelp；以实际签出为准

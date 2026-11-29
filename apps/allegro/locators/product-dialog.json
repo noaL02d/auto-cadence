@@ -1,0 +1,14 @@
+{
+  "id": "allegro/product-dialog",
+  "app": "allegro",
+  "screen": "product-choice",
+  "strategy": "uia",
+  "match": {
+    "controlType": "Window",
+    "name": "ALLEGRO Product Choices",
+    "listAutomationId": "productsList",
+    "button": "OK|Select|确定|确认"
+  },
+  "confidence": 0.9,
+  "lastVerified": "2026-11-29"
+}

@@ -1,0 +1,103 @@
+{
+  "body": [
+    {
+      "args": [
+        {
+          "name": "window",
+          "value": {
+            "column": 42,
+            "line": 13,
+            "name": "title",
+            "t": "var"
+          }
+        },
+        {
+          "name": "out",
+          "value": {
+            "args": [
+              {
+                "value": {
+                  "column": 59,
+                  "line": 13,
+                  "name": "OUT",
+                  "t": "var"
+                }
+              },
+              {
+                "value": {
+                  "column": 64,
+                  "line": 13,
+                  "t": "string",
+                  "v": "window.png"
+                }
+              }
+            ],
+            "callee": {
+              "column": 54,
+              "line": 13,
+              "name": "join",
+              "t": "var"
+            },
+            "t": "call"
+          }
+        }
+      ],
+      "capability": "desktop.capture",
+      "column": 13,
+      "id": "capture",
+      "kind": "call",
+      "line": 13
+    }
+  ],
+  "defaults": {
+    "onError": "stop",
+    "timeoutMs": 60000
+  },
+  "id": "ui-window-capture",
+  "name": "Capture a Cadence window",
+  "params": {
+    "title": {
+      "column": 5,
+      "default": {
+        "column": 21,
+        "line": 3,
+        "t": "string",
+        "v": "Allegro|OrCAD|Cadence"
+      },
+      "line": 3,
+      "type": "string"
+    }
+  },
+  "schemaVersion": "2.0",
+  "uid": "d38d2e864984dcc1f216f14fc8c4af98",
+  "vars": {
+    "OUT": {
+      "args": [
+        {
+          "value": {
+            "column": 15,
+            "line": 6,
+            "name": "RUN_DIR",
+            "t": "var"
+          }
+        },
+        {
+          "value": {
+            "column": 24,
+            "line": 6,
+            "t": "string",
+            "v": "out"
+          }
+        }
+      ],
+      "callee": {
+        "column": 10,
+        "line": 6,
+        "name": "join",
+        "t": "var"
+      },
+      "t": "call"
+    }
+  },
+  "version": "2.0.0"
+}

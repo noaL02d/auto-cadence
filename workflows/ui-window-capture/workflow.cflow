@@ -1,0 +1,14 @@
+workflow ui-window-capture(version: 2, name: "Capture a Cadence window") {
+  params {
+    title: string = "Allegro|OrCAD|Cadence"
+  }
+  vars {
+    OUT: join(RUN_DIR, "out")
+  }
+  defaults {
+    timeout: 1m
+    on_error: stop
+  }
+
+  [capture] call desktop.capture(window: title, out: join(OUT, "window.png"))
+}

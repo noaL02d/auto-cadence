@@ -1,4 +1,0 @@
-
-Output file: D:/work_space/Research/Junchi Yan/cadence/evidence/runs/cli-pdf/design.pdf
-Design file: D:/work_space/Research/Junchi Yan/cadence/evidence/runs/cli-pdf/design.brd
-pdf_out complete.

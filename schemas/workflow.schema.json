@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://auto-cadence.local/schemas/workflow.schema.json",
+  "title": "auto-cadence workflow AST",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "body"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "2.0"
+    },
+    "uid": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "extensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "default": {
+            "$ref": "#/$defs/expr"
+          }
+        }
+      }
+    },
+    "vars": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/expr"
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "properties": {
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "onError": {
+          "enum": [
+            "stop",
+            "continue",
+            "pause"
+          ]
+        }
+      }
+    },
+    "body": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    }
+  },
+  "$defs": {
+    "expr": {
+      "type": "object",
+      "required": [
+        "t"
+      ],
+      "properties": {
+        "t": {
+          "enum": [
+            "null",
+            "bool",
+            "number",
+            "string",
+            "list",
+            "var",
+            "field",
+            "call",
+            "unary",
+            "binary"
+          ]
+        },
+        "v": {},
+        "name": {
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/expr"
+        },
+        "callee": {
+          "$ref": "#/$defs/expr"
+        },
+        "x": {
+          "$ref": "#/$defs/expr"
+        },
+        "l": {
+          "$ref": "#/$defs/expr"
+        },
+        "r": {
+          "$ref": "#/$defs/expr"
+        },
+        "op": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expr"
+          }
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "$ref": "#/$defs/expr"
+              }
+            }
+          }
+        },
+        "duration": {
+          "type": "boolean"
+        },
+        "line": {
+          "type": "integer"
+        },
+        "column": {
+          "type": "integer"
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "call",
+            "let",
+            "if",
+            "foreach",
+            "try",
+            "wait",
+            "assert",
+            "fail",
+            "emit"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "capability": {
+          "type": "string"
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "$ref": "#/$defs/expr"
+              }
+            }
+          }
+        },
+        "as": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "var": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/expr"
+        },
+        "condition": {
+          "$ref": "#/$defs/expr"
+        },
+        "in": {
+          "$ref": "#/$defs/expr"
+        },
+        "message": {},
+        "timeoutMs": {
+          "type": "integer"
+        },
+        "then": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        },
+        "else": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        },
+        "body": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        },
+        "onError": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        }
+      }
+    }
+  }
+}

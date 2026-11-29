@@ -1,0 +1,33 @@
+{
+  "id": "orcad",
+  "name": "OrCAD X",
+  "processes": [
+    "orcadx.exe"
+  ],
+  "versions": [
+    "25.1-*"
+  ],
+  "inputMode": "background",
+  "locales": [
+    "en-US",
+    "zh-CN"
+  ],
+  "executables": {
+    "editor": "${CADENCE_ROOT}/tools/bin/orcadx.exe",
+    "orcad": "${CADENCE_ROOT}/tools/bin/orcadx.exe"
+  },
+  "channels": {
+    "skill": false,
+    "tcl": true,
+    "python": false
+  },
+  "windows": [
+    {
+      "id": "main",
+      "process": "orcadx.exe",
+      "titleRegex": "OrCAD X|design|board_a",
+      "productDialog": "Cadence Product Choices",
+      "productStrategy": "highest"
+    }
+  ]
+}

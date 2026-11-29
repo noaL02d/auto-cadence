@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0",
+  "uid": "cap-allegro-open",
+  "id": "allegro.open",
+  "name": "Open Allegro PCB Editor",
+  "version": "2.0.0",
+  "appliesTo": {
+    "app": "allegro",
+    "versions": [
+      "25.1-*"
+    ]
+  },
+  "params": {
+    "input": {
+      "type": "file",
+      "extensions": [
+        ".brd"
+      ],
+      "required": true
+    },
+    "product": {
+      "type": "string",
+      "default": "highest"
+    },
+    "exe": {
+      "type": "path"
+    },
+    "waitTitle": {
+      "type": "string"
+    }
+  },
+  "outputs": {
+    "session": {
+      "type": "session",
+      "required": true
+    },
+    "window": {
+      "type": "map"
+    }
+  },
+  "requires": [],
+  "drivers": [
+    {
+      "id": "desktop",
+      "kind": "desktop",
+      "priority": 10,
+      "action": "launch",
+      "locator": "allegro/main",
+      "with": {
+        "productStrategy": "highest"
+      }
+    },
+    {
+      "id": "mock",
+      "kind": "mock",
+      "priority": 100
+    }
+  ],
+  "verify": [
+    "outputs.session != null"
+  ],
+  "evidence": [
+    "screenshot:after",
+    "ui-trace"
+  ]
+}

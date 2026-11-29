@@ -1,4 +1,0 @@
-
-1 warnings, 0 errors detected, 0 errors  fixed.
-Writing design to disk.
-'design_up.brd' saved to disk.

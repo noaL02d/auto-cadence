@@ -1,0 +1,12 @@
+{
+  "id": "allegro/main",
+  "app": "allegro",
+  "screen": "main",
+  "strategy": "uia",
+  "match": {
+    "controlType": "Window",
+    "titleRegex": "Allegro|Cadence"
+  },
+  "confidence": 0.8,
+  "lastVerified": "2026-11-29"
+}

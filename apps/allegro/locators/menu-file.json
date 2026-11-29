@@ -1,0 +1,19 @@
+{
+  "id": "allegro/menu/file",
+  "app": "allegro",
+  "screen": "main",
+  "strategy": "uia",
+  "match": {
+    "controlType": "MenuItem",
+    "name": "^File$",
+    "path": "MenuBar/MenuItem[File]"
+  },
+  "variants": [
+    {
+      "locale": "zh-CN",
+      "name": "^文件$"
+    }
+  ],
+  "confidence": 0.85,
+  "lastVerified": "2026-11-29"
+}

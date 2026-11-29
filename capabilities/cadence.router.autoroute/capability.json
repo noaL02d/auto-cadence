@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "1.0",
+  "uid": "cap-router-autoroute",
+  "id": "cadence.router.autoroute",
+  "name": "Allegro Router autoroute",
+  "version": "2.0.0",
+  "appliesTo": {
+    "app": "router",
+    "versions": [
+      "25.1-*"
+    ]
+  },
+  "params": {
+    "input": {
+      "type": "file",
+      "extensions": [
+        ".dsn"
+      ],
+      "required": true
+    },
+    "out": {
+      "type": "directory",
+      "required": true
+    },
+    "strategy": {
+      "type": "string",
+      "default": "router-autoroute"
+    }
+  },
+  "outputs": {
+    "route": {
+      "type": "file",
+      "extensions": [
+        ".rte"
+      ],
+      "required": true
+    },
+    "status": {
+      "type": "file",
+      "extensions": [
+        ".sts"
+      ],
+      "required": true
+    },
+    "completion": {
+      "type": "number"
+    },
+    "unconnected": {
+      "type": "number"
+    },
+    "vias": {
+      "type": "number"
+    },
+    "selectedProduct": {
+      "type": "string"
+    },
+    "warnings": {
+      "type": "list"
+    }
+  },
+  "requires": [],
+  "drivers": [
+    {
+      "id": "cli",
+      "kind": "cli",
+      "priority": 10,
+      "action": "exec"
+    },
+    {
+      "id": "mock",
+      "kind": "mock",
+      "priority": 100
+    }
+  ],
+  "verify": [
+    "file_exists(outputs.status)"
+  ],
+  "evidence": [
+    "trace"
+  ],
+  "mock": {
+    "completion": 100,
+    "unconnected": 0,
+    "vias": 123,
+    "selectedProduct": "Allegro PCB Router 256U L (mock)"
+  }
+}

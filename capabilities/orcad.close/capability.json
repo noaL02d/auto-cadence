@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0",
+  "uid": "cap-orcad-close",
+  "id": "orcad.close",
+  "name": "Close OrCAD X",
+  "version": "2.0.0",
+  "appliesTo": {
+    "app": "orcad",
+    "versions": [
+      "25.1-*"
+    ]
+  },
+  "params": {
+    "app": {
+      "type": "session",
+      "required": true
+    }
+  },
+  "outputs": {
+    "closed": {
+      "type": "bool"
+    }
+  },
+  "requires": [],
+  "drivers": [
+    {
+      "id": "desktop",
+      "kind": "desktop",
+      "priority": 10,
+      "action": "close",
+      "locator": "orcad/main"
+    },
+    {
+      "id": "mock",
+      "kind": "mock",
+      "priority": 100
+    }
+  ],
+  "verify": [],
+  "evidence": [
+    "ui-trace"
+  ]
+}

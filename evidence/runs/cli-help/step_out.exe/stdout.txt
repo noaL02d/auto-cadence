@@ -1,2 +1,0 @@
-
-Warning: The legacy STEP export is disabled. Use 3D/3DX Canvas Export.

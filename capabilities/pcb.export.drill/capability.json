@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0",
+  "uid": "cap-pcb-drill",
+  "id": "pcb.export.drill",
+  "name": "PCB Excellon drill",
+  "version": "2.0.0",
+  "appliesTo": {
+    "app": "allegro",
+    "versions": [
+      "25.1-*"
+    ]
+  },
+  "params": {
+    "input": {
+      "type": "file",
+      "extensions": [
+        ".brd"
+      ],
+      "required": true
+    },
+    "out": {
+      "type": "directory",
+      "required": true
+    }
+  },
+  "outputs": {
+    "log": {
+      "type": "file",
+      "extensions": [
+        ".log"
+      ],
+      "required": true
+    }
+  },
+  "requires": [],
+  "drivers": [
+    {
+      "id": "cli",
+      "kind": "cli",
+      "priority": 10,
+      "action": "exec",
+      "with": {
+        "tool": "nctape",
+        "args": [
+          "{input}"
+        ],
+        "cwd": "{out}",
+        "expect": [
+          "*.drl"
+        ],
+        "log": "{out}/ncdrill.log"
+      }
+    },
+    {
+      "id": "mock",
+      "kind": "mock",
+      "priority": 100
+    }
+  ],
+  "verify": [
+    "file_exists(outputs.log)"
+  ],
+  "evidence": [
+    "trace"
+  ]
+}

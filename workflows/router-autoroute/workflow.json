@@ -1,0 +1,210 @@
+{
+  "body": [
+    {
+      "body": [
+        {
+          "column": 5,
+          "kind": "let",
+          "line": 14,
+          "name": "out",
+          "value": {
+            "args": [
+              {
+                "value": {
+                  "column": 20,
+                  "line": 14,
+                  "name": "OUT_ROOT",
+                  "t": "var"
+                }
+              },
+              {
+                "value": {
+                  "args": [
+                    {
+                      "value": {
+                        "column": 35,
+                        "line": 14,
+                        "name": "design",
+                        "t": "var"
+                      }
+                    }
+                  ],
+                  "callee": {
+                    "column": 30,
+                    "line": 14,
+                    "name": "stem",
+                    "t": "var"
+                  },
+                  "t": "call"
+                }
+              }
+            ],
+            "callee": {
+              "column": 15,
+              "line": 14,
+              "name": "join",
+              "t": "var"
+            },
+            "t": "call"
+          }
+        },
+        {
+          "args": [
+            {
+              "name": "input",
+              "value": {
+                "column": 50,
+                "line": 15,
+                "name": "design",
+                "t": "var"
+              }
+            },
+            {
+              "name": "out",
+              "value": {
+                "column": 63,
+                "line": 15,
+                "name": "out",
+                "t": "var"
+              }
+            },
+            {
+              "name": "strategy",
+              "value": {
+                "column": 78,
+                "line": 15,
+                "t": "string",
+                "v": "router-autoroute"
+              }
+            }
+          ],
+          "as": "routed",
+          "capability": "cadence.router.autoroute",
+          "column": 13,
+          "id": "route",
+          "kind": "call",
+          "line": 15
+        },
+        {
+          "column": 5,
+          "condition": {
+            "column": 30,
+            "l": {
+              "column": 19,
+              "line": 16,
+              "name": "completion",
+              "t": "field",
+              "target": {
+                "column": 12,
+                "line": 16,
+                "name": "routed",
+                "t": "var"
+              }
+            },
+            "line": 16,
+            "op": ">=",
+            "r": {
+              "column": 33,
+              "line": 16,
+              "t": "number",
+              "v": 99.900000000000006
+            },
+            "t": "binary"
+          },
+          "kind": "assert",
+          "line": 16,
+          "message": "routing did not complete"
+        },
+        {
+          "column": 5,
+          "condition": {
+            "column": 31,
+            "l": {
+              "column": 19,
+              "line": 17,
+              "name": "unconnected",
+              "t": "field",
+              "target": {
+                "column": 12,
+                "line": 17,
+                "name": "routed",
+                "t": "var"
+              }
+            },
+            "line": 17,
+            "op": "==",
+            "r": {
+              "column": 34,
+              "line": 17,
+              "t": "number",
+              "v": 0
+            },
+            "t": "binary"
+          },
+          "kind": "assert",
+          "line": 17,
+          "message": "unconnected nets remain"
+        }
+      ],
+      "column": 3,
+      "in": {
+        "column": 21,
+        "line": 13,
+        "name": "designs",
+        "t": "var"
+      },
+      "kind": "foreach",
+      "line": 13,
+      "var": "design"
+    }
+  ],
+  "defaults": {
+    "onError": "stop",
+    "timeoutMs": 900000
+  },
+  "id": "router-autoroute",
+  "name": "Router autoroute with acceptance checks",
+  "params": {
+    "designs": {
+      "column": 5,
+      "extensions": [
+        ".dsn"
+      ],
+      "line": 3,
+      "required": true,
+      "type": "file"
+    }
+  },
+  "schemaVersion": "2.0",
+  "uid": "9e3c764bc452cf94e9fc6db3e43da249",
+  "vars": {
+    "OUT_ROOT": {
+      "args": [
+        {
+          "value": {
+            "column": 20,
+            "line": 6,
+            "name": "RUN_DIR",
+            "t": "var"
+          }
+        },
+        {
+          "value": {
+            "column": 29,
+            "line": 6,
+            "t": "string",
+            "v": "router"
+          }
+        }
+      ],
+      "callee": {
+        "column": 15,
+        "line": 6,
+        "name": "join",
+        "t": "var"
+      },
+      "t": "call"
+    }
+  },
+  "version": "2.0.0"
+}

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0",
+  "uid": "cap-pcb-ipc2581",
+  "id": "pcb.export.ipc2581",
+  "name": "PCB IPC-2581 export",
+  "version": "2.0.0",
+  "appliesTo": {
+    "app": "allegro",
+    "versions": [
+      "25.1-*"
+    ]
+  },
+  "params": {
+    "input": {
+      "type": "file",
+      "extensions": [
+        ".brd"
+      ],
+      "required": true
+    },
+    "out": {
+      "type": "directory",
+      "required": true
+    }
+  },
+  "outputs": {
+    "xml": {
+      "type": "file",
+      "extensions": [
+        ".xml"
+      ],
+      "required": true
+    }
+  },
+  "requires": [],
+  "drivers": [
+    {
+      "id": "cli",
+      "kind": "cli",
+      "priority": 10,
+      "action": "exec",
+      "with": {
+        "tool": "ipc2581",
+        "args": [
+          "-l",
+          "-b",
+          "-d",
+          "-n",
+          "-p",
+          "-k",
+          "-O",
+          "-I",
+          "-S",
+          "-o",
+          "{out}/design_ipc2581.xml",
+          "{input}"
+        ],
+        "cwd": "{out}",
+        "expect": [
+          "design_ipc2581.xml"
+        ],
+        "xml": "{out}/design_ipc2581.xml"
+      }
+    },
+    {
+      "id": "mock",
+      "kind": "mock",
+      "priority": 100
+    }
+  ],
+  "verify": [
+    "file_exists(outputs.xml)"
+  ],
+  "evidence": [
+    "trace"
+  ]
+}

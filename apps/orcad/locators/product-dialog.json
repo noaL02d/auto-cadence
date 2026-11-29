@@ -1,0 +1,20 @@
+{
+  "id": "orcad/product-dialog",
+  "app": "orcad",
+  "screen": "product-choice",
+  "strategy": "uia",
+  "match": {
+    "controlType": "Window",
+    "name": "Cadence Product Choices",
+    "listAutomationId": "productsList",
+    "button": "OK|Select|确定|确认"
+  },
+  "variants": [
+    {
+      "locale": "zh-CN",
+      "name": "Cadence 产品选择"
+    }
+  ],
+  "confidence": 0.9,
+  "lastVerified": "2026-11-29"
+}
