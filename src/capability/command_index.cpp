@@ -13,7 +13,7 @@ const std::set<std::string>& reserved_words() {
     static const std::set<std::string> words = {
         "file",   "workflow", "wf",        "run",  "session", "capability", "cap",
         "app",    "config",   "doctor",    "init", "completion", "debug",  "help",
-        "version", "mcp",     "artifact",  "shell"};
+        "version", "mcp",     "artifact",  "shell", "exec"};
     return words;
 }
 

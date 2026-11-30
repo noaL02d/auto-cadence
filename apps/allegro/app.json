@@ -36,7 +36,7 @@
       "id": "main",
       "process": "allegro.exe",
       "titleRegex": "Allegro|Cadence Product Choices",
-      "productDialog": "ALLEGRO Product Choices",
+      "productDialog": "Product Selection|Product Choices",
       "productStrategy": "highest"
     }
   ]

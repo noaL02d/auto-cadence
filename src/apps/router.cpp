@@ -164,12 +164,90 @@ fs::path resolve_strategy_path(const DriverRequest& request, const std::string& 
     return {};
 }
 
-std::string resolve_specctra(const DriverRequest& request) {
+bool looks_like_path(const std::string& value) {
+    return value.find('/') != std::string::npos || value.find('\\') != std::string::npos ||
+           (value.size() > 1 && value[1] == ':');
+}
+
+std::string join_candidates(const std::vector<std::string>& values) {
+    std::string out;
+    for (const auto& value : values) {
+        if (!out.empty()) out += ", ";
+        out += value;
+    }
+    return out;
+}
+
+// Resolves the specctra executable. Returns an empty string when an explicit
+// path is invalid. When nothing exists, `hint` records what was tried; the
+// resolved value may still be a bare name so the OS can search PATH.
+std::string resolve_specctra(const DriverRequest& request, std::string& hint) {
+    hint.clear();
+    std::vector<std::string> tried;
+    std::string unset_variable;
+
+    auto remember = [&](const std::string& value) {
+        std::string display = value;
+        if (value.find("${") == std::string::npos && looks_like_path(value)) {
+            display = util::path_to_utf8(util::u8path(value).make_preferred());
+        }
+        for (const auto& existing : tried) {
+#ifdef _WIN32
+            if (util::lower(existing) == util::lower(display)) return display;
+#else
+            if (existing == display) return display;
+#endif
+        }
+        tried.push_back(display);
+        return display;
+    };
+
+    auto consider = [&](const std::string& raw) -> std::string {
+        const std::string value = util::expand_env(raw);
+        if (value.find("${") != std::string::npos) {
+            if (unset_variable.empty()) unset_variable = raw;
+            remember(value);
+            return {};
+        }
+        const std::string display = remember(value);
+        if (!looks_like_path(display)) {
+            hint = "using bare name '" + display + "' (searching PATH)";
+            return display;
+        }
+        std::error_code ec;
+        if (fs::is_regular_file(util::u8path(display), ec)) return display;
+        return {};
+    };
+
     const std::string configured = request.args.get_string("exe");
-    if (!configured.empty()) return util::expand_env(configured);
+    if (!configured.empty()) {
+        const std::string exe = util::expand_env(configured);
+        if (exe.find("${") != std::string::npos) {
+            hint = "unresolved environment variable in specctra path: " + exe +
+                   " (set CADENCE_ROOT or pass an absolute exe)";
+            return {};
+        }
+        if (looks_like_path(exe)) {
+            const std::string display = remember(exe);
+            std::error_code ec;
+            if (!fs::is_regular_file(util::u8path(display), ec)) {
+                hint = "specctra not found at " + display;
+                return {};
+            }
+            return display;
+        }
+        hint = "using bare name '" + exe + "' (searching PATH)";
+        return exe;
+    }
+
     if (request.appProfile) {
-        if (const Json* value = request.appProfile->executables.find("specctra")) {
-            if (value->is_string()) return util::expand_env(value->as_string());
+        for (const char* key : {"specctra", "router"}) {
+            if (const Json* value = request.appProfile->executables.find(key)) {
+                if (value->is_string()) {
+                    if (std::string found = consider(value->as_string()); !found.empty())
+                        return found;
+                }
+            }
         }
         if (!request.appProfile->processes.empty()) {
             const std::string process = request.appProfile->processes.front();
@@ -178,22 +256,34 @@ std::string resolve_specctra(const DriverRequest& request) {
                 for (const fs::path& candidate :
                      {util::u8path(root) / "tools" / "bin" / "32bit" / process,
                       util::u8path(root) / "tools" / "bin" / process}) {
-                    std::error_code ec;
-                    if (fs::exists(candidate, ec)) return util::path_to_utf8(candidate);
+                    if (std::string found = consider(util::path_to_utf8(candidate));
+                        !found.empty())
+                        return found;
                 }
             }
         }
     }
+
     const std::string root = util::get_env("CADENCE_ROOT");
     if (!root.empty()) {
         for (const fs::path& candidate :
              {util::u8path(root) / "tools" / "bin" / "32bit" / "specctra.exe",
               util::u8path(root) / "tools" / "bin" / "specctra.exe"}) {
-            std::error_code ec;
-            if (fs::exists(candidate, ec)) return util::path_to_utf8(candidate);
+            if (std::string found = consider(util::path_to_utf8(candidate)); !found.empty())
+                return found;
         }
     }
-    return "specctra.exe";
+
+    if (!unset_variable.empty()) {
+        hint = "specctra path uses an unset environment variable: " + unset_variable +
+               " (set CADENCE_ROOT)";
+    } else if (root.empty()) {
+        hint = "CADENCE_ROOT is not set";
+    } else {
+        hint = "specctra not found under CADENCE_ROOT=" + root;
+    }
+    if (!tried.empty()) hint += "; tried: " + join_candidates(tried);
+    return "specctra.exe";  // last resort: let the OS search PATH
 }
 
 double find_double(const std::string& text, const std::string& pattern, double fallback) {
@@ -293,7 +383,12 @@ public:
         const fs::path do_path = workdir / "router.do";
         util::write_file(do_path, compiled.doText);
 
-        const std::string exe = resolve_specctra(request);
+        std::string specctra_hint;
+        const std::string exe = resolve_specctra(request, specctra_hint);
+        if (exe.empty()) {
+            result.error = Error{"router", "R027", specctra_hint};
+            return finish(false, result.error.message);
+        }
         std::vector<std::string> argv{exe, util::path_to_utf8(fs::absolute(util::u8path(input), ec)),
                                      "-do", "router.do", "-quit", "-s", "monitor.sts"};
 
@@ -302,20 +397,40 @@ public:
         options.timeoutMs = request.timeoutMs > 0 ? request.timeoutMs : 600000;
 
         std::thread product_thread;
+        std::string selected_product_from_ui;
+        std::string product_error;
         AgentClient agent;
         if (agent.available() && app) {
             if (const AppWindow* window = app->main_window()) {
                 if (!window->productDialog.empty()) {
-                    product_thread = std::thread([&agent, window] {
-                        Json args = Json::object();
-                        args["title"] = window->productDialog +
-                                        "|Router|SPECCTRA|Cadence Product Choices";
-                        args["highest"] = true;
-                        args["item"] = "Router";
-                        args["mode"] = "background";
-                        Error error;
-                        agent.call("select-product", args, 35000, &error);
-                    });
+                    const std::string pattern = window->productDialog;
+                    product_thread = std::thread(
+                        [&agent, &selected_product_from_ui, &product_error, pattern] {
+                            Json args = Json::object();
+                            args["title"] = pattern;
+                            args["highest"] = true;
+                            args["item"] = "Router";
+                            args["mode"] = "background";
+                            // specctra shows the product dialog one to three
+                            // seconds after launch; the agent waits for it.
+                            args["waitMs"] = 30000;
+                            Error error;
+                            const Json response =
+                                agent.call("select-product", args, 35000, &error);
+                            if (!error.code.empty()) {
+                                product_error = error.message;
+                                return;
+                            }
+                            for (const auto& item : response.elements()) {
+                                if (!item.is_object()) continue;
+                                const std::string name = item.get_string("name");
+                                if (!name.empty()) {
+                                    selected_product_from_ui = name;
+                                    return;
+                                }
+                            }
+                            product_error = "product dialog exposed no selectable item";
+                        });
                 }
             }
         }
@@ -336,7 +451,9 @@ public:
         outputs["workdir"] = out;
 
         if (!process.started) {
-            result.error = Error{"router", "R024", "cannot start specctra: " + process.error};
+            std::string message = "cannot start specctra: " + process.error;
+            if (!specctra_hint.empty()) message += " (" + specctra_hint + ")";
+            result.error = Error{"router", "R024", message};
             return finish(false, result.error.message);
         }
         if (process.timedOut) {
@@ -358,7 +475,8 @@ public:
         const double vias = find_double(status_text, R"(Total Vias\s*=\s*(\d+))", 0.0);
         const double ratio =
             find_double(status_text, R"(Ratio\s+Actual\s*/\s*Manhattan\s*=\s*([0-9.]+))", 0.0);
-        const std::string selected_product = find_selected_product(workdir);
+        std::string selected_product = find_selected_product(workdir);
+        if (selected_product.empty()) selected_product = selected_product_from_ui;
 
         outputs["status"] = util::path_to_utf8(status_path);
         outputs["route"] = util::path_to_utf8(workdir / compiled.routeFile);
@@ -370,7 +488,9 @@ public:
         Json warnings = Json::array();
         for (const auto& warning : compiled.warnings) warnings.push(Json(warning));
         if (selected_product.empty()) {
-            warnings.push(Json("product selection was not discovered in the .did file"));
+            std::string warning = "product selection was not confirmed";
+            if (!product_error.empty()) warning += ": " + product_error;
+            warnings.push(Json(warning));
         }
         outputs["warnings"] = warnings;
 

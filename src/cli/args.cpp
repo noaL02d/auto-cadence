@@ -9,7 +9,7 @@ bool boolean_option(const std::string& name) {
         "version",   "verbose",    "force",      "strict",          "all",
         "quiet",     "disabled",   "enabled",    "detached",        "allow-warnings",
         "raw",       "follow",     "hash",       "supported",       "no-packs",
-        "plan",      "dry-run",    "yes",        "active",
+        "plan",      "dry-run",    "yes",        "active",          "recursive",
     };
     return flags.find(name) != flags.end();
 }

@@ -8,6 +8,7 @@
 
 #include "ac/cli/cli.hpp"
 #include "ac/cli/output.hpp"
+#include "ac/cli/state.hpp"
 #include "ac/command_index.hpp"
 #include "ac/completion.hpp"
 #include "ac/facade.hpp"
@@ -19,9 +20,18 @@
 #endif
 
 namespace ac::cli {
-namespace {
 
-bool tokenize(const std::string& line, std::vector<std::string>& out, std::string& error) {
+namespace {
+#ifdef _WIN32
+// On Windows a backslash is a path separator, not an escape character.
+constexpr bool kBackslashEscapes = false;
+#else
+constexpr bool kBackslashEscapes = true;
+#endif
+}  // namespace
+
+bool tokenize_shell_line(const std::string& line, std::vector<std::string>& out,
+                         std::string& error) {
     std::string current;
     char quote = 0;
     for (std::size_t i = 0; i < line.size(); ++i) {
@@ -29,7 +39,7 @@ bool tokenize(const std::string& line, std::vector<std::string>& out, std::strin
         if (quote) {
             if (c == quote) {
                 quote = 0;
-            } else if (c == '\\' && quote == '"' && i + 1 < line.size()) {
+            } else if (kBackslashEscapes && c == '\\' && quote == '"' && i + 1 < line.size()) {
                 current.push_back(line[++i]);
             } else {
                 current.push_back(c);
@@ -40,7 +50,7 @@ bool tokenize(const std::string& line, std::vector<std::string>& out, std::strin
             quote = c;
             continue;
         }
-        if (c == '\\' && i + 1 < line.size()) {
+        if (kBackslashEscapes && c == '\\' && i + 1 < line.size()) {
             current.push_back(line[++i]);
             continue;
         }
@@ -61,6 +71,8 @@ bool tokenize(const std::string& line, std::vector<std::string>& out, std::strin
     return true;
 }
 
+namespace {
+
 bool run_subcommand(const std::string& word) {
     static const std::set<std::string> names = {"start",     "list",   "status", "events",
                                                 "cancel",   "resume", "artifacts", "artifact"};
@@ -70,9 +82,15 @@ bool run_subcommand(const std::string& word) {
 void print_shell_help() {
     print_line(bold("Interactive shell"));
     print_line("");
-    print_line("  " + cyan("open <workflow>") + "  enter a workflow context");
-    print_line("  " + cyan("back") + "               leave the workflow context");
-    print_line("  " + cyan("run") + "                run the current workflow");
+    print_line("  " + cyan("workflow open <id>") + "  enter a workflow session");
+    print_line("  " + cyan("workflow select <id>") + "  select without entering");
+    print_line("  " + cyan("close") + " / " + cyan("back") + "       leave the session (selection is kept)");
+    print_line("  " + cyan("file add <path|dir|glob>") + "  add input files (batch supported)");
+    print_line("  " + cyan("file add") + "                  paste or drag paths, one per line");
+    print_line("  " + cyan("file open [dir]") + "          open Explorer to pick files");
+    print_line("  " + cyan("file view") + " / " + cyan("file del") + " / " + cyan("file clear"));
+    print_line("  " + cyan("exec [workflow]") + "       run with selected files (current workflow if omitted)");
+    print_line("  " + cyan("run") + "                 run the current workflow with explicit --input");
     print_line("  " + cyan("validate|plan|fmt|cat|view|test|apply") +
                "  operate on the current workflow");
     print_line("  " + cyan("step|var ...") + "       edit the current workflow");
@@ -80,7 +98,7 @@ void print_shell_help() {
     print_line("  " + cyan("delete") + "             delete the current workflow (asks first)");
     print_line("  " + cyan("pwd|cd|clear|history|exit") + "  shell builtins");
     print_line("");
-    print_line(dim("Any other ac command works too: run, capability, app, doctor, ..."));
+    print_line(dim("Any other ac command works too: exec, run, capability, app, doctor, ..."));
 }
 
 void print_workflows(ApplicationFacade& facade, const std::string& current) {
@@ -124,14 +142,21 @@ std::vector<std::string> translate_shell_command(const std::string& workflow,
     return argv;
 }
 
-int run_shell(const std::filesystem::path& home) {
+int run_shell(const std::filesystem::path& home, const std::string& initial_workflow) {
     if (!tui::stdin_is_tty() || !tui::stdout_is_tty()) {
         print_stderr(red("usage:") + " `ac shell` needs an interactive terminal");
         return 2;
     }
 
     auto facade = std::make_unique<ApplicationFacade>(home);
-    std::string current_workflow;
+    CliState state = CliState::load(facade->workspace().home());
+    std::string selected = state.workflow;
+    bool session_active = !initial_workflow.empty();
+    if (session_active) {
+        selected = initial_workflow;
+        state.workflow = selected;
+        state.save(facade->workspace().home());
+    }
     CommandIndex index;
     index.build(facade->workspace().capabilities());
 
@@ -145,8 +170,8 @@ int run_shell(const std::filesystem::path& home) {
         print_line(yellow("warning:") + " " +
                    std::to_string(facade->workspace().load_errors().size()) + " load errors");
     }
-    print_line(dim("type 'help' for commands, 'open <workflow>' to enter a workflow, "
-                   "'exit' to leave"));
+    print_line(dim("type 'help' for commands; 'workflow open <id>' enters a workflow; "
+                   "'file add ...' selects inputs; 'exit' leaves"));
     print_line("");
 
     auto completer = [&](const std::string& line, std::size_t cursor) {
@@ -157,8 +182,9 @@ int run_shell(const std::filesystem::path& home) {
     };
 
     while (true) {
-        const std::string prompt =
-            current_workflow.empty() ? cyan(bold("ac")) + "> " : green(bold(current_workflow)) + "> ";
+        const std::string prompt = session_active
+                                       ? green(bold("workflow(" + selected + ")")) + "> "
+                                       : cyan(bold("ac")) + "> ";
         const tui::ReadResult result = editor.read_line(prompt, completer);
         if (result.status == tui::ReadStatus::Eof) break;
         if (result.status == tui::ReadStatus::Cancelled) continue;
@@ -168,7 +194,7 @@ int run_shell(const std::filesystem::path& home) {
 
         std::vector<std::string> argv;
         std::string error;
-        if (!tokenize(line, argv, error)) {
+        if (!tokenize_shell_line(line, argv, error)) {
             print_stderr(red("error:") + " " + error);
             continue;
         }
@@ -191,27 +217,63 @@ int run_shell(const std::filesystem::path& home) {
             }
             continue;
         }
-        if (first == "open" || first == "use") {
-            if (argv.size() < 2) {
-                print_line(bold("workflows"));
-                print_workflows(*facade, current_workflow);
-                continue;
-            }
-            const std::string id = argv[1];
+
+        auto enter_workflow = [&](const std::string& id) -> bool {
             if (!facade->workflows().exists(id)) {
                 print_stderr(red("error:") + " workflow not found: " + id);
+                return false;
+            }
+            selected = id;
+            state.workflow = id;
+            state.save(facade->workspace().home());
+            session_active = true;
+            print_line(dim("entered workflow " + id + " (type 'close' to leave)"));
+            return true;
+        };
+
+        if (first == "open" || first == "use" || (first == "workflow" && argv.size() > 1 &&
+                                                   argv[1] == "open")) {
+            std::size_t id_index = (first == "workflow") ? 2 : 1;
+            if (argv.size() <= id_index) {
+                if (selected.empty()) {
+                    print_line(bold("workflows"));
+                    print_workflows(*facade, selected);
+                } else {
+                    enter_workflow(selected);
+                }
                 continue;
             }
-            current_workflow = id;
-            print_line(dim("entered workflow " + id + " (type 'back' to leave)"));
+            enter_workflow(argv[id_index]);
             continue;
         }
-        if (first == "back" || first == "close") {
-            if (current_workflow.empty()) {
+        if (first == "workflow" && argv.size() > 1 && argv[1] == "select") {
+            if (argv.size() < 3) {
+                print_line(dim(selected.empty() ? "no workflow selected"
+                                                : "selected workflow=" + selected));
+                continue;
+            }
+            if (!facade->workflows().exists(argv[2])) {
+                print_stderr(red("error:") + " workflow not found: " + argv[2]);
+                continue;
+            }
+            selected = argv[2];
+            state.workflow = selected;
+            state.save(facade->workspace().home());
+            print_line(dim("selected workflow=" + selected));
+            continue;
+        }
+        if (first == "workflow" && argv.size() > 1 &&
+            (argv[1] == "close" || argv[1] == "deactivate")) {
+            session_active = false;
+            print_line(dim("left workflow " + selected));
+            continue;
+        }
+        if (first == "back" || first == "close" || first == "deactivate") {
+            if (!session_active) {
                 print_line(dim("not inside a workflow"));
             } else {
-                print_line(dim("left workflow " + current_workflow));
-                current_workflow.clear();
+                print_line(dim("left workflow " + selected));
+                session_active = false;
             }
             continue;
         }
@@ -239,30 +301,41 @@ int run_shell(const std::filesystem::path& home) {
             continue;
         }
 
-        std::vector<std::string> translated = translate_shell_command(current_workflow, argv);
-        bool deleting = !current_workflow.empty() && translated.size() >= 2 &&
-                        translated[1] == "delete";
+        std::vector<std::string> translated =
+            session_active ? translate_shell_command(selected, argv) : argv;
+        bool deleting = session_active && translated.size() >= 2 && translated[1] == "delete";
         if (deleting) {
-            if (!tui::confirm("delete workflow '" + current_workflow + "'?", false)) {
+            if (!tui::confirm("delete workflow '" + selected + "'?", false)) {
                 print_line(dim("cancelled"));
                 continue;
             }
             translated.push_back("--force");
         }
-        bool renaming = !current_workflow.empty() && translated.size() >= 4 &&
-                        translated[1] == "rename";
+        bool renaming = session_active && translated.size() >= 4 && translated[1] == "rename";
 
         std::vector<std::string> command = {"--home", util::path_to_utf8(home)};
         command.insert(command.end(), translated.begin(), translated.end());
         const int code = cli::run(command);
 
-        if (deleting && code == 0) current_workflow.clear();
+        if (deleting && code == 0) {
+            selected.clear();
+            state.workflow.clear();
+            state.save(facade->workspace().home());
+            session_active = false;
+        }
         if (renaming && code == 0) {
             const std::string candidate = translated[3];
-            if (facade->workflows().exists(candidate)) current_workflow = candidate;
+            if (facade->workflows().exists(candidate)) {
+                selected = candidate;
+                state.workflow = candidate;
+                state.save(facade->workspace().home());
+            }
         }
 
         facade = std::make_unique<ApplicationFacade>(home);
+        state = CliState::load(facade->workspace().home());
+        if (!state.workflow.empty()) selected = state.workflow;
+        if (selected.empty()) session_active = false;
         index.build(facade->workspace().capabilities());
     }
 

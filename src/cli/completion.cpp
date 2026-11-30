@@ -63,16 +63,19 @@ std::string kebab(const std::string& name) {
 }
 
 std::vector<std::string> core_commands() {
-    return {"file",     "workflow", "run",     "session", "capability", "app",
+    return {"file",     "workflow", "run",     "exec",    "session", "capability", "app",
             "config",   "doctor",   "init",    "completion", "shell", "debug",
             "help",     "version",  "mcp",     "open",    "back",      "exit", "quit"};
 }
 
 std::vector<std::string> subcommands(const std::string& command) {
-    if (command == "file") return {"inspect", "hash", "which", "list"};
+    if (command == "file") {
+        return {"view", "list", "add", "del", "rm", "clear", "open"};
+    }
     if (command == "workflow" || command == "wf") {
         return {"list", "cat", "view", "create", "rename", "delete", "fmt",
-                "apply", "validate", "plan", "test", "step", "var"};
+                "apply", "validate", "plan", "test", "step", "var", "open",
+                "select", "close"};
     }
     if (command == "run") {
         return {"start", "list", "status", "events", "cancel", "resume",
@@ -178,6 +181,11 @@ std::vector<std::string> CompletionEngine::candidates(const std::vector<std::str
         return out;
     }
 
+    if (first == "exec") {
+        for (const auto& workflow : facade_.workflows().list()) add(out, seen, workflow.id);
+        return out;
+    }
+
     if (first == "run") {
         if (words.size() == 1) {
             for (const auto& sub : subcommands("run")) add(out, seen, sub);
@@ -201,6 +209,11 @@ std::vector<std::string> CompletionEngine::candidates(const std::vector<std::str
             return out;
         }
         if (words[1] == "list") return out;
+        if (words[1] == "open" || words[1] == "select") {
+            for (const auto& workflow : facade_.workflows().list()) add(out, seen, workflow.id);
+            return out;
+        }
+        if (words[1] == "close") return out;
         if (words[1] == "step" || words[1] == "var") {
             for (const auto& workflow : facade_.workflows().list()) add(out, seen, workflow.id);
             return out;
@@ -239,6 +252,11 @@ std::vector<std::string> CompletionEngine::candidates(const std::vector<std::str
     if (first == "file") {
         if (words.size() == 1) {
             for (const auto& sub : subcommands("file")) add(out, seen, sub);
+            return out;
+        }
+        if (words[1] == "view" || words[1] == "list" || words[1] == "clear" ||
+            words[1] == "del" || words[1] == "delete" || words[1] == "rm" ||
+            words[1] == "remove") {
             return out;
         }
         return path_candidates(prefix);

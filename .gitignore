@@ -12,6 +12,7 @@ test-runs/
 .test-runs/
 *.log
 .ac_history
+.ac-state.json
 
 # OS / editor
 .DS_Store

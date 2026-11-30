@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <string>
+#include <vector>
 
 #include "ac/driver.hpp"
 #include "ac/expression.hpp"
@@ -19,6 +20,9 @@ namespace fs = std::filesystem;
 struct RunContext {
     std::string runId;
     Json params = Json::object();
+    // Selected files from the CLI file view; the workflow body runs once per
+    // entry with INPUT bound to it.
+    std::vector<std::string> inputs;
     fs::path runDir;
     fs::path artifactsDir;
     fs::path workflowDir;

@@ -7,6 +7,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+if(MINGW)
+    # Keep the produced executables self-contained (no MinGW runtime DLLs).
+    add_link_options(-static-libgcc -static-libstdc++)
+endif()
+
 option(AC_BUILD_TESTS "Build the portable test suite" ON)
 option(AC_BUILD_AGENT "Build the Windows Win32/UIA helper (ac-agent)" ON)
 
@@ -26,6 +31,7 @@ file(GLOB AC_CORE_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/cli/completion_commands.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/cli/output.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/cli/shell.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/cli/state.cpp"
 )
 
 add_library(ac_core STATIC ${AC_CORE_SOURCES})
@@ -35,12 +41,19 @@ target_compile_definitions(ac_core PUBLIC AC_VERSION="${PROJECT_VERSION}")
 if(MSVC)
     target_compile_options(ac_core PRIVATE /W4 /permissive- /utf-8 /EHsc)
     target_compile_definitions(ac_core PUBLIC UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+elseif(MINGW)
+    target_compile_options(ac_core PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_definitions(ac_core PUBLIC UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
 else()
     target_compile_options(ac_core PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
 add_executable(ac "${CMAKE_CURRENT_SOURCE_DIR}/src/cli/main.cpp")
 target_link_libraries(ac PRIVATE ac_core)
+if(MINGW)
+    # main.cpp defines wmain; MinGW needs -municode to select wmainCRTStartup.
+    target_link_options(ac PRIVATE -municode)
+endif()
 
 if(AC_BUILD_TESTS)
     enable_testing()
@@ -58,8 +71,8 @@ if(AC_BUILD_TESTS)
     add_test(NAME ac_router_help COMMAND ac router autoroute --help)
     set_tests_properties(ac_router_help PROPERTIES
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
-    add_test(NAME ac_file_hash COMMAND ac file hash testdata/board_a.brd)
-    set_tests_properties(ac_file_hash PROPERTIES
+    add_test(NAME ac_file_view COMMAND ac file view --json)
+    set_tests_properties(ac_file_view PROPERTIES
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endif()
 
@@ -78,6 +91,9 @@ if(WIN32 AND AC_BUILD_AGENT)
     )
     if(MSVC)
         target_compile_options(ac-agent PRIVATE /W4 /EHsc /utf-8)
+    elseif(MINGW)
+        target_compile_options(ac-agent PRIVATE -Wall -Wextra)
+        target_link_options(ac-agent PRIVATE -municode)
     endif()
 endif()
 

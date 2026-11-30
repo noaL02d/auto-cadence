@@ -14,14 +14,17 @@
 
 #include "ac/cli/cli.hpp"
 #include "ac/cli/output.hpp"
+#include "ac/cli/state.hpp"
 #include "ac/command_index.hpp"
 #include "ac/driver_chain.hpp"
 #include "ac/facade.hpp"
 #include "ac/file_tools.hpp"
 #include "ac/init_service.hpp"
 #include "ac/planner.hpp"
+#include "ac/process.hpp"
 #include "ac/run_service.hpp"
 #include "ac/sha256.hpp"
+#include "ac/tui.hpp"
 #include "ac/util.hpp"
 
 namespace ac::cli {
@@ -540,10 +543,24 @@ int run_capability_direct(ApplicationFacade& facade, const Capability& capabilit
 
 std::string core_usage(const std::string& command) {
     if (command == "file" || command == "files") {
-        return "ac file inspect|hash|which|list ...";
+        return "ac file [view]                  show selected input files\n"
+               "       add <path|dir|glob>...   add one or many files\n"
+               "       add --recursive <dir>    include subdirectories\n"
+               "       add                      paste or drag paths (one per line)\n"
+               "       del <index|path>...      remove entries\n"
+               "       clear                    empty the selection\n"
+               "       open [path]              open Explorer to pick files\n"
+               "\n"
+               "selected files are used by 'ac exec [workflow]'";
     }
     if (command == "workflow" || command == "wf") {
-        return "ac workflow list|cat|view|create|rename|delete|fmt|apply|validate|plan|test|step|var ...";
+        return "ac workflow list|cat|view|create|rename|delete|fmt|apply|validate|plan|test|step|var ...\n"
+               "ac workflow select <id>          remember the current workflow for 'ac exec'\n"
+               "ac workflow open [id]            enter an interactive workflow session\n"
+               "ac workflow close                leave the session (selection is kept)";
+    }
+    if (command == "exec") {
+        return "ac exec [workflow] [--workflow <id>] [--out <dir>] [--mock] [--json]";
     }
     if (command == "run") {
         return "ac run start <workflow> | list | status | events | cancel | artifacts | artifact ...";
@@ -617,146 +634,254 @@ bool print_command_help(ApplicationFacade& facade, const std::vector<std::string
 
 int file_command(ApplicationFacade& facade, const ParsedArgs& args,
                  const std::vector<std::string>& rest) {
-    if (rest.empty()) {
+    if (args.flag("help")) {
         print_core_help("file");
         return 0;
     }
-    const std::string sub = rest[0];
-    auto require_path = [&](std::size_t index, const std::string& label) {
-        if (index >= rest.size() || rest[index].empty()) usage_error("missing " + label);
-        return rest[index];
+    const std::string sub = rest.empty() ? "view" : rest[0];
+    const fs::path home = facade.workspace().home();
+    CliState state = CliState::load(home);
+    const auto extensions = supported_input_extensions(facade.workspace().capabilities());
+
+    auto same_path = [](const std::string& left, const std::string& right) {
+#ifdef _WIN32
+        return util::lower(left) == util::lower(right);
+#else
+        return left == right;
+#endif
+    };
+    auto append_unique = [&](const std::string& file) {
+        for (const auto& existing : state.files) {
+            if (same_path(existing, file)) return false;
+        }
+        state.files.push_back(file);
+        return true;
+    };
+    auto selection_json = [&](std::size_t added) {
+        Json out = Json::object();
+        out["added"] = static_cast<long long>(added);
+        out["selected"] = static_cast<long long>(state.files.size());
+        Json files = Json::array();
+        for (const auto& file : state.files) files.push(Json(file));
+        out["files"] = std::move(files);
+        return out;
     };
 
-    if (sub == "inspect") {
-        const std::string value = require_path(1, "path");
-        const fs::path path = util::u8path(value);
-        std::error_code ec;
-        if (!fs::exists(path, ec)) throw AcError("io", "F001", "file not found: " + value);
-        if (fs::is_directory(path, ec)) {
-            usage_error("file inspect expects a file; use 'ac file list " + value + "'");
-        }
-        const Json info = file_info_json(path, args.flag("hash"), facade.workspace().capabilities());
-        if (json_output()) {
-            print_json(envelope_ok(info));
+    if (sub == "view" || sub == "list") {
+        if (state.files.empty()) {
+            if (json_output()) {
+                print_json(envelope_ok(Json::array()));
+            } else {
+                print_line(dim("no input files selected"));
+                print_line("  " + cyan("ac file add <path|dir|glob>") +
+                           "  add one or many files");
+                print_line("  " + cyan("ac file add") +
+                           "                  paste or drag paths into the terminal");
+                print_line("  " + cyan("ac file open [dir]") +
+                           "           open Explorer to pick files");
+            }
             return 0;
         }
-        print_line("path:      " + info.get_string("path"));
-        print_line("exists:    yes");
-        print_line("kind:      " + info.get_string("kind"));
-        if (info.contains("size")) {
-            print_line("size:      " + human_size(static_cast<std::uintmax_t>(
-                                          info.get_number("size"))));
+        Json list = Json::array();
+        std::error_code ec;
+        for (std::size_t i = 0; i < state.files.size(); ++i) {
+            const auto& file = state.files[i];
+            const bool exists = fs::is_regular_file(util::u8path(file), ec);
+            const auto size = exists ? static_cast<long long>(fs::file_size(util::u8path(file), ec))
+                                     : 0;
+            list.push(Json::Object{{"index", static_cast<long long>(i + 1)},
+                                   {"path", file},
+                                   {"exists", exists},
+                                   {"size", size}});
         }
-        if (info.contains("modified")) print_line("modified:  " + info.get_string("modified"));
-        print_line("extension: " + info.get_string("extension"));
-        if (info.contains("sha256")) print_line("sha256:    " + info.get_string("sha256"));
-        const Json& accepted = info["acceptedBy"];
-        if (!accepted.elements().empty()) {
-            print_line("accepted by:");
-            for (const auto& entry : accepted.elements()) {
-                print_line("  " + entry.get_string("capability") + "  " +
-                           entry.get_string("param"));
-            }
+        if (json_output()) {
+            print_json(envelope_ok(list));
         } else {
-            print_line("accepted by: " + dim("(none)"));
+            for (const auto& item : list.elements()) {
+                const bool exists = item.get_bool("exists");
+                const auto bytes = static_cast<std::uintmax_t>(item.get_number("size"));
+                print_line(std::to_string(item.get_int("index")) + "  " +
+                           (exists ? green("ok     ") : red("missing")) + "  " +
+                           human_size(bytes) + "  " + item.get_string("path"));
+            }
+            print_line(dim(std::to_string(state.files.size()) +
+                           " file(s) selected; run 'ac exec <workflow>'"));
         }
         return 0;
     }
 
-    if (sub == "hash") {
-        const std::string value = require_path(1, "path");
-        std::error_code ec;
-        if (!fs::is_regular_file(util::u8path(value), ec)) {
-            throw AcError("io", "F001", "file not found: " + value);
+    if (sub == "add" || sub == "append") {
+        std::vector<std::string> inputs(rest.begin() + 1, rest.end());
+        if (inputs.empty()) {
+            const bool interactive = tui::stdin_is_tty();
+            if (interactive) {
+                print_line(dim("drag files into this terminal or paste paths, one per line."));
+                print_line(dim("press Enter on an empty line to finish."));
+            }
+            std::string line;
+            while (std::getline(std::cin, line)) {
+                line = util::trim(line);
+                if (line.empty()) {
+                    if (interactive) break;
+                    continue;
+                }
+                if (line.size() >= 2 && ((line.front() == '"' && line.back() == '"') ||
+                                         (line.front() == '\'' && line.back() == '\''))) {
+                    line = line.substr(1, line.size() - 2);
+                }
+                if (!line.empty()) inputs.push_back(line);
+            }
+            if (inputs.empty()) {
+                if (json_output()) print_json(envelope_ok(selection_json(0)));
+                else print_line(dim("nothing added"));
+                return 0;
+            }
         }
-        std::string error;
-        const std::string digest = Sha256::hash_file(util::u8path(value), &error);
-        if (!error.empty()) throw AcError("io", "F003", error);
+        std::vector<std::string> warnings;
+        const auto expanded =
+            expand_input_paths(inputs, extensions, warnings, args.flag("recursive"));
+        const std::size_t before = state.files.size();
+        for (const auto& file : expanded) append_unique(file);
+        const std::size_t added = state.files.size() - before;
+        state.save(home);
         if (json_output()) {
-            Json out = Json::object();
-            out["path"] = util::path_to_utf8(fs::weakly_canonical(util::u8path(value), ec));
-            out["sha256"] = digest;
-            out["size"] = static_cast<long long>(fs::file_size(util::u8path(value), ec));
+            Json out = selection_json(added);
+            Json warning_list = Json::array();
+            for (const auto& warning : warnings) warning_list.push(Json(warning));
+            out["warnings"] = std::move(warning_list);
             print_json(envelope_ok(std::move(out)));
         } else {
-            print_line(digest);
+            for (const auto& warning : warnings) print_stderr(yellow("warning:") + " " + warning);
+            print_line("added " + std::to_string(added) + " file(s); selected " +
+                       std::to_string(state.files.size()));
         }
         return 0;
     }
 
-    if (sub == "which") {
-        const std::string value = require_path(1, "path");
-        const std::string extension =
-            util::lower(util::path_to_utf8(util::u8path(value).extension()));
-        const auto refs = capabilities_accepting(facade.workspace().capabilities(), extension);
-        if (json_output()) {
-            Json out = Json::array();
-            for (const auto& ref : refs) {
-                out.push(Json::Object{{"capability", ref.capability}, {"param", ref.param}});
-            }
-            print_json(envelope_ok(std::move(out)));
-            return 0;
-        }
-        if (refs.empty()) {
-            print_line("no capability accepts " + (extension.empty() ? "this file" : extension));
-            return 0;
-        }
-        print_line(util::path_to_utf8(util::u8path(value).filename()) + " (" + extension +
-                   ") is accepted by:");
-        for (const auto& ref : refs) print_line("  " + ref.capability + "  " + ref.param);
-        return 0;
-    }
-
-    if (sub == "list") {
-        const std::string target = rest.size() > 1 ? rest[1] : ".";
-        const fs::path directory = util::u8path(target);
-        std::error_code ec;
-        if (!fs::is_directory(directory, ec)) {
-            throw AcError("io", "F002", "directory not found: " + target);
-        }
-        std::vector<std::string> extensions;
-        for (const auto& raw : args.all("ext")) {
-            for (const auto& part : util::split(raw, ',')) {
-                const std::string trimmed = util::lower(util::trim(part));
-                if (!trimmed.empty()) {
-                    extensions.push_back(trimmed.front() == '.' ? trimmed : "." + trimmed);
+    if (sub == "del" || sub == "delete" || sub == "rm" || sub == "remove") {
+        if (rest.size() < 2) usage_error("file del needs an index or path");
+        std::vector<bool> remove(state.files.size(), false);
+        std::vector<std::string> notes;
+        auto mark = [&](std::size_t index) {
+            if (index < remove.size() && !remove[index]) remove[index] = true;
+        };
+        for (std::size_t i = 1; i < rest.size(); ++i) {
+            const std::string& value = rest[i];
+            bool numeric = !value.empty();
+            for (unsigned char c : value) {
+                if (!std::isdigit(c)) {
+                    numeric = false;
+                    break;
                 }
             }
-        }
-        std::vector<fs::path> files;
-        for (const auto& entry : fs::directory_iterator(directory, ec)) {
-            if (!entry.is_regular_file(ec)) continue;
-            const std::string ext = util::lower(util::path_to_utf8(entry.path().extension()));
-            if (!extensions.empty() &&
-                std::find(extensions.begin(), extensions.end(), ext) == extensions.end()) {
+            if (numeric) {
+                const long long index = std::stoll(value);
+                if (index >= 1 && static_cast<std::size_t>(index) <= state.files.size()) {
+                    mark(static_cast<std::size_t>(index - 1));
+                } else {
+                    notes.push_back("no such index: " + value);
+                }
                 continue;
             }
-            if (args.flag("supported") &&
-                capabilities_accepting(facade.workspace().capabilities(), ext).empty()) {
+            std::error_code ec;
+            fs::path path = util::u8path(value);
+            if (path.is_relative()) path = fs::absolute(path, ec);
+            path = fs::weakly_canonical(path, ec);
+            const std::string target = util::path_to_utf8(path);
+            const std::string filename = util::path_to_utf8(util::u8path(value).filename());
+            std::vector<std::size_t> exact;
+            std::vector<std::size_t> by_name;
+            for (std::size_t j = 0; j < state.files.size(); ++j) {
+                const std::string& existing = state.files[j];
+                if (same_path(existing, target) || same_path(existing, value)) {
+                    exact.push_back(j);
+                } else if (!filename.empty() &&
+                           same_path(util::path_to_utf8(util::u8path(existing).filename()),
+                                     filename)) {
+                    by_name.push_back(j);
+                }
+            }
+            if (!exact.empty()) {
+                for (std::size_t j : exact) mark(j);
                 continue;
             }
-            files.push_back(entry.path());
+            if (by_name.size() == 1) {
+                mark(by_name.front());
+                continue;
+            }
+            if (by_name.size() > 1) {
+                std::string candidates;
+                for (std::size_t j : by_name) {
+                    candidates += "\n  " + std::to_string(j + 1) + "  " + state.files[j];
+                }
+                usage_error("'" + value + "' matches several files; delete by index:" + candidates);
+            }
+            notes.push_back("not in selection: " + value);
         }
-        std::sort(files.begin(), files.end());
+        const std::size_t before = state.files.size();
+        std::vector<std::string> kept;
+        for (std::size_t i = 0; i < state.files.size(); ++i) {
+            if (!remove[i]) kept.push_back(state.files[i]);
+        }
+        state.files = std::move(kept);
+        state.save(home);
         if (json_output()) {
-            Json out = Json::array();
-            for (const auto& file : files) {
-                const std::string ext = util::lower(util::path_to_utf8(file.extension()));
-                out.push(Json::Object{
-                    {"path", util::path_to_utf8(file)},
-                    {"size", static_cast<long long>(fs::file_size(file, ec))},
-                    {"extension", ext},
-                    {"supported",
-                     !capabilities_accepting(facade.workspace().capabilities(), ext).empty()}});
-            }
+            Json out = Json::Object{{"removed", static_cast<long long>(before - state.files.size())},
+                                    {"selected", static_cast<long long>(state.files.size())}};
+            Json warning_list = Json::array();
+            for (const auto& note : notes) warning_list.push(Json(note));
+            out["warnings"] = std::move(warning_list);
             print_json(envelope_ok(std::move(out)));
         } else {
-            for (const auto& file : files) print_line(util::path_to_utf8(file));
+            for (const auto& note : notes) print_stderr(yellow("warning:") + " " + note);
+            print_line("removed " + std::to_string(before - state.files.size()) +
+                       " file(s); selected " + std::to_string(state.files.size()));
         }
         return 0;
     }
 
-    usage_error("unknown file subcommand: " + sub);
+    if (sub == "clear") {
+        state.files.clear();
+        state.save(home);
+        if (json_output()) print_json(envelope_ok(Json::Object{{"selected", 0}}));
+        else print_line("file selection cleared");
+        return 0;
+    }
+
+    if (sub == "open" || sub == "explore" || sub == "reveal") {
+        std::error_code ec;
+        fs::path target;
+        if (rest.size() > 1) {
+            target = util::u8path(rest[1]);
+            if (target.is_relative()) target = fs::absolute(target, ec);
+        } else if (!state.files.empty()) {
+            target = util::u8path(state.files.back());
+        } else {
+            target = fs::current_path(ec);
+        }
+        target = fs::weakly_canonical(target, ec);
+        if (!fs::exists(target, ec)) {
+            throw AcError("io", "F001", "path not found: " + util::path_to_utf8(target));
+        }
+        const bool select = fs::is_regular_file(target, ec);
+        const std::string error = open_in_file_manager(target, select);
+        if (!error.empty()) {
+            throw AcError("environment", "F004", "cannot open Explorer: " + error);
+        }
+        const std::string shown =
+            util::path_to_utf8(select ? target.parent_path() : target);
+        if (json_output()) {
+            print_json(envelope_ok(Json::Object{{"opened", shown}, {"selected", select}}));
+        } else {
+            print_line("opened Explorer at " + shown);
+            print_line(dim("pick files there, then drag them into this terminal or run: "
+                           "ac file add <paths>"));
+        }
+        return 0;
+    }
+
+    usage_error("unknown file subcommand: " + sub +
+                "\nuse 'ac file view|add|del|clear|open'");
 }
 
 int init_command(const ParsedArgs& args, const std::vector<std::string>& rest) {

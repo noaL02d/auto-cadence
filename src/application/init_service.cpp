@@ -119,7 +119,7 @@ Json init_workspace(const std::filesystem::path& directory, bool force,
     const auto gitignore = home / ".gitignore";
     if (!std::filesystem::exists(gitignore, ec) || force) {
         util::atomic_write(gitignore,
-                           "runs/\n.test-runs/\nbuild/\nconfig.json\n.ac_history\n*.log\n");
+                           "runs/\n.test-runs/\nbuild/\nconfig.json\n.ac_history\n.ac-state.json\n*.log\n");
         created.push(Json(".gitignore"));
     }
 

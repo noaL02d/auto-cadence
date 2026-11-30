@@ -15,8 +15,10 @@
 #include <string>
 #include <vector>
 
+#ifdef _MSC_VER
 #pragma comment(lib, "gdiplus.lib")
 #pragma comment(lib, "uiautomationcore.lib")
+#endif
 
 using namespace Gdiplus;
 
@@ -27,14 +29,6 @@ std::string Utf8(const std::wstring& s) {
     int n = WideCharToMultiByte(CP_UTF8, 0, s.c_str(), (int)s.size(), nullptr, 0, nullptr, nullptr);
     std::string out(n, '\0');
     WideCharToMultiByte(CP_UTF8, 0, s.c_str(), (int)s.size(), out.data(), n, nullptr, nullptr);
-    return out;
-}
-
-std::wstring Wide(const std::string& s) {
-    if (s.empty()) return {};
-    int n = MultiByteToWideChar(CP_UTF8, 0, s.c_str(), (int)s.size(), nullptr, 0);
-    std::wstring out(n, L'\0');
-    MultiByteToWideChar(CP_UTF8, 0, s.c_str(), (int)s.size(), out.data(), n);
     return out;
 }
 
@@ -100,12 +94,6 @@ std::wstring ArgValue(const std::vector<std::wstring>& args, const std::wstring&
 long long ArgLong(const std::vector<std::wstring>& args, const std::wstring& name, long long fallback = 0) {
     auto v = ArgValue(args, name);
     return v.empty() ? fallback : _wtoi64(v.c_str());
-}
-
-bool IsMatch(const std::wstring& text, const std::wstring& pattern) {
-    if (pattern.empty()) return true;
-    try { return std::regex_search(text, std::wregex(pattern, std::regex::icase)); }
-    catch (...) { return text.find(pattern) != std::wstring::npos; }
 }
 
 struct WindowRow {
@@ -630,7 +618,8 @@ bool SelectElement(IUIAutomationElement* e, HWND owner, bool foreground, int ite
     return IsSelected(e);
 }
 
-bool SelectMfcProduct(HWND hwnd, const std::wstring& itemText, bool highest) {
+bool SelectMfcProduct(HWND hwnd, const std::wstring& itemText, bool highest,
+                      std::wstring* selectedName = nullptr) {
     HWND list = nullptr;
     EnumChildWindows(hwnd, [](HWND h, LPARAM lp) -> BOOL {
         wchar_t cls[128]{};
@@ -640,6 +629,7 @@ bool SelectMfcProduct(HWND hwnd, const std::wstring& itemText, bool highest) {
     }, reinterpret_cast<LPARAM>(&list));
     if (!list) return false;
     LRESULT idx = -1;
+    std::wstring chosen;
     if (highest) {
         int bestScore = -1;
         int count = (int)SendMessageW(list, LB_GETCOUNT, 0, 0);
@@ -651,11 +641,19 @@ bool SelectMfcProduct(HWND hwnd, const std::wstring& itemText, bool highest) {
             item.resize(wcslen(item.c_str()));
             if (!itemText.empty() && !RegexMatch(item, itemText)) continue;
             int score = ProductScore(item);
-            if (score > bestScore) { bestScore = score; idx = i; }
+            if (score > bestScore) { bestScore = score; idx = i; chosen = item; }
         }
     } else {
         idx = SendMessageW(list, LB_FINDSTRINGEXACT, (WPARAM)-1, (LPARAM)itemText.c_str());
         if (idx < 0) idx = SendMessageW(list, LB_FINDSTRING, (WPARAM)-1, (LPARAM)itemText.c_str());
+        if (idx >= 0) {
+            int len = (int)SendMessageW(list, LB_GETTEXTLEN, (WPARAM)idx, 0);
+            if (len > 0) {
+                chosen.resize(len + 1, L'\0');
+                SendMessageW(list, LB_GETTEXT, (WPARAM)idx, (LPARAM)chosen.data());
+                chosen.resize(wcslen(chosen.c_str()));
+            }
+        }
     }
     if (idx < 0) return false;
     SendMessageW(list, LB_SETCURSEL, (WPARAM)idx, 0);
@@ -672,6 +670,7 @@ bool SelectMfcProduct(HWND hwnd, const std::wstring& itemText, bool highest) {
         return TRUE;
     }, reinterpret_cast<LPARAM>(&button));
     if (button) SendMessageW(button, BM_CLICK, 0, 0);
+    if (selectedName) *selectedName = chosen;
     return true;
 }
 
@@ -706,7 +705,8 @@ std::wstring QuoteArg(const std::wstring& arg) {
     return out;
 }
 
-bool SelectProductOnWindow(HWND hwnd, const std::wstring& itemText, bool highest, bool foreground) {
+bool SelectProductOnWindow(HWND hwnd, const std::wstring& itemText, bool highest, bool foreground,
+                           std::wstring* selectedName = nullptr) {
     if (!hwnd) return false;
     bool ok = false;
     auto items = DumpUia(hwnd);
@@ -736,8 +736,9 @@ bool SelectProductOnWindow(HWND hwnd, const std::wstring& itemText, bool highest
             ++ordinal;
         }
         ok = SelectElement(target->element, hwnd, foreground, targetOrdinal);
+        if (ok && selectedName) *selectedName = target->name;
     }
-    if (!ok) ok = SelectMfcProduct(hwnd, itemText, highest);
+    if (!ok) ok = SelectMfcProduct(hwnd, itemText, highest, selectedName);
     if (ok) {
         Sleep(250);
         auto buttons = DumpUia(hwnd);
@@ -1022,63 +1023,52 @@ int wmain(int argc, wchar_t** argv) {
             else PrintUiaJson({*target});
             for (auto& e : items) e.element->Release();
         } else if (cmd == L"select-product") {
-            auto hwnd = (HWND)(intptr_t)ArgLong(args, L"--hwnd");
+            HWND hwnd = (HWND)(intptr_t)ArgLong(args, L"--hwnd");
             auto itemText = ArgValue(args, L"--item");
             auto mode = ArgValue(args, L"--mode", L"background");
             auto highest = ArgValue(args, L"--highest", L"false") == L"true";
-            if (!hwnd) {
-                auto title = ArgValue(args, L"--title", L"Product|产品");
-                for (auto& row : rows) {
-                    if (RegexMatch(row.title, title) && row.visible) { hwnd = row.hwnd; break; }
-                }
-            }
-            if (!hwnd) { std::cerr << "product window not found"; code = 2; }
-            else {
-                bool ok = false;
-                auto items = DumpUia(hwnd);
-                UiaItem* target = nullptr;
-                if (highest) {
-                    int best = -1;
-                    for (auto& x : items) {
-                        if (x.type != L"ListItem") continue;
-                        if (!itemText.empty() && !RegexMatch(x.name, itemText)) continue;
-                        int score = ProductScore(x.name);
-                        if (score > best) { best = score; target = &x; }
-                    }
-                } else {
-                    for (auto& x : items) {
-                        if (x.type == L"ListItem" && (RegexMatch(x.name, itemText) || x.name == itemText)) { target = &x; break; }
-                    }
-                }
-                if (target) {
-                    int ordinal = 0;
-                    int targetOrdinal = -1;
-                    for (auto& x : items) {
-                        if (x.type != L"ListItem") continue;
-                        if (&x == target) targetOrdinal = ordinal;
-                        ++ordinal;
-                    }
-                    ok = SelectElement(target->element, hwnd, mode == L"foreground", targetOrdinal);
-                }
-                if (!ok) ok = SelectMfcProduct(hwnd, itemText, highest);
-                if (ok) {
-                    Sleep(250);
-                    auto buttons = DumpUia(hwnd);
-                    UiaItem* okButton = nullptr;
-                    for (auto& x : buttons) {
-                        if (x.type == L"Button" && x.enabled &&
-                            (RegexMatch(x.name, L"^(OK|Select|确定|确认)$") || RegexMatch(x.name, L"OK|Select|确定|确认"))) {
-                            okButton = &x; break;
+            auto title = ArgValue(args, L"--title", L"Product Selection|Product Choices|产品");
+            auto pid = ArgLong(args, L"--pid", 0);
+            auto waitMs = ArgLong(args, L"--wait-ms", 0);
+            const ULONGLONG deadline =
+                GetTickCount64() + (ULONGLONG)(waitMs > 0 ? waitMs : 0);
+            bool ok = false;
+            std::wstring selectedName;
+            do {
+                HWND target = hwnd;
+                if (!target) {
+                    auto windows = EnumTopWindows();
+                    WindowRow* best = nullptr;
+                    bool bestIsDialog = false;
+                    for (auto& row : windows) {
+                        if (!row.visible) continue;
+                        if (pid > 0 && (long long)row.pid != pid) continue;
+                        if (!RegexMatch(row.title, title)) continue;
+                        const bool dialog =
+                            _wcsicmp(row.cls.c_str(), L"#32770") == 0 ||
+                            RegexMatch(row.title, L"product (selection|choice)s?|产品选择");
+                        if (!best || (dialog && !bestIsDialog)) {
+                            best = &row;
+                            bestIsDialog = dialog;
                         }
                     }
-                    if (okButton) {
-                        if (!InvokeElement(okButton->element)) ClickUiaElement(okButton->element, hwnd, mode == L"foreground");
-                    }
-                    for (auto& e : buttons) e.element->Release();
+                    if (best) target = best->hwnd;
                 }
-                if (!ok) { code = 2; std::cerr << "product item not found"; }
-                else PrintUiaJson(target ? std::vector<UiaItem>{*target} : std::vector<UiaItem>{});
-                for (auto& e : items) e.element->Release();
+                if (target) {
+                    ok = SelectProductOnWindow(target, itemText, highest,
+                                               mode == L"foreground", &selectedName);
+                }
+                if (ok) break;
+                if (waitMs <= 0 || GetTickCount64() >= deadline) break;
+                Sleep(200);
+            } while (true);
+            if (!ok) {
+                code = 2;
+                std::cerr << "product item not found";
+            } else {
+                UiaItem picked{};
+                picked.name = selectedName;
+                PrintUiaJson(std::vector<UiaItem>{picked});
             }
         } else if (cmd == L"probe") {
             DWORD session = 0;
@@ -1117,14 +1107,16 @@ int wmain(int argc, wchar_t** argv) {
                     while (GetTickCount64() < deadline) {
                         if (WaitForSingleObject(pi.hProcess, 0) == WAIT_OBJECT_0) { exited = true; break; }
                         auto current = EnumTopWindows();
+                        bool product_dialog_visible = false;
                         if (!productDialog.empty() && !selected) {
                             for (auto& r : current) {
                                 if (!r.visible) continue;
                                 if (!RegexMatch(r.title, productDialog)) continue;
+                                product_dialog_visible = true;
                                 bool highest = _wcsicmp(strategy.c_str(), L"highest") == 0;
-                                SelectProductOnWindow(r.hwnd, highest ? L"" : strategy, highest, false);
-                                selected = true;
-                                break;
+                                selected = SelectProductOnWindow(
+                                    r.hwnd, highest ? L"" : strategy, highest, false);
+                                if (selected) { product_dialog_visible = false; break; }
                             }
                         }
                         for (auto& r : current) {
@@ -1135,7 +1127,7 @@ int wmain(int argc, wchar_t** argv) {
                             mainRow = r;
                             break;
                         }
-                        if (mainHwnd) break;
+                        if (mainHwnd && (selected || !product_dialog_visible)) break;
                         Sleep(250);
                     }
                     if (mainHwnd) {

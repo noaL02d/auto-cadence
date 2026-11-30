@@ -15,6 +15,7 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+#include <shellapi.h>
 #else
 #include <cerrno>
 #include <fcntl.h>
@@ -47,6 +48,21 @@ std::string utf8(const std::wstring& text) {
     WideCharToMultiByte(CP_UTF8, 0, text.c_str(), static_cast<int>(text.size()), out.data(), size,
                         nullptr, nullptr);
     return out;
+}
+
+std::string system_message(DWORD code) {
+    wchar_t* buffer = nullptr;
+    const DWORD size = FormatMessageW(
+        FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
+            FORMAT_MESSAGE_IGNORE_INSERTS,
+        nullptr, code, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
+        reinterpret_cast<LPWSTR>(&buffer), 0, nullptr);
+    std::string text;
+    if (size != 0 && buffer != nullptr) {
+        text = util::trim(utf8(std::wstring(buffer, size)));
+        LocalFree(buffer);
+    }
+    return text;
 }
 
 std::wstring quote_arg(const std::wstring& arg) {
@@ -138,7 +154,11 @@ ProcessResult run_process_win(const std::vector<std::string>& argv, const Proces
     CloseHandle(errWrite);
 
     if (!created) {
-        result.error = "CreateProcess failed (" + std::to_string(GetLastError()) + ")";
+        const DWORD code = GetLastError();
+        std::string detail = system_message(code);
+        if (detail.empty()) detail = "unknown error";
+        result.error = "CreateProcess failed (" + std::to_string(code) + "): " + detail + " [" +
+                       utf8(command_line) + "]";
         CloseHandle(outRead);
         CloseHandle(errRead);
         CloseHandle(inWrite);
@@ -314,6 +334,36 @@ ProcessResult run_process(const std::vector<std::string>& argv, const ProcessOpt
     return run_process_win(argv, options);
 #else
     return run_process_posix(argv, options);
+#endif
+}
+
+std::string open_in_file_manager(const std::filesystem::path& path, bool select) {
+#ifdef _WIN32
+    std::wstring params = L"\"";
+    params += path.wstring();
+    params += L"\"";
+    if (select) params = L"/select," + params;
+    const HINSTANCE result =
+        ShellExecuteW(nullptr, L"open", L"explorer.exe", params.c_str(), nullptr, SW_SHOWNORMAL);
+    const auto code = reinterpret_cast<INT_PTR>(result);
+    if (code <= 32) return "ShellExecuteW failed (" + std::to_string(code) + ")";
+    return {};
+#else
+    const std::string target = util::path_to_utf8(path);
+#ifdef __APPLE__
+    const std::vector<std::string> argv = {"open", target};
+#else
+    const std::vector<std::string> argv = {"xdg-open", target};
+#endif
+    ProcessOptions options;
+    options.timeoutMs = 15000;
+    const ProcessResult result = run_process(argv, options);
+    if (!result.started) return result.error.empty() ? "cannot start file manager" : result.error;
+    if (result.exitCode != 0) {
+        return "file manager exited with code " + std::to_string(result.exitCode);
+    }
+    (void)select;
+    return {};
 #endif
 }
 

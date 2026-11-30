@@ -179,12 +179,14 @@ Json capability_result_json(const Capability& capability, const CapabilityRunReq
 }
 
 RunContext make_run_context(Workspace& workspace, const std::string& run_id, const fs::path& run_dir,
-                            const Json& params, bool mock, bool explain_drivers,
+                            const Json& params, const std::vector<std::string>& inputs,
+                            bool mock, bool explain_drivers,
                             const fs::path& workflow_dir, RunRecorder& recorder,
                             SessionManager& sessions) {
     RunContext context;
     context.runId = run_id;
     context.params = params;
+    context.inputs = inputs;
     context.runDir = run_dir;
     context.artifactsDir = recorder.artifacts_dir();
     context.workflowDir = workflow_dir;
@@ -243,7 +245,12 @@ Json map_run_params(const WorkflowDoc& document, const Json& base,
         }
     }
     if (chosen) {
-        if (chosen->type == "list" || chosen->name == "boards" || chosen->name == "inputs") {
+        // `file[.ext]` parameters are iterated by workflows (foreach), so
+        // multiple --input values bind as a list even when the declared type
+        // is "file" rather than "list".
+        const bool listy = chosen->type == "list" || chosen->type == "file" ||
+                           chosen->name == "boards" || chosen->name == "inputs";
+        if (multiple && listy) {
             Json list = Json::array();
             for (const auto& input : inputs) list.push(Json(input));
             params[chosen->name] = std::move(list);
@@ -295,8 +302,12 @@ RunSummary RunService::start(const RunRequest& request) {
     recorder.event("run", "info", "run started",
                    Json::Object{{"workflow", document.id}, {"mock", request.mock}});
 
+    std::vector<std::string> input_paths;
+    input_paths.reserve(request.inputs.size());
+    for (const auto& input : request.inputs) input_paths.push_back(absolute_input(input));
+
     RunContext context =
-        make_run_context(workspace_, run_id, run_dir, params, request.mock,
+        make_run_context(workspace_, run_id, run_dir, params, input_paths, request.mock,
                          request.explain_drivers, workflows.workflow_dir(request.workflow_id),
                          recorder, sessions);
 
@@ -428,8 +439,8 @@ CapabilityRunResult RunService::start_capability(const CapabilityRunRequest& req
     outcome.summary.succeeded = 0;
     outcome.summary.failed = 0;
 
-    RunContext context = make_run_context(workspace_, run_id, run_dir, params, request.mock, false,
-                                          workspace_.home(), recorder, sessions);
+    RunContext context = make_run_context(workspace_, run_id, run_dir, params, {}, request.mock,
+                                          false, workspace_.home(), recorder, sessions);
 
     recorder.event("run", "info", "capability run started",
                    Json::Object{{"capability", capability->id},

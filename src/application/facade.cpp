@@ -51,6 +51,37 @@ Json ApplicationFacade::doctor() {
     check("capability-registry", capability_count > 0,
           std::to_string(capability_count) + " capabilities");
     check("app-registry", app_count > 0, std::to_string(app_count) + " apps");
+
+    const std::string cadence_root = util::get_env("CADENCE_ROOT");
+    if (cadence_root.empty()) {
+        check("cadence-root", false,
+              "CADENCE_ROOT is not set; app executables resolve through ${CADENCE_ROOT}");
+    } else {
+        const fs::path root = util::u8path(cadence_root);
+        const bool root_ok = fs::is_directory(root, ec);
+        check("cadence-root", root_ok,
+              util::path_to_utf8(root) + (root_ok ? "" : " (not a directory)"));
+        if (root_ok) {
+            for (const AppProfile* app : workspace_.apps().all()) {
+                if (app->processes.empty()) continue;
+                const std::string& process = app->processes.front();
+                fs::path resolved;
+                for (const fs::path& candidate :
+                     {root / "tools" / "bin" / "32bit" / process,
+                      root / "tools" / "bin" / process}) {
+                    if (fs::is_regular_file(candidate, ec)) {
+                        resolved = candidate;
+                        break;
+                    }
+                }
+                check("executable/" + app->id, !resolved.empty(),
+                      resolved.empty()
+                          ? process + " not found under " + util::path_to_utf8(root)
+                          : util::path_to_utf8(resolved));
+            }
+        }
+    }
+
     check("manifest-load", workspace_.load_errors().empty(),
           std::to_string(workspace_.load_errors().size()) + " load errors");
 

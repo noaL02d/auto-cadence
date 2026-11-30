@@ -8,8 +8,9 @@
 
 | 命令 | 职责 | 主要子命令 | 状态 |
 |---|---|---|---|
-| `ac file` | 输入文件检查 | `inspect` `hash` `which` `list` | 已实现 |
-| `ac workflow` | 编排文档 | `list` `cat` `view` `create` `rename` `delete` `fmt` `apply` `validate` `plan` `test` `step` `var` | 已实现 |
+| `ac file` | 选择 workflow 的输入文件 | `view` `add` `del` `clear` `open` | 已实现 |
+| `ac workflow` | 编排文档 | `list` `cat` `view` `create` `rename` `delete` `fmt` `apply` `validate` `plan` `test` `step` `var` `open` `select` `close` | 已实现 |
+| `ac exec` | 用当前文件队列执行 workflow | — | 已实现 |
 | `ac <app>` | 业务动作，由 capability 动态生成 | `router autoroute`、`allegro gerber` 等 | 已实现 |
 | `ac run` | 执行 workflow 与查看证据 | `start` `list` `status` `events` `cancel` `artifacts` `artifact` `resume` | 部分（`resume` 计划） |
 | `ac session` | 活动软件会话 | `list` `show` `close` `clean` `attach` | 部分（`attach` 计划） |
@@ -122,96 +123,74 @@ run 'ac help' to see all commands
 
 核心命令始终优先。capability 命令不得占用保留名，冲突在加载工作区时报告，两个冲突命令都不注册。
 
-## 2. `file`：输入文件检查
+## 2. `file`：输入文件队列
 
-`file` 只做应用无关的只读检查，不解析 Cadence 专有格式。板层、网络、单位等应用相关元数据属于对应 app 的 capability，例如 `allegro inspect`。
+`file` 负责把要处理的文件加入队列，再由 `exec` 交给 workflow。加入时统一转为绝对路径；队列保存在工作区根目录的 `.ac-state.json`。
 
-### 2.1 `file inspect`
-
-```text
-ac file inspect <path> [--hash] [--json]
-```
-
-输出路径、是否存在、类型、大小、修改时间、扩展名；`--hash` 时附带 SHA-256。还会列出接受该扩展名的 capability。
+### 2.1 `file view`
 
 ```text
-$ ac file inspect testdata/board_a.brd
-path:      D:\work\testdata\board_a.brd
-exists:    yes
-kind:      file
-size:      1.4 MB
-modified:  2026-11-29T10:12:03+08:00
-extension: .brd
-accepted by:
-  allegro.open            input
-  allegro.report.drc      input
-  allegro.export.gerber   input
-  pcb.report              input
-  ...                     （实际列出全部匹配）
+ac file [view|list] [--json]
 ```
 
-`--json` 的 `data`（`sha256` 仅在 `--hash` 时出现）：
-
-```json
-{
-  "path": "D:/work/testdata/board_a.brd",
-  "exists": true,
-  "kind": "file",
-  "size": 1468006,
-  "modified": "2026-11-29T10:12:03+08:00",
-  "extension": ".brd",
-  "sha256": "...",
-  "acceptedBy": [
-    { "capability": "allegro.open", "param": "input" }
-  ]
-}
-```
-
-文件不存在：错误 `F001 file not found`，退出码 `30`。目录不是 `inspect` 的对象，使用 `file list`。
-
-### 2.2 `file hash`
+列出当前队列：序号、是否存在、大小、绝对路径。队列为空时给出下一步提示。
 
 ```text
-ac file hash <path> [--json]
+$ ac file view
+1  ok     42 B     D:\work\testdata\board_a.brd
+2  ok     42 B     D:\work\testdata\board_b.brd
+2 file(s) selected; run 'ac exec <workflow>'
 ```
 
-人类可读输出一行小写十六进制 SHA-256；`--json` 返回 `{ "path": "...", "sha256": "...", "size": 123 }`。
+`--json` 返回数组，每项包含 `index`、`path`、`exists`、`size`。
 
-### 2.3 `file which`
+### 2.2 `file add`
 
 ```text
-ac file which <path> [--json]
+ac file add <path|dir|glob>... [--recursive] [--json]
+ac file add                     # 从标准输入读取路径
 ```
 
-回答“这个文件能被哪些 capability 接受”。按扩展名和端口类型匹配 `params` 中 `type: file` 的端口；结果包含 workflow-only 能力，直接运行限制见 5.3。
+- 可以一次给多个文件、目录或通配符（Windows 下也可用 `*.brd`）。
+- 目录只加入受支持的扩展名；`--recursive` 递归子目录。
+- 显式给出的文件若不支持扩展名会给出警告并跳过。
+- 不带参数时从标准输入逐行读取路径，便于把资源管理器中的文件拖进终端或粘贴多行路径；空行结束。
 
 ```text
-$ ac file which board_a.brd
-board_a.brd (.brd) is accepted by:
-  allegro.open            input
-  allegro.report.drc      input
-  allegro.export.gerber   input
-  pcb.report              input
-  ...                     （实际列出全部匹配）
+$ ac file add testdata
+added 3 file(s); selected 3
+
+$ ac file add --recursive D:\projects\boards
+added 27 file(s); selected 30
 ```
 
-没有匹配时输出 `no capability accepts .xyz`，退出码仍为 `0`；`--json` 返回空数组。这样脚本可以用空结果判断，而不必区分“命令失败”和“没有匹配”。
+`--json` 返回 `{ "added": 3, "selected": 3, "files": [...], "warnings": [...] }`。
 
-### 2.4 `file list`
+### 2.3 `file open`
 
 ```text
-ac file list [dir] [--ext .brd,.dsn] [--supported] [--json]
+ac file open [path] [--json]
 ```
 
-非递归列出目录中的普通文件，默认列全部；`--ext` 过滤扩展名；`--supported` 只列至少被一个 capability 接受的文件。默认目录为当前目录。
+打开 Windows 资源管理器（Linux 为 `xdg-open`）。不传路径时打开最后一个已选文件所在目录；传文件则定位并选中该文件。在资源管理器里挑好文件后，可以把文件拖进终端粘贴路径，再执行不带参数的 `ac file add` 批量加入。
 
-`--json` 返回数组：
+### 2.4 `file del` / `file clear`
 
-```json
-[
-  { "path": ".../board_a.brd", "size": 1468006, "extension": ".brd", "supported": true }
-]
+```text
+ac file del <index|path>... [--json]
+ac file clear [--json]
 ```
+
+`del` 接受序号、绝对/相对路径或文件名；`clear` 清空队列。
+
+### 2.5 `exec` 使用队列
+
+```text
+ac exec <workflow> [--mock] [--json]
+ac exec [--mock] [--json]        # 已经选择 workflow 时
+```
+
+`exec` 用当前队列和指定 workflow 执行；在 `ac workflow open <id>` 会话中直接 `exec` 即使用当前 workflow。需要显式传输入时仍可使用 `ac run start <workflow> --input ...`。
 
 ## 3. `init`：初始化工作区
 
@@ -768,7 +747,7 @@ use: ac workflow cat allegro-open-close
 capability 命令不得占用以下首段：
 
 ```text
-file  workflow  wf  run  session  capability  cap  app
+file  workflow  wf  run  exec  session  capability  cap  app
 config  doctor  init  completion  debug  help  version  mcp  artifact  shell
 ```
 
@@ -795,9 +774,10 @@ config  doctor  init  completion  debug  help  version  mcp  artifact  shell
 ## 14. 常用组合
 
 ```bash
-# 看一个输入文件能做什么
-ac file inspect testdata/board_a.brd
-ac file which testdata/board_a.brd
+# 选择输入并执行
+ac file add testdata
+ac file view
+ac exec pcb-review --mock
 
 # 编排与静态检查
 ac workflow list

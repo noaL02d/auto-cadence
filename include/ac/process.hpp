@@ -30,4 +30,9 @@ struct ProcessResult {
 
 ProcessResult run_process(const std::vector<std::string>& argv, const ProcessOptions& options = {});
 
+// Opens the system file manager at `path`. When `select` is true and `path` is
+// a file, the file is highlighted. Returns an empty string on success, or a
+// human-readable error.
+std::string open_in_file_manager(const std::filesystem::path& path, bool select = false);
+
 }  // namespace ac

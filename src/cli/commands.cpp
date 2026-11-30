@@ -12,6 +12,7 @@
 #include "ac/cli/args.hpp"
 #include "ac/cli/commands_extra.hpp"
 #include "ac/cli/output.hpp"
+#include "ac/cli/state.hpp"
 #include "ac/command_index.hpp"
 #include "ac/driver_chain.hpp"
 #include "ac/facade.hpp"
@@ -115,9 +116,39 @@ int workflow_command(ApplicationFacade& facade, const ParsedArgs& args,
         print_core_help("workflow");
         return 0;
     }
-    const std::string sub = rest[0];
     WorkflowService& workflows = facade.workflows();
     const bool mock_mode = args.flag("mock") || facade.workspace().config().mock;
+    const std::string& sub = rest.front();
+    if (sub == "select") {
+        const std::string id = require_at(rest, 1, "workflow id");
+        if (!workflows.exists(id)) throw AcError("io", "W404", "workflow not found: " + id);
+        CliState state = CliState::load(facade.workspace().home());
+        state.workflow = id;
+        state.save(facade.workspace().home());
+        if (json_output()) print_json(envelope_ok(Json::Object{{"workflow", id}}));
+        else print_line("selected workflow=" + id);
+        return 0;
+    }
+    if (sub == "open") {
+        CliState state = CliState::load(facade.workspace().home());
+        std::string id = rest.size() > 1 ? rest[1] : state.workflow;
+        if (id.empty()) usage_error("no workflow selected; use 'ac workflow open <id>'");
+        if (!workflows.exists(id)) throw AcError("io", "W404", "workflow not found: " + id);
+        state.workflow = id;
+        state.save(facade.workspace().home());
+        if (!tui::stdin_is_tty() || !tui::stdout_is_tty()) {
+            throw AcError("usage", "W405", "workflow open needs an interactive terminal");
+        }
+        return run_shell(facade.workspace().home(), id);
+    }
+    if (sub == "close" || sub == "deactivate") {
+        CliState state = CliState::load(facade.workspace().home());
+        state.workflow.clear();
+        state.save(facade.workspace().home());
+        if (json_output()) print_json(envelope_ok(Json::Object{{"workflow", ""}}));
+        else print_line("workflow selection cleared");
+        return 0;
+    }
 
     if (sub == "list") {
         Json list = Json::array();
@@ -513,6 +544,50 @@ int run_command(ApplicationFacade& facade, const ParsedArgs& args,
         print_json(envelope_ok(summary.to_json()));
     } else {
         print_line("run " + summary.info.id + ": " + summary.info.status);
+        print_line("  inputs: " + std::to_string(summary.inputs) + "  succeeded: " +
+                   std::to_string(summary.succeeded) + "  failed: " +
+                   std::to_string(summary.failed));
+        for (const auto& artifact : summary.artifacts) print_line("  artifact: " + artifact);
+        for (const auto& error : summary.errors.elements()) {
+            print_stderr("  error " + error.get_string("code") + ": " +
+                         error.get_string("message"));
+        }
+    }
+    return summary.info.status == "succeeded" ? 0 : 20;
+}
+
+int exec_command(ApplicationFacade& facade, const ParsedArgs& args,
+                 const std::vector<std::string>& rest) {
+    CliState state = CliState::load(facade.workspace().home());
+    std::string workflow = args.get("workflow");
+    if (workflow.empty() && !rest.empty() && !rest.front().empty() && rest.front()[0] != '-') {
+        workflow = rest.front();
+    }
+    if (workflow.empty()) workflow = state.workflow;
+    if (workflow.empty()) {
+        usage_error("no workflow selected; use 'ac workflow open <id>', "
+                    "'ac workflow select <id>' or 'ac exec <workflow>'");
+    }
+    if (state.files.empty()) {
+        usage_error("no input files selected; use 'ac file add <path|dir|glob>', "
+                    "'ac file add' to paste paths, or 'ac file open'");
+    }
+
+    RunRequest request;
+    request.workflow_id = workflow;
+    request.inputs = state.files;
+    request.params = params_from(args);
+    request.mock = args.flag("mock") || facade.workspace().config().mock;
+    request.explain_drivers = args.flag("explain-drivers");
+    const std::string out = args.get("out");
+    if (!out.empty()) request.output_root = util::u8path(out);
+
+    const RunSummary summary = facade.runs().start(request);
+    if (json_output()) {
+        print_json(envelope_ok(summary.to_json()));
+    } else {
+        print_line("run " + summary.info.id + ": " + summary.info.status);
+        print_line("  workflow: " + summary.info.workflowId);
         print_line("  inputs: " + std::to_string(summary.inputs) + "  succeeded: " +
                    std::to_string(summary.succeeded) + "  failed: " +
                    std::to_string(summary.failed));
@@ -959,6 +1034,7 @@ int dispatch(ApplicationFacade& facade, const ParsedArgs& args,
     if (command == "file") return file_command(facade, args, rest);
     if (command == "workflow" || command == "wf") return workflow_command(facade, args, rest);
     if (command == "run") return run_command(facade, args, rest);
+    if (command == "exec") return exec_command(facade, args, rest);
     if (command == "capability" || command == "cap") {
         return capability_command(facade, args, rest, raw);
     }
@@ -981,14 +1057,15 @@ void print_help() {
     print_line(bold("auto-cadence " AC_VERSION) + " - intent-first Cadence automation");
     print_line("");
     print_line(bold("Input & authoring"));
-    print_line("  " + cyan("file") + "        inspect, hash, list and route input files");
-    print_line("  " + cyan("workflow") + "    create, validate, format, plan and edit workflows");
+    print_line("  " + cyan("file") + "        select inputs (add/batch/open/view/del); then 'exec <workflow>'");
+    print_line("  " + cyan("workflow") + "    create, validate and edit; 'workflow open <id>' enters a session");
     print_line("");
     print_line(bold("Business actions"));
     print_line("  " + cyan("<app>") + "       capability commands, e.g. 'router autoroute', 'allegro gerber'");
     print_line("");
     print_line(bold("Execution & state"));
-    print_line("  " + cyan("run") + "         start workflows and inspect runs/artifacts");
+    print_line("  " + cyan("exec") + "        run the selected workflow with selected files");
+    print_line("  " + cyan("run") + "         start a workflow with explicit --input");
     print_line("  " + cyan("session") + "     list, show and close live software sessions");
     print_line("");
     print_line(bold("Catalog & environment"));

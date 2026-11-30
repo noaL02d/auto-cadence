@@ -26,7 +26,7 @@
       "id": "main",
       "process": "orcadx.exe",
       "titleRegex": "OrCAD X|design|board_a",
-      "productDialog": "Cadence Product Choices",
+      "productDialog": "Product Selection|Product Choices",
       "productStrategy": "highest"
     }
   ]

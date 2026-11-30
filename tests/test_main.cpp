@@ -9,6 +9,7 @@
 #include "ac/app_runtime.hpp"
 #include "ac/call_executor.hpp"
 #include "ac/cli/args.hpp"
+#include "ac/cli/state.hpp"
 #include "ac/command_index.hpp"
 #include "ac/completion.hpp"
 #include "ac/drivers.hpp"
@@ -494,6 +495,149 @@ void test_interpreter() {
     fs::remove_all(dir);
 }
 
+void test_input_iteration() {
+    const fs::path dir = temp_dir("ac_input_iter");
+    const fs::path artifacts = dir / "artifacts";
+    ac::util::ensure_dir(artifacts);
+
+    ac::CapabilityRegistry capabilities;
+    ac::AppRegistry apps;
+    ac::DriverRegistry drivers;
+    ac::AppRuntimeRegistry runtimes;
+    ac::RunRecorder recorder(dir, "run-input");
+    ac::SessionManager sessions(dir);
+
+    const fs::path one = dir / "input-one.dsn";
+    const fs::path two = dir / "input-two.dsn";
+    ac::util::write_file(one, "one");
+    ac::util::write_file(two, "two");
+
+    ac::RunContext context;
+    context.runId = "run-input";
+    context.runDir = dir;
+    context.artifactsDir = artifacts;
+    context.workflowDir = dir;
+    context.strategiesDir = dir;
+    context.mock = true;
+    context.capabilities = &capabilities;
+    context.apps = &apps;
+    context.drivers = &drivers;
+    context.runtimes = &runtimes;
+    context.sessions = &sessions;
+    context.recorder = &recorder;
+    context.inputs = {ac::util::path_to_utf8(one), ac::util::path_to_utf8(two)};
+
+    ac::CallExecutor executor(capabilities, apps, drivers, runtimes, sessions, recorder);
+    ac::Interpreter interpreter(executor);
+
+    auto count_of = [](const std::string& text, const std::string& needle) {
+        std::size_t count = 0;
+        for (std::size_t pos = 0; (pos = text.find(needle, pos)) != std::string::npos;
+             pos += needle.size()) {
+            ++count;
+        }
+        return count;
+    };
+
+    // The body runs once per selected file, INPUT is rebound each time, and
+    // vars may depend on it.
+    ac::ParseResult parsed = ac::parse_workflow_dsl(
+        "workflow input-demo(version: 2) {\n"
+        "  vars { CURRENT: INPUT }\n"
+        "  emit CURRENT\n"
+        "}\n");
+    CHECK(parsed.ok);
+    if (!parsed.ok) return;
+    const ac::Json result = interpreter.run(parsed.document, context);
+    CHECK_EQ(result.get_string("status"), std::string("succeeded"));
+    const std::string events = ac::util::read_file(dir / "events.jsonl");
+    CHECK_EQ(count_of(events, "input-one.dsn"), std::size_t(1));
+    CHECK_EQ(count_of(events, "input-two.dsn"), std::size_t(1));
+
+    // Legacy file params stay single-iteration per body execution.
+    ac::RunContext legacy = context;
+    legacy.params = ac::Json::Object{
+        {"input", ac::util::path_to_utf8(one)},
+        {"designs", ac::Json::Array{ac::util::path_to_utf8(one),
+                                    ac::util::path_to_utf8(two)}}};
+    parsed = ac::parse_workflow_dsl(
+        "workflow legacy-demo(version: 2) {\n"
+        "  params { designs: file required }\n"
+        "  foreach design in designs {\n"
+        "    emit design\n"
+        "  }\n"
+        "}\n");
+    CHECK(parsed.ok);
+    if (!parsed.ok) {
+        fs::remove_all(dir);
+        return;
+    }
+    interpreter.run(parsed.document, legacy);
+    const std::string legacy_events = ac::util::read_file(dir / "events.jsonl");
+    const std::string legacy_delta = legacy_events.substr(events.size());
+    CHECK_EQ(count_of(legacy_delta, "input-one.dsn"), std::size_t(1));
+    CHECK_EQ(count_of(legacy_delta, "input-two.dsn"), std::size_t(1));
+
+    // INPUT cannot be rebound at runtime.
+    parsed = ac::parse_workflow_dsl(
+        "workflow bad-input(version: 2) {\n"
+        "  let INPUT = \"x\"\n"
+        "}\n");
+    CHECK(parsed.ok);
+    if (parsed.ok) {
+        bool threw = false;
+        try {
+            interpreter.run(parsed.document, context);
+        } catch (const ac::AcError& error) {
+            threw = error.info().code == "R203";
+        }
+        CHECK(threw);
+    }
+
+    fs::remove_all(dir);
+}
+
+void test_input_is_readonly() {
+    ac::CapabilityRegistry capabilities;
+    ac::AppRegistry apps;
+    ac::DriverRegistry drivers;
+    ac::ValidateContext context;
+    context.capabilities = &capabilities;
+    context.apps = &apps;
+    context.drivers = &drivers;
+
+    auto has_code = [](const ac::ValidationReport& report, const std::string& code) {
+        for (const auto& item : report.diagnostics) {
+            if (item.code == code) return true;
+        }
+        return false;
+    };
+
+    ac::ParseResult parsed = ac::parse_workflow_dsl(
+        "workflow var-input(version: 2) {\n"
+        "  vars { INPUT: \"x\" }\n"
+        "  emit INPUT\n"
+        "}\n");
+    CHECK(parsed.ok);
+    if (parsed.ok) CHECK(has_code(ac::validate_workflow(parsed.document, context), "V013"));
+
+    parsed = ac::parse_workflow_dsl(
+        "workflow foreach-input(version: 2) {\n"
+        "  foreach INPUT in [\"a\", \"b\"] {\n"
+        "    emit INPUT\n"
+        "  }\n"
+        "}\n");
+    CHECK(parsed.ok);
+    if (parsed.ok) CHECK(has_code(ac::validate_workflow(parsed.document, context), "V013"));
+
+    parsed = ac::parse_workflow_dsl(
+        "workflow let-input(version: 2) {\n"
+        "  let INPUT = \"x\"\n"
+        "}\n");
+    CHECK(parsed.ok);
+    if (parsed.ok) CHECK(has_code(ac::validate_workflow(parsed.document, context), "V021"));
+}
+
 void test_workflow_service() {
     const fs::path home = temp_dir("ac_ws");
     ac::util::ensure_dir(home / "workflows");
@@ -678,6 +822,39 @@ void test_shell_translation() {
           V({"workflow", "rename", workflow, "new-id"}));
 }
 
+void test_shell_tokenize() {
+    using V = std::vector<std::string>;
+    std::vector<std::string> out;
+    std::string error;
+
+    out.clear();
+    error.clear();
+    CHECK(ac::cli::tokenize_shell_line("file add \"D:/a b/c.dsn\"", out, error));
+    CHECK_EQ(out, V({"file", "add", "D:/a b/c.dsn"}));
+
+    out.clear();
+    error.clear();
+    CHECK(!ac::cli::tokenize_shell_line("file add \"unterminated", out, error));
+    CHECK_EQ(error, std::string("unterminated quote"));
+
+#ifdef _WIN32
+    out.clear();
+    error.clear();
+    CHECK(ac::cli::tokenize_shell_line("file add D:\\work\\a.dsn", out, error));
+    CHECK_EQ(out, V({"file", "add", "D:\\work\\a.dsn"}));
+
+    out.clear();
+    error.clear();
+    CHECK(ac::cli::tokenize_shell_line("file add \"D:\\work dir\\a.dsn\"", out, error));
+    CHECK_EQ(out, V({"file", "add", "D:\\work dir\\a.dsn"}));
+#else
+    out.clear();
+    error.clear();
+    CHECK(ac::cli::tokenize_shell_line("file add D:\\work\\a.dsn", out, error));
+    CHECK_EQ(out, V({"file", "add", "D:worka.dsn"}));
+#endif
+}
+
 void test_file_tools() {
     ac::Capability capability;
     capability.id = "demo.board";
@@ -702,6 +879,65 @@ void test_file_tools() {
     CHECK_EQ(info.get_string("sha256").size(), std::size_t(64));
     CHECK_EQ(info["acceptedBy"].elements().size(), std::size_t(1));
     fs::remove_all(dir);
+}
+
+void test_cli_state() {
+    const fs::path home = temp_dir("ac_state");
+    ac::util::ensure_dir(home);
+
+    ac::cli::CliState state;
+    state.files = {"/tmp/a.brd", "/tmp/b.dsn"};
+    state.workflow = "pcb-review";
+    state.save(home);
+
+    const ac::cli::CliState loaded = ac::cli::CliState::load(home);
+    CHECK_EQ(loaded.files.size(), std::size_t(2));
+    CHECK_EQ(loaded.workflow, std::string("pcb-review"));
+
+    ac::util::write_file(home / ".ac-state.json", "{not json");
+    const ac::cli::CliState broken = ac::cli::CliState::load(home);
+    CHECK(broken.files.empty());
+    CHECK(broken.workflow.empty());
+
+    const fs::path inputs = home / "inputs";
+    ac::util::ensure_dir(inputs);
+    ac::util::write_file(inputs / "a.brd", "x");
+    ac::util::write_file(inputs / "b.dsn", "x");
+    ac::util::write_file(inputs / "c.txt", "x");
+
+    std::vector<std::string> warnings;
+    const auto directory_files = ac::cli::expand_input_paths(
+        {ac::util::path_to_utf8(inputs)}, {".brd", ".dsn"}, warnings);
+    CHECK_EQ(directory_files.size(), std::size_t(2));
+
+    const auto globbed = ac::cli::expand_input_paths(
+        {ac::util::path_to_utf8(inputs / "*.brd")}, {".brd", ".dsn"}, warnings);
+    CHECK_EQ(globbed.size(), std::size_t(1));
+    CHECK(globbed.front().find("a.brd") != std::string::npos);
+
+    const auto missing = ac::cli::expand_input_paths(
+        {ac::util::path_to_utf8(inputs / "nope.brd")}, {".brd"}, warnings);
+    CHECK(missing.empty());
+    CHECK(!warnings.empty());
+
+    warnings.clear();
+    const auto explicit_txt = ac::cli::expand_input_paths(
+        {ac::util::path_to_utf8(inputs / "c.txt")}, {".brd", ".dsn"}, warnings);
+    CHECK_EQ(explicit_txt.size(), std::size_t(1));
+    CHECK(!warnings.empty());
+
+    const fs::path nested = inputs / "nested";
+    ac::util::ensure_dir(nested);
+    ac::util::write_file(nested / "d.brd", "x");
+    warnings.clear();
+    const auto shallow = ac::cli::expand_input_paths(
+        {ac::util::path_to_utf8(inputs)}, {".brd", ".dsn"}, warnings);
+    CHECK_EQ(shallow.size(), std::size_t(2));
+    const auto deep = ac::cli::expand_input_paths(
+        {ac::util::path_to_utf8(inputs)}, {".brd", ".dsn"}, warnings, true);
+    CHECK_EQ(deep.size(), std::size_t(3));
+
+    fs::remove_all(home);
 }
 
 
@@ -832,6 +1068,35 @@ void test_repo_run_service() {
 }
 #endif
 
+void test_run_param_mapping() {
+    ac::WorkflowDoc document;
+    ac::ParamDecl designs;
+    designs.name = "designs";
+    designs.type = "file";
+    designs.required = true;
+    document.params.push_back(designs);
+
+    const ac::Json base = ac::Json::object();
+    const ac::Json single = ac::map_run_params(document, base, {"a.dsn"});
+    CHECK(single["designs"].is_string());
+
+    const ac::Json multiple = ac::map_run_params(document, base, {"a.dsn", "b.dsn"});
+    CHECK(multiple["designs"].is_array());
+    CHECK_EQ(multiple["designs"].elements().size(), std::size_t(2));
+    CHECK_EQ(fs::path(multiple["designs"].elements()[0].as_string()).filename().string(),
+             std::string("a.dsn"));
+    CHECK_EQ(fs::path(multiple["designs"].elements()[1].as_string()).filename().string(),
+             std::string("b.dsn"));
+
+    ac::WorkflowDoc listed;
+    ac::ParamDecl boards;
+    boards.name = "boards";
+    boards.type = "list";
+    listed.params.push_back(boards);
+    const ac::Json three = ac::map_run_params(listed, base, {"a.brd", "b.brd", "c.brd"});
+    CHECK_EQ(three["boards"].elements().size(), std::size_t(3));
+}
+
 }  // namespace
 
 int main() {
@@ -842,13 +1107,18 @@ int main() {
     run_test("expression-session", test_expression_session_and_errors);
     run_test("validator-planner", test_validator_and_planner);
     run_test("interpreter", test_interpreter);
+    run_test("input-iteration", test_input_iteration);
+    run_test("input-readonly", test_input_is_readonly);
     run_test("workflow-service", test_workflow_service);
     run_test("cli-args", test_cli_args);
     run_test("diff", test_diff);
     run_test("sha256", test_sha256);
     run_test("command-index", test_command_index);
     run_test("shell-translation", test_shell_translation);
+    run_test("shell-tokenize", test_shell_tokenize);
     run_test("file-tools", test_file_tools);
+    run_test("cli-state", test_cli_state);
+    run_test("run-param-mapping", test_run_param_mapping);
 #ifdef AC_TEST_HOME
     run_test("repo-capability-run", test_repo_capability_run);
     run_test("repo-completion", test_completion_repo);

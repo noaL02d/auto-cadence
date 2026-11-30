@@ -15,7 +15,7 @@
 
 ## 构建
 
-Windows（Visual Studio 2022 / MSVC）：
+Windows（Visual Studio 2026 Build Tools / MSVC）：
 
 ```powershell
 cmake --preset windows-x64
@@ -24,6 +24,16 @@ ctest --preset windows-x64
 ```
 
 产物在 `build/windows-x64/bin/`（Visual Studio 多配置生成器下为 `bin/Release/`）：`ac.exe`、`ac-agent.exe`、`ac_tests.exe`。也可以直接在仓库根目录运行 `ac.cmd`（自动查找上述可执行文件）。
+
+Windows（MinGW-w64 / GCC）：
+
+```powershell
+cmake --preset windows-mingw
+cmake --build --preset windows-mingw
+ctest --preset windows-mingw
+```
+
+产物在 `build/windows-mingw/bin/`。GCC 运行时已静态链接，不需要额外 DLL；需要 `g++` 和 `mingw32-make` 在 PATH 中。
 
 Linux（可移植核心 + mock 驱动，用于 CI）：
 
@@ -60,6 +70,17 @@ ac capability commands
 ac
 # ac> open pcb-review
 # pcb-review> run --input testdata/board_a.brd --mock
+```
+
+选择输入文件再执行：
+
+```bash
+ac file add testdata                  # 批量添加目录下受支持的文件
+ac file add --recursive D:\boards     # 递归添加
+ac file open                          # 打开资源管理器，拖拽/粘贴路径后 ac file add
+ac file view
+ac exec pcb-review --mock             # 用队列中的文件执行指定 workflow
+ac exec --mock                        # 已 workflow select/open 时省略 id
 ```
 
 `--home <dir>` 可显式指定工作区根目录；否则依次使用 `AC_HOME`、当前目录或上级目录。
@@ -136,10 +157,11 @@ workflow pcb-review(version: 2, name: "PCB review and Gerber export") {
 ## CLI 一览
 
 ```text
-file inspect|hash|which|list
+file add <path|dir|glob>... / view / del / clear / open
 workflow list|cat|view|create|rename|delete|fmt|apply|validate|plan|test
 workflow step add|modify|move|delete|enable|disable
 workflow var set|delete|list
+exec [workflow]                     # run with the selected files
 <app> <command> ...                 # capability 自带命令，例如 router autoroute / allegro gerber
 run start|status|events|list|cancel|artifacts|artifact
 session list|show|close|clean

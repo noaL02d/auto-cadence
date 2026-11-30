@@ -8,7 +8,7 @@
 
 namespace ac {
 
-// Minimal SHA-256 used by `ac file hash` / `file inspect --hash`.
+// Minimal SHA-256 used by the file tools and run evidence.
 class Sha256 {
 public:
     Sha256();

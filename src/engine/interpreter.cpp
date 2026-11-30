@@ -26,8 +26,12 @@ Json Interpreter::run(const WorkflowDoc& document, RunContext& context) {
     global.set("WORKFLOW_DIR", util::path_to_utf8(context.workflowDir));
     global.set("ARTIFACTS_DIR", util::path_to_utf8(context.artifactsDir));
     global.set("MOCK", context.mock);
+    // Keep INPUT visible while parameter defaults are evaluated; each file
+    // rebinds it in a child scope below.
     if (const Json* input = context.params.find("input")) {
         global.set("INPUT", *input);
+    } else if (!context.inputs.empty()) {
+        global.set("INPUT", Json(context.inputs.front()));
     }
 
     for (const auto& param : document.params) {
@@ -46,11 +50,49 @@ Json Interpreter::run(const WorkflowDoc& document, RunContext& context) {
         global.set(param.name, Json());
     }
 
-    for (const auto& [name, value] : document.vars) {
-        global.set(name, eval(value, global, context));
+    // A file param bound to the whole selection is rebound to the current file
+    // so legacy `foreach board in boards` bodies still run once per input.
+    const ParamDecl* input_param = nullptr;
+    for (const auto& param : document.params) {
+        if (param.type != "file") continue;
+        const Json* value = context.params.find(param.name);
+        if (value && value->is_array()) {
+            input_param = &param;
+            break;
+        }
+    }
+    if (!input_param) {
+        for (const auto& param : document.params) {
+            if (param.type != "list") continue;
+            const Json* value = context.params.find(param.name);
+            if (value && value->is_array()) {
+                input_param = &param;
+                break;
+            }
+        }
     }
 
-    exec_nodes(document.body, global, context);
+    auto exec_once = [&](const Json& input) {
+        Scope scope(&global);
+        if (!input.is_null()) {
+            scope.set("INPUT", input);
+            if (input_param) scope.set(input_param->name, input);
+        }
+        for (const auto& [name, value] : document.vars) {
+            if (name == "INPUT") {
+                throw AcError("runtime", "R203", "INPUT is read-only");
+            }
+            scope.set(name, eval(value, scope, context));
+        }
+        exec_nodes(document.body, scope, context);
+    };
+
+    if (context.inputs.empty()) {
+        const Json* input = context.params.find("input");
+        exec_once(input ? *input : Json());
+    } else {
+        for (const auto& path : context.inputs) exec_once(Json(path));
+    }
 
     if (context.sessions && context.recorder) {
         context.recorder->session(context.sessions->snapshot());
@@ -123,6 +165,9 @@ void Interpreter::exec_node(const Node& node, Scope& scope, RunContext& context)
         break;
     }
     case NodeKind::Let:
+        if (node.name == "INPUT") {
+            throw AcError("runtime", "R203", "INPUT is read-only");
+        }
         scope.set(node.name, eval(node.value, scope, context));
         break;
     case NodeKind::If: {
@@ -136,6 +181,9 @@ void Interpreter::exec_node(const Node& node, Scope& scope, RunContext& context)
         break;
     }
     case NodeKind::Foreach: {
+        if (node.name == "INPUT") {
+            throw AcError("runtime", "R203", "INPUT is read-only");
+        }
         const Json source = eval(node.in, scope, context);
         Json items = Json::array();
         if (source.is_array()) {
@@ -158,6 +206,9 @@ void Interpreter::exec_node(const Node& node, Scope& scope, RunContext& context)
         break;
     }
     case NodeKind::Try: {
+        if (node.name == "INPUT") {
+            throw AcError("runtime", "R203", "INPUT is read-only");
+        }
         try {
             Scope child(&scope);
             exec_nodes(node.body, child, context);

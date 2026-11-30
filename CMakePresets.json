@@ -3,11 +3,22 @@
   "configurePresets": [
     {
       "name": "windows-x64",
-      "displayName": "Windows x64 (Visual Studio)",
-      "generator": "Visual Studio 17 2022",
+      "displayName": "Windows x64 (Visual Studio 2026)",
+      "generator": "Visual Studio 18 2026",
       "architecture": "x64",
       "binaryDir": "${sourceDir}/build/windows-x64",
       "cacheVariables": {
+        "AC_BUILD_TESTS": "ON",
+        "AC_BUILD_AGENT": "ON"
+      }
+    },
+    {
+      "name": "windows-mingw",
+      "displayName": "Windows x64 (MinGW-w64)",
+      "generator": "MinGW Makefiles",
+      "binaryDir": "${sourceDir}/build/windows-mingw",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
         "AC_BUILD_TESTS": "ON",
         "AC_BUILD_AGENT": "ON"
       }
@@ -37,11 +48,13 @@
   ],
   "buildPresets": [
     { "name": "windows-x64", "configurePreset": "windows-x64", "configuration": "Release" },
+    { "name": "windows-mingw", "configurePreset": "windows-mingw" },
     { "name": "linux-debug", "configurePreset": "linux-debug" },
     { "name": "linux-release", "configurePreset": "linux-release" }
   ],
   "testPresets": [
     { "name": "windows-x64", "configurePreset": "windows-x64", "configuration": "Release", "output": { "outputOnFailure": true } },
+    { "name": "windows-mingw", "configurePreset": "windows-mingw", "output": { "outputOnFailure": true } },
     { "name": "linux-debug", "configurePreset": "linux-debug", "output": { "outputOnFailure": true } }
   ]
 }

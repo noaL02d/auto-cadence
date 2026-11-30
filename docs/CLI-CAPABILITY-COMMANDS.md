@@ -10,7 +10,7 @@ CLI 分成两层，职责不同：
 
 | 层 | 命令 | 归属 | 变化频率 |
 |---|---|---|---|
-| 系统层 | `ac file …`、`ac workflow …`、`ac run …`、`ac session …`、`ac capability …`、`ac app …`、`ac config …`、`ac doctor`、`ac init`、`ac completion`、`ac debug …`、`ac mcp …` | 核心，手写 | 稳定 |
+| 系统层 | `ac file …`、`ac workflow …`、`ac run …`、`ac exec`、`ac session …`、`ac capability …`、`ac app …`、`ac config …`、`ac doctor`、`ac init`、`ac completion`、`ac debug …`、`ac mcp …` | 核心，手写 | 稳定 |
 | 业务层 | `ac router autoroute …`、`ac allegro gerber …` | capability 清单声明，`ac` 动态生成 | 随能力包增加 |
 
 系统层沿用现有命令，不因新增软件而改动。业务层不是第二套执行器：一条 business 命令会被编译成一个单节点的临时 workflow，走现有的 validator → planner → interpreter → CallExecutor 链路。因此 driver 阶梯、`--mock`、verify、事件、产物、退出码、`--json` 行为都与 `ac run` 完全一致。
@@ -252,7 +252,7 @@ $ ac
 auto-cadence 0.1.0 - intent-first Cadence automation
 
 System:
-  file       inspect input files
+  file       select input files for workflows
   workflow   author, validate, format and plan workflows
   run        execute workflows and inspect runs/artifacts
   capability inspect capability contracts
@@ -328,7 +328,7 @@ ac capability lint
 
 加载 workspace 时校验命令表：
 
-- 保留首段：`file`、`workflow`、`wf`、`run`、`session`、`capability`、`cap`、`app`、`config`、`doctor`、`init`、`completion`、`debug`、`help`、`version`、`mcp`、`artifact`、`shell`。
+- 保留首段：`file`、`workflow`、`wf`、`run`、`exec`、`session`、`capability`、`cap`、`app`、`config`、`doctor`、`init`、`completion`、`debug`、`help`、`version`、`mcp`、`artifact`、`shell`。
 - 命令路径与别名全局唯一；重复时**两个都不注册**，`doctor` / `capability lint` 报错，避免随机覆盖。
 - 路径段只允许小写字母、数字、连字符；深度 2–3。
 - `standalone: true` 但缺少 `cli.command` → lint 错误。

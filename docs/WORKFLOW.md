@@ -117,6 +117,8 @@ call orcad.open(input: board) as app           # 显式命名
 
 系统变量：`RUN_DIR`、`RUN_ID`、`WORKFLOW_DIR`、`ARTIFACTS_DIR`、`INPUT`、`MOCK`。
 
+`INPUT` 是只读变量：Core 对 file view 中每个选中文件执行一次 workflow body，每次把 `INPUT` 绑定到当前文件。`let INPUT`、`foreach INPUT in ...`、`vars { INPUT: ... }` 都会被拒绝（校验 `V013` / 运行时 `R203`）。声明了 `file` 参数的 workflow 仍可用 `foreach board in boards`，此时每次执行只会看到当前文件。
+
 路径约定：最终用于文件/目录的路径必须是绝对路径；`join(RUN_DIR, ...)` 是标准写法。
 
 ## 5. 参数与变量
@@ -143,6 +145,7 @@ vars {
 | 代码 | 含义 |
 |---|---|
 | `V201` | 未定义变量 |
+| `V013` | 给只读系统变量 `INPUT` 赋值 |
 | `V211` | 未知函数 |
 | `V020` | 重复节点 id |
 | `V301` | capability 不存在 |

@@ -123,7 +123,9 @@ public:
         }
         for (const auto& [name, value] : document_.vars) {
             collect_expr(value, scope, report, "vars." + name);
-            if (scope.find(name) != scope.end()) {
+            if (name == "INPUT") {
+                report.error("V013", "cannot assign to system variable: INPUT", value.span);
+            } else if (scope.find(name) != scope.end()) {
                 report.warning("V012", "variable shadows an existing name: " + name);
             }
             scope.insert(name);
@@ -178,12 +180,18 @@ private:
         }
         case NodeKind::Foreach: {
             collect_expr(node.in, scope, report, "foreach source");
+            if (node.name == "INPUT") {
+                report.error("V013", "cannot assign to system variable: INPUT", node.span);
+            }
             ScopeSet child = scope;
             child.insert(node.name);
             check_nodes(node.body, child, report, ids);
             break;
         }
         case NodeKind::Try: {
+            if (node.name == "INPUT") {
+                report.error("V013", "cannot assign to system variable: INPUT", node.span);
+            }
             ScopeSet body_scope = scope;
             check_nodes(node.body, body_scope, report, ids);
             ScopeSet error_scope = scope;

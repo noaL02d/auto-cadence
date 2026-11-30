@@ -59,9 +59,9 @@ ac capability lint
 ac router autoroute testdata/lesson1.dsn --mock
 ac allegro gerber testdata/board_a.brd --mock
 ac allegro drc testdata/board_a.brd --mock
-ac file inspect testdata/board_a.brd
-ac file which testdata/board_a.brd
-ac file hash testdata/board_a.brd
+ac file add testdata
+ac file view
+ac exec pcb-review --mock
 ac init /tmp/ac_workspace --template minimal
 ac completion bash
 

@@ -468,6 +468,9 @@ std::string WorkflowService::step_enable(const std::string& id, const std::strin
 
 std::string WorkflowService::var_set(const std::string& id, const std::string& name,
                                      const std::string& expression) {
+    if (name == "INPUT") {
+        throw AcError("validation", "V013", "INPUT is a read-only system variable");
+    }
     WorkflowDoc doc = load_document(id);
     Expr value;
     try {
@@ -489,6 +492,9 @@ std::string WorkflowService::var_set(const std::string& id, const std::string& n
 }
 
 std::string WorkflowService::var_delete(const std::string& id, const std::string& name) {
+    if (name == "INPUT") {
+        throw AcError("validation", "V013", "INPUT is a read-only system variable");
+    }
     WorkflowDoc doc = load_document(id);
     auto before_size = doc.vars.size();
     doc.vars.erase(std::remove_if(doc.vars.begin(), doc.vars.end(),

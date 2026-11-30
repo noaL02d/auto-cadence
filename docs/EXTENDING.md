@@ -92,7 +92,7 @@ ac-agent.exe <command> [--key value ...]
 | `uia-dump` | `--hwnd --type --max` | 导出 UIA 树 |
 | `uia-click` | `--hwnd --name --id --type --path --index --mode` | 定位并点击/Invoke |
 | `uia-set-text` | `--hwnd --name --id --text` | 设置文本 |
-| `select-product` | `--title --item --highest --mode` | 在 MFC/UIA 列表选择产品 |
+| `select-product` | `--title --item --highest --mode --wait-ms --pid --hwnd` | 等待并选择产品对话框中的列表项 |
 | `type` | `--hwnd --text` | Unicode 文本输入 |
 | `press-key` | `--hwnd --key --modifier` | 虚拟键 |
 | `children` | `--hwnd` | 子窗口枚举 |
