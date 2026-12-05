@@ -1,0 +1,10 @@
+{
+  "id": "allegro-x.shape-update",
+  "app": "allegro-x",
+  "strategy": "uia",
+  "match": {
+    "name": "^(?:Update All|全部更新)(?:\\s|\\(|$)",
+    "type": "Button",
+    "enabled": true
+  }
+}

@@ -201,7 +201,7 @@ ac init [dir] [--force] [--template minimal|allegro|router] [--no-packs] [--json
 - 默认目录为当前目录。
 - 目录非空时拒绝执行；`--force` 允许覆盖已有文件，但不会删除无关文件。
 - 创建 `config.json`、`workflows/`、`runs/`、`.gitignore`。
-- 从可执行文件旁边的 `share/auto-cadence/` 复制内置的 `capabilities/`、`apps/`、`schemas/`、`strategies/`；找不到时给出警告并创建空工作区。`--no-packs` 跳过复制。
+- 从 `AC_PACK_ROOT` 或可执行文件附近的分发目录复制内置的 `capabilities/`、`apps/`、`schemas/`、`strategies/` 和 `packs/`。`--no-packs` 跳过复制。
 - `--template` 额外放入示例 workflow：`minimal` 用 mock 跑通一个 hello 流程，`allegro` 放入打开/关闭流程，`router` 放入自动布线流程。
 
 输出示例：
@@ -502,6 +502,18 @@ ac run artifact <run-id> <name-or-path> [--json]
 - `artifacts` 列出本次 run 记录的产物路径。
 - `artifact` 对文本直接输出；二进制或超过 2 MiB 的文件返回路径、大小和 `binary` 标志。
 - `ac artifact list|read` 是等价别名，计划移除。
+
+### 6.4 PCB 验证批次
+
+```bash
+ac verify drc packs/pcb-verification/examples/board-a.acverify --mock
+ac run suite pcb-verification packs/pcb-verification/examples/jobs.json --mock --json
+ac run suite pcb-verification /path/to/jobs.json --out /path/to/runs
+```
+
+`ac verify <check> <case.acverify>` 直接运行一个已启用的检查。`ac run suite <id> <jobs.json>` 按文件中的案例顺序执行，板内检查顺序由 suite 定义。`--out` 指定批次记录的根目录，省略时使用工作区配置。
+
+批次生成 `suite-result.json`，按案例和检查汇总 `pass`、`fail`、`not_evaluated`、`error`。个别检查失败时继续后续检查。批次结束后，有 `fail` 或 `error` 时退出 `20`。`not_evaluated` 表示分析完成，案例没有设定判定限值。案例格式和真实执行条件见[插件手册](../packs/pcb-verification/README.md)。
 
 ## 7. `session`：活动软件会话
 

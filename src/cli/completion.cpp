@@ -78,7 +78,7 @@ std::vector<std::string> subcommands(const std::string& command) {
                 "select", "close"};
     }
     if (command == "run") {
-        return {"start", "list", "status", "events", "cancel", "resume",
+        return {"start", "suite", "list", "status", "events", "cancel", "resume",
                 "artifacts", "artifact"};
     }
     if (command == "session") return {"list", "show", "close", "clean", "attach"};
@@ -195,6 +195,10 @@ std::vector<std::string> CompletionEngine::candidates(const std::vector<std::str
         const std::string second = words[1];
         if (second == "start") {
             for (const auto& workflow : facade_.workflows().list()) add(out, seen, workflow.id);
+          } else if (second == "suite") {
+              if (words.size() == 2) {
+                  for (const auto& id : facade_.workspace().suite_ids()) add(out, seen, id);
+              }
         } else {
             for (const auto& run : facade_.runs().list_runs()) {
                 add(out, seen, run.get_string("runId"));

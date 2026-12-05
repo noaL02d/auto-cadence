@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0",
+  "uid": "cap-cadence-verify-return-path",
+  "id": "cadence.verify.return-path",
+  "name": "Aurora Return Path",
+  "version": "1.0.0",
+  "appliesTo": {
+    "app": "allegro-x",
+    "versions": [
+      "25.1-*"
+    ]
+  },
+  "check": "return-path",
+  "recipe": "recipes/return-path.json",
+  "params": {
+    "input": {
+      "type": "file",
+      "extensions": [
+        ".acverify"
+      ],
+      "required": true
+    },
+    "out": {
+      "type": "directory"
+    }
+  },
+  "outputs": {
+    "verdict": {
+      "type": "string",
+      "required": true
+    },
+    "metrics": {
+      "type": "map"
+    },
+    "report": {
+      "type": "file",
+      "extensions": [
+        ".json"
+      ],
+      "required": true
+    },
+    "artifacts": {
+      "type": "list"
+    }
+  },
+  "drivers": [
+    {
+      "id": "desktop",
+      "kind": "desktop",
+      "priority": 10,
+      "action": "verification"
+    },
+    {
+      "id": "mock",
+      "kind": "mock",
+      "priority": 100
+    }
+  ],
+  "verify": [
+    "file_exists(outputs.report)"
+  ],
+  "evidence": [
+    "trace",
+    "report"
+  ],
+  "cli": {
+    "command": [
+      "verify",
+      "return-path"
+    ],
+    "summary": "Aurora Return Path",
+    "standalone": true,
+    "positional": [
+      "input"
+    ]
+  }
+}

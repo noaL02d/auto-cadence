@@ -5,6 +5,7 @@
 
 #include "ac/expression.hpp"
 #include "ac/util.hpp"
+#include "ac/verification.hpp"
 
 namespace ac {
 namespace {
@@ -119,6 +120,7 @@ DriverResult DesktopDriver::execute(const DriverRequest& request) {
     }
 
     const std::string action = request.action.empty() ? "capture" : request.action;
+    if (action == "verification") return execute_verification(request, &client_);
     Error agent_error;
     Json args = Json::object();
 

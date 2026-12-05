@@ -1,0 +1,10 @@
+{
+  "id": "allegro-x.aurora-selector",
+  "app": "allegro-x",
+  "strategy": "uia",
+  "match": {
+    "id": "AnalysisDialog\\.SelectWorkflow$",
+    "type": "ComboBox",
+    "enabled": true
+  }
+}

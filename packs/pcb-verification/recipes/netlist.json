@@ -1,0 +1,108 @@
+{
+  "schemaVersion": "1.0",
+  "stageBoard": true,
+  "stageCapture": true,
+  "startupRetryStep": "capture-project-loaded",
+  "launchArgs": [
+    "${captureProject}"
+  ],
+  "rawFile": "design-sync.txt",
+  "boardJournals": ["netlist.log", "genfeed.log", "swp.log"],
+  "steps": [
+    {
+      "id": "capture-project-loaded",
+      "op": "wait",
+      "timeoutMs": 60000,
+      "match": {
+        "name": "^${captureName}\\.opj$",
+        "type": "Pane"
+      }
+    },
+    {
+      "id": "select-schematic-design",
+      "op": "click",
+      "mouse": true,
+      "match": {
+        "name": "\\.dsn$",
+        "type": "TreeItem",
+        "enabled": true
+      }
+    },
+    {
+      "id": "preview-layout-changes",
+      "op": "click",
+      "mouse": true,
+      "match": {
+        "name": "^(?:&?Update Layout|更新\\s*Layout|更新版图|更新布局)(?:\\s|\\.|…|$)",
+        "type": "Button",
+        "enabled": true
+      }
+    },
+    {
+      "id": "capture-connectivity-differences",
+      "op": "read",
+      "to": "design-sync.txt",
+      "window": "^(?:Update Layout|更新\\s*Layout|更新版图|更新布局)(?:\\W|$)",
+      "match": {
+        "id": "^DesignSyncDialog\\.preview_tableView$",
+        "type": "Table"
+      },
+      "guard": "${boardPathPattern}",
+      "timeoutMs": 60000,
+      "blockWhile": "Generating Preview|正在生成.*预览"
+    },
+    {
+      "id": "cancel-design-sync",
+      "window": "^(?:Update Layout|更新\\s*Layout|更新版图|更新布局)(?:\\W|$)",
+      "op": "click",
+      "mouse": true,
+      "match": {
+        "id": "^DesignSyncDialog\\.cancel_button$",
+        "type": "Button",
+        "enabled": true
+      }
+    },
+    {
+      "id": "wait-preview-closed",
+      "op": "absent",
+      "window": "^(?:Update Layout|更新\\s*Layout|更新版图|更新布局)(?:\\W|$)"
+    }
+  ],
+  "mapping": {
+    "kind": "text",
+    "complete": "Changes|Differences|Connectivity|更改|差异|连通性",
+    "fields": {
+      "connectivityChanges": "(?:Connectivity Changes|Netlist Differences|连接更改|网表差异)\\s*[:：]\\s*([0-9]+)"
+    },
+    "zeroFields": {
+      "connectivityChanges": "(?:There are no connectivity differences to show|No (?:connectivity )?(?:differences|changes)|没有(?:要显示的)?(?:连接|连通性)?(?:差异|更改)|无(?:连接|连通性)?(?:差异|更改))"
+    },
+    "countFields": {
+      "connectivityChanges": "(?:^|\\n)(?:add|delete|edit|modify|添加|新建|删除|编辑|修改)(?:[ \\t]+|\\r?\\n)(?:Connection|Component(?! Property)|Net|Pin|连接|元件(?!属性)|器件(?!属性)|网络|引脚)(?:\\s|$)"
+    },
+    "reject": "Cannot determine|Unable to determine|not compatible|incompatible|无法确定|不兼容"
+  },
+  "mockMetrics": {
+    "connectivityChanges": 0
+  },
+  "defaultLimits": {
+    "connectivityChanges": {
+      "max": 0
+    }
+  },
+  "linkStagedBoard": true,
+  "knownDialogs": [
+    {
+      "title": "^(?:Allegro X Design Entry CIS|Cadence Capture CIS)$",
+      "guard": "ERROR\\(ORCAP-2426\\)",
+      "error": "Capture could not generate the Design Sync preview (ORCAP-2426)"
+    },
+    {
+      "title": "^(?:Select File Type|选择文件类型)$",
+      "guard": "(?:netlist|genfeed)\\.log[\\s\\S]*(?:has no type associated with it|未关联)",
+      "choice": "^Report$",
+      "listId": "^29113$",
+      "buttonId": "^1$"
+    }
+  ]
+}

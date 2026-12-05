@@ -9,6 +9,7 @@
 #include "ac/planner.hpp"
 #include "ac/scope.hpp"
 #include "ac/util.hpp"
+#include "ac/verification.hpp"
 #include "ac/workflow_service.hpp"
 
 namespace ac {
@@ -461,9 +462,18 @@ CapabilityRunResult RunService::start_capability(const CapabilityRunRequest& req
         DriverResult result = executor.execute(node, params, scope, context);
         if (result.ok) {
             outcome.outputs = result.outputs;
-            outcome.summary.info.status = "succeeded";
-            outcome.summary.succeeded = 1;
-            recorder.event("run", "info", "capability run succeeded");
+            const bool rejected = is_verification(*capability) && rejected_verdict(result.outputs);
+            outcome.summary.info.status = rejected ? "failed" : "succeeded";
+            outcome.summary.succeeded = rejected ? 0 : 1;
+            outcome.summary.failed = rejected ? 1 : 0;
+            if (rejected) {
+                const auto supplied = result.outputs.get_object("error");
+                outcome.error = Error{supplied.get_string("category", "verification"),
+                                      supplied.get_string("code", "PV006"),
+                                      supplied.get_string("message", result.message)};
+                outcome.summary.errors.push(outcome.error.to_json());
+            }
+            recorder.event("run", rejected ? "error" : "info", result.message);
         } else {
             outcome.error = result.error.code.empty()
                                 ? Error{"capability", "C108", "capability failed: " + capability->id}
@@ -497,6 +507,177 @@ CapabilityRunResult RunService::start_capability(const CapabilityRunRequest& req
     recorder.session(sessions.snapshot());
     recorder.complete(outcome.summary);
     return outcome;
+}
+
+RunSummary RunService::start_suite(const SuiteRunRequest& request) {
+    const auto* suite = workspace_.suite(request.suite_id);
+    if (!suite) throw AcError("suite", "PV010", "suite not found: " + request.suite_id);
+    const auto manifest_path = fs::canonical(request.manifest);
+    const auto manifest = load_json_file(manifest_path);
+    if (manifest.get_string("schemaVersion") != "1.0" ||
+        !manifest["cases"].is_array() || manifest["cases"].empty()) {
+        throw AcError("suite", "PV010", "suite manifest requires schemaVersion 1.0 and a cases array");
+    }
+
+    struct CaseRun {
+        fs::path path;
+        std::string name;
+        std::vector<std::pair<std::string, Node>> checks;
+        Error error;
+    };
+    std::vector<CaseRun> cases;
+    WorkflowDoc document;
+    document.id = suite->id;
+    document.name = suite->id;
+    const auto run_id = util::timestamp_compact() + "_suite-" + suite->id + "_" + util::random_hex(3);
+    const auto root = request.output_root.empty() ? workspace_.runs_dir() : request.output_root;
+    const auto run_dir = fs::absolute(root / run_id);
+
+    for (const auto& entry : manifest["cases"].elements()) {
+        CaseRun item;
+        try {
+            if (!entry.is_string() || entry.as_string().empty()) {
+                throw AcError("suite", "PV011", "case entry must be an .acverify path");
+            }
+            item.path = manifest_path.parent_path() / util::u8path(entry.as_string());
+            const auto job = load_verification_case(item.path);
+            item.path = job.file;
+            item.name = job.id;
+            for (const auto& check : job.checks) {
+                if (std::none_of(suite->checks.begin(), suite->checks.end(),
+                                 [&](const auto& listed) { return listed.first == check; })) {
+                    throw AcError("suite", "PV011", "unknown check " + check + " in " + job.id);
+                }
+            }
+            for (const auto& [check, capability] : suite->checks) {
+                if (std::find(job.checks.begin(), job.checks.end(), check) == job.checks.end()) continue;
+                Node node;
+                node.kind = NodeKind::Call;
+                node.id = "case-" + std::to_string(cases.size() + 1) + "-" + check;
+                node.capability = capability;
+                node.args.emplace_back("input", Expr::string_lit(util::path_to_utf8(item.path)));
+                node.args.emplace_back("out", Expr::string_lit(util::path_to_utf8(
+                    run_dir / "artifacts" / ("case-" + std::to_string(cases.size() + 1)))));
+                item.checks.emplace_back(check, node);
+                document.body.push_back(std::move(node));
+            }
+        } catch (const AcError& error) {
+            item.error = error.info();
+        } catch (const std::exception& error) {
+            item.error = Error{"suite", "PV011", error.what()};
+        }
+        cases.push_back(std::move(item));
+    }
+
+    RunRecorder recorder(run_dir, run_id);
+    SessionManager sessions(run_dir);
+    PlanContext planning;
+    planning.capabilities = &workspace_.capabilities();
+    planning.apps = &workspace_.apps();
+    planning.drivers = &workspace_.drivers();
+    planning.mock = request.mock;
+    const Json params = Json::Object{{"manifest", util::path_to_utf8(manifest_path)}};
+    recorder.plan(make_plan(document, params, planning, run_id));
+    auto context = make_run_context(workspace_, run_id, run_dir, params, {}, request.mock,
+                                    false, manifest_path.parent_path(), recorder, sessions);
+    RunSummary summary;
+    summary.info = RunInfo{run_id, suite->id, suite->id, "running", util::now_iso8601(), "",
+                           run_dir, params};
+    summary.inputs = static_cast<int>(cases.size());
+    Json results = Json::array();
+    Json counts = Json::Object{{"pass", 0}, {"fail", 0}, {"error", 0}, {"not_evaluated", 0}};
+    recorder.event("suite", "info", "suite started", params);
+    CallExecutor executor(workspace_.capabilities(), workspace_.apps(), workspace_.drivers(),
+                          workspace_.runtimes(), sessions, recorder);
+
+    std::unique_ptr<DesktopLease> desktop;
+    Error desktop_error;
+    if (!request.mock) {
+        try {
+            desktop = std::make_unique<DesktopLease>(context.defaultTimeoutMs);
+        } catch (const AcError& error) {
+            desktop_error = error.info();
+        }
+    }
+
+    bool cancelled = false;
+    for (auto& item : cases) {
+        if (fs::exists(run_dir / "cancel.requested")) {
+            cancelled = true;
+            break;
+        }
+        Json row = Json::Object{{"id", item.name}, {"input", util::path_to_utf8(item.path)}};
+        Json checks = Json::array();
+        if (!item.error.code.empty()) {
+            summary.errors.push(item.error.to_json());
+            row["error"] = item.error.to_json();
+            row["status"] = "error";
+            row["checks"] = std::move(checks);
+            counts["error"] = counts.get_int("error") + 1;
+            ++summary.failed;
+            recorder.event("verification", "error", "could not load suite case", row);
+            results.push(std::move(row));
+            continue;
+        }
+        bool rejected = false;
+        for (const auto& [name, node] : item.checks) {
+            if (fs::exists(run_dir / "cancel.requested")) {
+                cancelled = true;
+                break;
+            }
+            Json args = Json::object();
+            for (const auto& [key, value] : node.args) args[key] = value.text;
+            DriverResult step;
+            try {
+                if (!desktop_error.code.empty()) throw AcError(desktop_error);
+                Scope scope;
+                step = executor.execute(node, args, scope, context);
+            } catch (const AcError& error) {
+                step.error = error.info();
+            } catch (const std::exception& error) {
+                step.error = Error{"suite", "PV012", error.what()};
+            }
+            Json result = step.outputs;
+            result["check"] = name;
+            if (!step.ok) {
+                result["verdict"] = "error";
+                result["error"] = step.error.to_json();
+            }
+            const auto verdict = result.get_string("verdict", "error");
+            counts[verdict] = counts.get_int(verdict) + 1;
+            if (verdict == "fail" || verdict == "error") {
+                rejected = true;
+                Json error = result.get_object("error");
+                if (error.empty()) error = Error{"verification", "PV006", "limits not met"}.to_json();
+                error["caseId"] = item.name;
+                error["check"] = name;
+                summary.errors.push(std::move(error));
+            }
+            recorder.event("verification", rejected_verdict(result) ? "error" : "info",
+                           item.name + " " + name + " " + verdict, result);
+            checks.push(std::move(result));
+        }
+        row["checks"] = std::move(checks);
+        row["status"] = cancelled ? "cancelled" : (rejected ? "failed" : "completed");
+        results.push(std::move(row));
+        if (cancelled) break;
+        if (rejected) ++summary.failed;
+        else ++summary.succeeded;
+    }
+
+    summary.info.status = cancelled ? "cancelled" : (summary.failed ? "failed" : "succeeded");
+    summary.info.finishedAt = util::now_iso8601();
+    const auto report = run_dir / "suite-result.json";
+    util::atomic_write(report, Json(Json::Object{{"suite", suite->id}, {"runId", run_id},
+        {"status", summary.info.status}, {"counts", counts}, {"cases", results}}).dump(2) + "\n");
+    recorder.artifact(util::path_to_utf8(report));
+    if (!fs::exists(run_dir / "ui-trace.jsonl")) util::write_file(run_dir / "ui-trace.jsonl", "");
+    summary.artifacts = recorder.artifacts();
+    recorder.event("suite", summary.info.status == "succeeded" ? "info" : "error",
+                   "suite " + summary.info.status, counts);
+    recorder.session(sessions.snapshot());
+    recorder.complete(summary);
+    return summary;
 }
 
 fs::path RunService::locate_run(const std::string& run_id) const {
@@ -560,7 +741,7 @@ Json RunService::cancel(const std::string& run_id) const {
     Json out = Json::object();
     out["runId"] = dir.filename().string();
     out["status"] = "cancel-requested";
-    out["note"] = "runs are synchronous; this marker is checked between nodes in detached runs";
+    out["note"] = "suite runs check this marker between checks; other runs are synchronous";
     return out;
 }
 

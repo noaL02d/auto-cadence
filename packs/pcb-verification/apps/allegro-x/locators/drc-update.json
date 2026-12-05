@@ -1,0 +1,10 @@
+{
+  "id": "allegro-x.drc-update",
+  "app": "allegro-x",
+  "strategy": "uia",
+  "match": {
+    "name": "^(?:Update DRC|更新 DRC)(?:\\s|\\(|$)",
+    "type": "Button",
+    "enabled": true
+  }
+}

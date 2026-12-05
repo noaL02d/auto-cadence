@@ -1,0 +1,9 @@
+{
+  "id": "allegro-x.drc-finished",
+  "app": "allegro-x",
+  "strategy": "uia",
+  "match": {
+    "name": "^(?:Up To Date|Up-to-Date|最新|已更新|最新状态)$",
+    "type": "Text"
+  }
+}

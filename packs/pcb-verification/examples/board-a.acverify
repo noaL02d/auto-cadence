@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "1.0",
+  "id": "board-a",
+  "board": "board-a.brd",
+  "captureProject": "capture/board-a.opj",
+  "projectRoot": "capture",
+  "checks": [
+    "drc",
+    "dfm",
+    "connectivity",
+    "netlist",
+    "impedance",
+    "crosstalk",
+    "return-path",
+    "ir-drop",
+    "pspice"
+  ],
+  "settings": {
+    "dfm": {
+      "ruleName": "Fab DFM Rules"
+    },
+    "impedance": {
+      "setup": "aurora/impedance.xml"
+    },
+    "crosstalk": {
+      "setup": "aurora/crosstalk.xml"
+    },
+    "return-path": {
+      "setup": "aurora/return-path.xml"
+    },
+    "ir-drop": {
+      "setup": "aurora/ir-drop.xml"
+    },
+    "pspice": {
+      "profile": "TRAN",
+      "solverLog": "board-a-PSpiceFiles/SCHEMATIC1/TRAN/TRAN.out",
+      "waveform": "board-a-PSpiceFiles/SCHEMATIC1/TRAN/TRAN.dat"
+    }
+  },
+  "limits": {
+    "impedance": {
+      "minOhms": {
+        "min": 45
+      },
+      "maxOhms": {
+        "max": 55
+      }
+    },
+    "crosstalk": {
+      "maxCrosstalkPercent": {
+        "max": 5
+      }
+    },
+    "return-path": {
+      "minReturnPathQuality": {
+        "min": 0.8
+      }
+    },
+    "ir-drop": {
+      "maxDropMv": {
+        "max": 35
+      }
+    },
+    "pspice": {
+      "gain": {
+        "min": 0.95,
+        "max": 1.05
+      }
+    }
+  }
+}

@@ -13,6 +13,8 @@ namespace ac {
 
 namespace fs = std::filesystem;
 
+class LocatorStore;
+
 enum class DriverKind { Console, Desktop, Vision, Cli, Mock };
 
 std::string to_string(DriverKind kind);
@@ -38,6 +40,7 @@ struct DriverRequest {
     Json session = Json::object();
     const Capability* capability = nullptr;
     const AppProfile* appProfile = nullptr;
+    const LocatorStore* locators = nullptr;
     fs::path runDir;
     fs::path artifactsDir;
     fs::path strategiesDir;

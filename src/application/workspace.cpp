@@ -23,7 +23,8 @@ fs::path Workspace::discover(const fs::path& explicit_home) {
     fs::path candidate = cwd;
     for (int depth = 0; depth < 8 && !candidate.empty(); ++depth) {
         if (fs::is_directory(candidate / "workflows", ec) ||
-            fs::is_directory(candidate / "capabilities", ec)) {
+            fs::is_directory(candidate / "capabilities", ec) ||
+            fs::is_directory(candidate / "packs", ec)) {
             return fs::weakly_canonical(candidate, ec);
         }
         const fs::path parent = candidate.parent_path();
@@ -55,6 +56,7 @@ void Workspace::load() {
     capabilities_.load_dir(capabilities_dir());
     apps_.load_dir(apps_dir());
     locators_.load_dir(apps_dir());
+    load_packs();
     drivers_ = make_default_drivers();
     runtimes_ = make_default_runtimes();
 

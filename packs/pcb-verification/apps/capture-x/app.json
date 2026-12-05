@@ -1,0 +1,51 @@
+{
+  "id": "capture-x",
+  "name": "Cadence Capture CIS",
+  "processes": [
+    "Capture.exe"
+  ],
+  "versions": [
+    "25.1-*"
+  ],
+  "locales": [
+    "en-US",
+    "zh-CN"
+  ],
+  "inputMode": "foreground",
+  "executables": {
+    "editor": "${CADENCE_ROOT}/tools/bin/Capture.exe",
+    "detachedCompanion": "${CADENCE_ROOT}/tools/bin/simmgr.exe",
+    "detachedViewer": "${CADENCE_ROOT}/tools/bin/pspice.exe"
+  },
+  "licenseEvidence": "Allegro Enterprise System Design Authoring",
+  "requiredProduct": "^Allegro Enterprise System Design Authoring$",
+  "foregroundProducts": true,
+  "windows": [
+    {
+      "id": "main",
+      "process": "Capture.exe",
+      "titleRegex": "^Allegro Enterprise System Design Authoring",
+      "productDialog": "Product (Choices|Selection)|产品选择",
+      "productStrategy": "highest"
+    }
+  ],
+  "companions": [
+    "pspice.exe",
+    "pspiceaa.exe"
+  ],
+  "companionProductDialog": "PSpice.*Product (Choices|Selection)|PSpice.*产品选择",
+  "requiredCompanionProduct": "^Allegro Enterprise System Design Authoring$",
+  "detachedViewerTitle": "\\[${waveformName}(?:\\s|\\(|\\])",
+  "startupDialog": "^Capture Custom Launch$",
+  "startupFailureDialog": "^orCapture_res64$",
+  "startupButton": "^(No|否)$",
+  "launchWorkingDirectory": "executable",
+  "startupRetries": 1,
+  "knownDialogs": [
+    {
+      "title": "^(?:Allegro X Design Entry CIS|Cadence Capture CIS)$",
+      "guard": "detected projects that were not properly closed|检测到.*工程.*未.*关闭",
+      "buttonId": "^2$"
+    }
+  ]
+}

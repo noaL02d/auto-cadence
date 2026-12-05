@@ -4,6 +4,7 @@
 #include "ac/expression.hpp"
 #include "ac/parser.hpp"
 #include "ac/util.hpp"
+#include "ac/verification.hpp"
 
 namespace ac {
 namespace {
@@ -137,6 +138,7 @@ DriverRequest CallExecutor::build_request(const Node& node, const Capability& ca
     request.with = spec.with;
     request.capability = &capability;
     request.appProfile = app;
+    request.locators = context.locators;
     request.runDir = context.runDir;
     request.artifactsDir = context.artifactsDir;
     request.strategiesDir = context.strategiesDir;
@@ -314,9 +316,17 @@ DriverResult CallExecutor::execute(const Node& node, const Json& raw_args, Scope
                 sessions_.create(capability->app, *session_value, "ready", "driver");
             }
         }
-        for (const auto& [name, value] : result.outputs.fields()) {
-            (void)name;
-            if (output_is_file_path(value)) recorder_.artifact(value.as_string());
+        if (is_verification(*capability)) {
+            const auto& report = result.outputs["report"];
+            if (output_is_file_path(report)) recorder_.artifact(report.as_string());
+            for (const auto& artifact : result.outputs["artifacts"].elements()) {
+                if (output_is_file_path(artifact)) recorder_.artifact(artifact.as_string());
+            }
+        } else {
+            for (const auto& [name, value] : result.outputs.fields()) {
+                (void)name;
+                if (output_is_file_path(value)) recorder_.artifact(value.as_string());
+            }
         }
         recorder_.event("call", "info", capability->id + " completed",
                         Json::Object{{"capability", capability->id}});

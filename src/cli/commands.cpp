@@ -450,6 +450,21 @@ int run_command(ApplicationFacade& facade, const ParsedArgs& args,
         return 0;
     }
     std::string sub = rest[0];
+    if (sub == "suite") {
+        const auto id = require_at(rest, 1, "suite id");
+        const auto manifest = util::u8path(require_at(rest, 2, "job manifest"));
+        if (rest.size() != 3) usage_error("usage: ac run suite <id> <jobs.json> [--out DIR] [--mock]");
+        const auto summary = facade.runs().start_suite(SuiteRunRequest{
+            id, manifest, util::u8path(args.get("out")), args.flag("mock") || facade.workspace().config().mock});
+        if (json_output()) print_json(envelope_ok(summary.to_json()));
+        else {
+            print_line("run " + summary.info.id + ": " + summary.info.status);
+            print_line("  cases: " + std::to_string(summary.inputs) + "  completed: " +
+                       std::to_string(summary.succeeded) + "  failed: " + std::to_string(summary.failed));
+            print_line("  report: " + util::path_to_utf8(summary.info.dir / "suite-result.json"));
+        }
+        return summary.info.status == "succeeded" ? 0 : 20;
+    }
     if (sub == "list") {
         Json runs = Json::array();
         for (const auto& run : facade.runs().list_runs()) runs.push(run);

@@ -1,0 +1,9 @@
+{
+  "id": "allegro-x.aurora-load",
+  "app": "allegro-x",
+  "strategy": "uia",
+  "match": {
+    "id": "AnalysisDialog\\.LoadWorkflow$",
+    "enabled": true
+  }
+}

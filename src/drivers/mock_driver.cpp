@@ -5,6 +5,7 @@
 #include <set>
 
 #include "ac/util.hpp"
+#include "ac/verification.hpp"
 
 namespace ac {
 namespace {
@@ -140,6 +141,8 @@ DriverResult MockDriver::execute(const DriverRequest& request) {
         result.attempts.back().message = result.error.message;
         return result;
     }
+
+    if (is_verification(capability)) return execute_verification(request, nullptr);
 
     Json outputs = Json::object();
     for (const auto& port : capability.outputs) {

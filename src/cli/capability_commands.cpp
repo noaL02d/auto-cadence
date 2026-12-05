@@ -522,7 +522,9 @@ int run_capability_direct(ApplicationFacade& facade, const Capability& capabilit
         if (result.ok()) {
             print_json(envelope_ok(std::move(data)));
         } else {
-            print_json(envelope_error(result.error, capability_exit_code(result.error)));
+            Json failed = envelope_error(result.error, capability_exit_code(result.error));
+            if (result.outputs.contains("verdict")) failed["data"] = std::move(data);
+            print_json(failed);
         }
         return result.ok() ? 0 : capability_exit_code(result.error);
     }
@@ -563,7 +565,7 @@ std::string core_usage(const std::string& command) {
         return "ac exec [workflow] [--workflow <id>] [--out <dir>] [--mock] [--json]";
     }
     if (command == "run") {
-        return "ac run start <workflow> | list | status | events | cancel | artifacts | artifact ...";
+        return "ac run start <workflow> | suite <id> <jobs.json> | list | status | events | cancel | artifacts | artifact ...";
     }
     if (command == "session") {
         return "ac session list|show|close|clean [--json]";
@@ -1093,6 +1095,7 @@ int capability_command(ApplicationFacade& facade, const ParsedArgs& args,
 
     if (sub == "lint") {
         Json errors = Json::array();
+        for (const auto& error : facade.workspace().load_errors()) errors.push(Json(error));
         for (const auto& error : index.errors()) errors.push(Json(error));
         for (const Capability* capability : registry.all()) {
             if (capability->cli.standalone && capability->cli.command.empty()) {
@@ -1100,9 +1103,10 @@ int capability_command(ApplicationFacade& facade, const ParsedArgs& args,
                                  " is standalone but has no cli.command"));
             }
         }
+        const bool clean = errors.elements().empty();
         if (json_output()) {
             Json out = Json::object();
-            out["ok"] = errors.elements().empty();
+            out["ok"] = clean;
             out["errors"] = std::move(errors);
             print_json(envelope_ok(out));
         } else if (errors.elements().empty()) {
@@ -1110,7 +1114,7 @@ int capability_command(ApplicationFacade& facade, const ParsedArgs& args,
         } else {
             for (const auto& error : errors.elements()) print_line(red("error") + " " + error.as_string());
         }
-        return errors.elements().empty() ? 0 : 10;
+        return clean ? 0 : 10;
     }
 
     usage_error("unknown capability subcommand: " + sub);

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0",
+  "uid": "cap-cadence-verify-netlist",
+  "id": "cadence.verify.netlist",
+  "name": "Capture Design Sync Compare",
+  "version": "1.0.0",
+  "appliesTo": {
+    "app": "capture-x",
+    "versions": [
+      "25.1-*"
+    ]
+  },
+  "check": "netlist",
+  "recipe": "recipes/netlist.json",
+  "params": {
+    "input": {
+      "type": "file",
+      "extensions": [
+        ".acverify"
+      ],
+      "required": true
+    },
+    "out": {
+      "type": "directory"
+    }
+  },
+  "outputs": {
+    "verdict": {
+      "type": "string",
+      "required": true
+    },
+    "metrics": {
+      "type": "map"
+    },
+    "report": {
+      "type": "file",
+      "extensions": [
+        ".json"
+      ],
+      "required": true
+    },
+    "artifacts": {
+      "type": "list"
+    }
+  },
+  "drivers": [
+    {
+      "id": "desktop",
+      "kind": "desktop",
+      "priority": 10,
+      "action": "verification"
+    },
+    {
+      "id": "mock",
+      "kind": "mock",
+      "priority": 100
+    }
+  ],
+  "verify": [
+    "file_exists(outputs.report)"
+  ],
+  "evidence": [
+    "trace",
+    "report"
+  ],
+  "cli": {
+    "command": [
+      "verify",
+      "netlist"
+    ],
+    "summary": "Capture Design Sync Compare",
+    "standalone": true,
+    "positional": [
+      "input"
+    ]
+  }
+}

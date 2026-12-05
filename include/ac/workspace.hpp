@@ -1,6 +1,7 @@
 #pragma once
 
 #include <filesystem>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -12,6 +13,11 @@
 namespace ac {
 
 namespace fs = std::filesystem;
+
+struct SuiteDefinition {
+    std::string id;
+    std::vector<std::pair<std::string, std::string>> checks;
+};
 
 // A workspace is a directory with workflows/, capabilities/, apps/,
 // strategies/, schemas/ and runs/. Discovery order: explicit path, AC_HOME,
@@ -39,9 +45,12 @@ public:
     DriverRegistry& drivers() { return drivers_; }
     AppRuntimeRegistry& runtimes() { return runtimes_; }
     const std::vector<std::string>& load_errors() const { return load_errors_; }
+    const SuiteDefinition* suite(const std::string& id) const;
+    std::vector<std::string> suite_ids() const;
 
 private:
     void load();
+    void load_packs();
 
     fs::path home_;
     Config config_;
@@ -50,6 +59,7 @@ private:
     LocatorStore locators_;
     DriverRegistry drivers_;
     AppRuntimeRegistry runtimes_;
+    std::map<std::string, SuiteDefinition> suites_;
     std::vector<std::string> load_errors_;
 };
 

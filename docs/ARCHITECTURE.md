@@ -49,12 +49,13 @@ Engine 不 include 任何 Cadence 软件知识。软件差异由 capability mani
 | `include/ac/tui`、`src/tui` | 跨平台行编辑器、历史、Tab 补全、ANSI 颜色 |
 | `include/ac/cli`、`src/cli` | 参数、命令、动态 capability 分发、shell、补全脚本、输出 |
 | `agents/` | `ac-agent.exe`：Win32 / UI Automation 代理 |
+| `packs/<id>/` | 可随工作区安装的插件。清单声明 suite，应用和 capability 沿用现有注册表 |
 
 ## 3. 运行流程
 
 ```text
 Workspace::discover
-  └─ 加载 config.json、capabilities/、apps/、locators/、drivers、runtimes
+  └─ 加载 config.json、capabilities/、apps/、locators/、drivers、runtimes、packs/
 WorkflowService::load
   └─ workflow.json → WorkflowDoc(AST)
 WorkflowService::validate
@@ -73,6 +74,8 @@ RunService::start
             └─ 绑定 outputs 到 workflow 变量
        └─ 控制流：let/if/foreach/try/wait/assert/fail/emit
 ```
+
+`RunService::start_suite` 从案例清单生成调用计划，按顺序使用同一个 `CallExecutor` 执行各项检查，并通过 `RunRecorder` 写入批次记录。单项调用与 `.cflow` 调用使用相同的 capability 契约。
 
 ## 4. 会话模型
 
@@ -98,7 +101,7 @@ driver 可以继续细化状态（`busy`、`modal`），workflow 不需要知道
 | 优先级 | kind | 形态 | 当前状态 |
 |---|---|---|---|
 | 1 | `console` | SKILL / Tcl 命令通道 | 扩展点（占位） |
-| 2 | `desktop` | Win32 + UI Automation（`ac-agent.exe`） | launch/capture/close/wait/menu/uia/type |
+| 2 | `desktop` | Win32 + UI Automation（`ac-agent.exe`） | launch/capture/close/wait/menu/uia/type 和验证配方 |
 | 3 | `vision` | 模板 / OCR（MaaFramework 等） | 扩展点（占位） |
 | 4 | `cli` | 批处理进程（report/artwork/nctape/…） | 已实现 |
 | 5 | `mock` | 契约测试、无 Cadence 运行 | 已实现 |
@@ -116,6 +119,7 @@ capability 的 `drivers` 数组按 `priority` 排序；planner 只读探测，�
 | `ui-trace.jsonl` | 每次 driver 尝试的 driver、kind、状态、耗时、置信度 |
 | `session.json` | 会话快照 |
 | `run.json` | 汇总、错误、产物 |
+| `suite-result.json` | 验证批次的案例、实际测量值和判定统计 |
 | `artifacts/` | 驱动产物；批处理工具可能写在其工作目录 |
 
 失败时可以从 `run.json -> errors -> code` 定位到层，再查 `ui-trace.jsonl` 的 driver/locator/attempt。
@@ -123,6 +127,7 @@ capability 的 `drivers` 数组按 `priority` 排序；planner 只读探测，�
 ## 7. 并发与隔离
 
 - 同一交互桌面的 GUI 输入必须串行；当前 run 内天然串行。
+- PCB 验证批次持有 Windows 会话级互斥锁。检查以独立工作副本启动，用 Windows Job Object 限定窗口操作和进程清理的范围。
 - CLI/批处理步骤可按文件并行（foreach 的顺序执行是安全默认，后续可加 `parallel` 非 GUI 节点）。
 - 横向扩展靠多 Windows 会话/VM，不在单桌面追求 GUI 并行。
 - Router 运行时在启动 `specctra` 的同时用 agent 线程选择产品窗口。
@@ -142,7 +147,7 @@ capability 的 `drivers` 数组按 `priority` 排序；planner 只读探测，�
 | 新增一个 Cadence 功能 | 新增 `capabilities/<id>/capability.json`；必要时补 driver action/参数 |
 | 新增一个软件 | 新增 `apps/<app>/app.json` + locators + capability pack；不改 engine |
 | 新增一种传输 | 实现 `IDriver` 并注册到 `make_default_drivers` |
-| 新增需要多步编排的软件逻辑 | 实现 `AppRuntime` 并注册到 `make_default_runtimes` |
+| 新增需要多步编排的软件逻辑 | 验证类 GUI 流程使用插件配方，其他软件运行时可注册 `AppRuntime` |
 | 新增 CLI 视图 | 只调用 Application 服务，不写业务分支 |
 | 新增 MCP 工具 | 复用 Application 服务，不 shell out 到 CLI |
 
@@ -151,5 +156,5 @@ capability 的 `drivers` 数组按 `priority` 排序；planner 只读探测，�
 - **AST 落盘、DSL 投影**：CLI 编辑不需要维护带注释的 CST；注释映射为节点 `note`。
 - **不做图灵完备 DSL**：`if/foreach/try/wait/assert/fail/emit` 冻结为 v1 节点集合。
 - **错误策略**：`defaults.on_error: continue` 会在节点边界记录错误并继续；`stop` 立即失败；`pause` 当前按 `stop` 处理（CLI 无交互暂停）。局部恢复用 `try/on error`。
-- **真实 GUI 不追求 100% 无人值守**：优先控制台/批处理；GUI 保留多信号等待、回退和证据。
+- **验证配方可无人值守执行**。窗口状态和本次生成的产物共同提供完成信号，异常时记录界面证据并清理进程。
 - **Windows 专属驱动隔离**：核心可在 Linux 编译并用 mock 全量测试；Windows 代码只在 `_WIN32` 和 `agents/` 中出现。

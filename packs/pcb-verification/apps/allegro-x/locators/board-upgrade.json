@@ -1,0 +1,10 @@
+{
+  "id": "allegro-x.board-upgrade",
+  "app": "allegro-x",
+  "strategy": "uia",
+  "match": {
+    "name": "^(?:&?Yes|是)(?:\\(|$)",
+    "type": "Button",
+    "enabled": true
+  }
+}

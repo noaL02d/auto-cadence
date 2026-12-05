@@ -1,0 +1,158 @@
+{
+  "schemaVersion": "1.0",
+  "stageBoard": true,
+  "launchArgs": [
+    "${board}"
+  ],
+  "rawFile": "dfm-report.txt",
+  "inputs": {
+    "ruleName": "text",
+    "ruleDomain": "text"
+  },
+  "inputDefaults": {
+    "ruleDomain": "DFF"
+  },
+  "steps": [
+    {
+      "id": "confirm-board-format-upgrade",
+      "op": "click",
+      "locator": "allegro-x.board-upgrade",
+      "window": "^(?:Allegro Enterprise PCB Designer|Allegro X.*Enterprise)$",
+      "timeoutMs": 25000,
+      "optional": true,
+      "guard": "(?:created|saved).*version|使用版本.*创建|当前软件.*兼容",
+      "skipWhenWindow": "${boardName}"
+    },
+    {
+      "id": "board-loaded",
+      "op": "wait",
+      "window": "${boardName}",
+      "timeoutMs": 40000
+    },
+    {
+      "id": "open-constraint-manager",
+      "op": "click",
+      "window": "${boardName}",
+      "match": {
+        "name": "^(?:Constraint Manager|约束管理器)(?:\\s|\\(|$)",
+        "type": "Button",
+        "enabled": true
+      }
+    },
+    {
+      "id": "open-manufacturing-constraints",
+      "op": "click",
+      "window": "Constraint Manager|约束管理器",
+      "match": {
+        "id": "m_domainSelector.*toolboxbutton$",
+        "name": "^(?:Manufacturing|制造)$",
+        "type": "Button",
+        "enabled": true
+      },
+      "mouse": true
+    },
+    {
+      "id": "open-dfm-constraint-sets",
+      "op": "click",
+      "window": "Constraint Manager|约束管理器",
+      "match": {
+        "name": "^${ruleDomainPattern}\\s+(?:CSets?|Constraint Sets?|约束集)$",
+        "type": "TreeItem",
+        "enabled": true
+      },
+      "mouse": true
+    },
+    {
+      "id": "configured-dfm-rule",
+      "op": "wait",
+      "window": "Constraint Manager|约束管理器",
+      "match": {
+        "name": "^${ruleNamePattern}$"
+      },
+      "timeoutMs": 30000
+    },
+    {
+      "id": "close-constraint-manager",
+      "op": "key",
+      "window": "Constraint Manager|约束管理器",
+      "key": 115,
+      "modifier": 18
+    },
+    {
+      "id": "open-board-status",
+      "op": "menu",
+      "path": "^(?:&?Display|显示)/^(?:&?Status|状态)(?:\\s|\\(|\\.|…|$)",
+      "window": "${boardName}"
+    },
+    {
+      "id": "update-dynamic-shapes",
+      "op": "click",
+      "locator": "allegro-x.shape-update",
+      "window": "^(?:Status|Design Status|状态|设计状态)$",
+      "timeoutMs": 45000
+    },
+    {
+      "id": "online-dfm-enabled",
+      "op": "wait",
+      "window": "^(?:Status|Design Status|状态|设计状态)$",
+      "locator": "allegro-x.dfm-enabled"
+    },
+    {
+      "id": "update-drc",
+      "op": "click",
+      "locator": "allegro-x.drc-update",
+      "window": "^(?:Status|Design Status|状态|设计状态)$",
+      "timeoutMs": 45000
+    },
+    {
+      "id": "drc-up-to-date",
+      "op": "wait",
+      "window": "^(?:Status|Design Status|状态|设计状态)$",
+      "locator": "allegro-x.drc-finished",
+      "timeoutMs": 90000
+    },
+    {
+      "id": "capture-dfm-run-status",
+      "op": "read",
+      "to": "dfm-status.txt",
+      "window": "^(?:Status|Design Status|状态|设计状态)$"
+    },
+    {
+      "id": "close-status",
+      "op": "click",
+      "locator": "allegro-x.status-ok",
+      "window": "^(?:Status|Design Status|状态|设计状态)$"
+    },
+    {
+      "id": "open-dfm-browser",
+      "op": "menu",
+      "path": "^(?:&?Tools|工具)/^(?:&?DRC Browser|DRC 浏览器)",
+      "window": "${boardName}"
+    },
+    {
+      "id": "capture-dfm-domains",
+      "op": "read",
+      "to": "dfm-report.txt",
+      "window": "DRC Browser|DRC 浏览器",
+      "match": {
+        "name": "DRC Errors|DRC 错误",
+        "type": "Header"
+      }
+    }
+  ],
+  "mapping": {
+    "kind": "text",
+    "complete": "DRC Errors|DRC 错误",
+    "sumFields": {
+      "dfmErrors": "(?:^|\\n)(?:Design for (?:Fabrication|Assembly|Test)|DFF|DFA|DFT|DFM|可制造性|可装配性|可测试性)[^\\r\\n]*\\r?\\n([0-9]+)\\r?\\n[0-9]+"
+    }
+  },
+  "mockMetrics": {
+    "dfmErrors": 0
+  },
+  "defaultLimits": {
+    "dfmErrors": {
+      "max": 0
+    }
+  }
+}

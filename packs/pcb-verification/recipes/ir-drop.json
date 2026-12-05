@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "1.0",
+  "stageBoard": true,
+  "launchArgs": [
+    "${board}"
+  ],
+  "rawFile": "aurora.csv",
+  "inputs": {
+    "setup": "file"
+  },
+  "steps": [
+    {
+      "id": "confirm-board-format-upgrade",
+      "op": "click",
+      "locator": "allegro-x.board-upgrade",
+      "window": "^(?:Allegro Enterprise PCB Designer|Allegro X.*Enterprise)$",
+      "timeoutMs": 25000,
+      "optional": true,
+      "guard": "(?:created|saved).*version|使用版本.*创建|当前软件.*兼容",
+      "skipWhenWindow": "${boardName}"
+    },
+    {
+      "id": "board-loaded",
+      "op": "wait",
+      "window": "${boardName}",
+      "timeoutMs": 40000
+    },
+    {
+      "id": "open-aurora-workflows",
+      "op": "menu",
+      "path": "^(?:&?Analyze|分析)/^(?:&?Workflows? Manager|工作流管理器)",
+      "window": "${boardName}"
+    },
+    {
+      "id": "open-workflow-selector",
+      "op": "click",
+      "locator": "allegro-x.aurora-selector",
+      "window": "${boardName}"
+    },
+    {
+      "id": "activate-workflow",
+      "op": "click",
+      "window": "${boardName}",
+      "match": {
+        "name": "^(?:IR Drop Workflow|压降工作流)$",
+        "type": "ListItem",
+        "enabled": true
+      }
+    },
+    {
+      "id": "load-saved-workflow",
+      "op": "click",
+      "locator": "allegro-x.aurora-load",
+      "window": "${boardName}",
+      "scrollWithin": "Analysis WorkflowsBar$"
+    },
+    {
+      "id": "set-setup",
+      "op": "set",
+      "locator": "allegro-x.file-name",
+      "window": "^(?:Open|打开|Load (?:Analysis )?Workflow(?: Settings)?|加载.*工作流|选择.*文件)",
+      "text": "${setup}"
+    },
+    {
+      "id": "confirm-setup",
+      "op": "click",
+      "window": "^(?:Open|打开|Load (?:Analysis )?Workflow(?: Settings)?|加载.*工作流|选择.*文件)",
+      "match": {
+        "name": "^(?:&?Open|打开|&?OK|确定)(?:\\(|$)",
+        "type": "Button",
+        "enabled": true
+      },
+      "mouse": true
+    },
+    {
+      "id": "verify-loaded-workflow",
+      "op": "wait",
+      "window": "${boardName}",
+      "match": {
+        "id": "AnalysisDialog\\.SelectWorkflow$",
+        "type": "ComboBox",
+        "value": "^(?:IR Drop Workflow|压降工作流)$"
+      },
+      "timeoutMs": 20000
+    },
+    {
+      "id": "start-aurora-solver",
+      "op": "click",
+      "locator": "allegro-x.aurora-start",
+      "window": "${boardName}",
+      "scrollWithin": "Analysis WorkflowsBar$",
+      "timeoutMs": 45000
+    },
+    {
+      "id": "open-result-table",
+      "op": "click",
+      "locator": "allegro-x.aurora-table",
+      "window": "${boardName}",
+      "scrollWithin": "Analysis WorkflowsBar$",
+      "timeoutMs": 120000
+    },
+    {
+      "id": "export-analysis-table",
+      "op": "click",
+      "window": "Impedance.*(?:Table|Results)|Crosstalk.*(?:Table|Results)|Return Path.*(?:Table|Results)|(?:IR Drop|Voltage Drop).*(?:Table|Results)|阻抗.*(?:表|结果)|串扰.*(?:表|结果)|回流.*(?:表|结果)|(?:压降|电压降).*(?:表|结果)",
+      "match": {
+        "name": "(?:Export.*(?:CSV|Table|Data)|Save.*(?:CSV|Table)|CSV|导出|保存.*表)",
+        "enabled": true
+      }
+    },
+    {
+      "id": "set-report",
+      "op": "set",
+      "locator": "allegro-x.file-name",
+      "window": "(?:Save As|Export.*(?:Table|CSV)|Save.*(?:Table|CSV)|另存为|导出|保存.*(?:表|CSV))",
+      "text": "${report}"
+    },
+    {
+      "id": "confirm-report",
+      "op": "click",
+      "window": "(?:Save As|Export.*(?:Table|CSV)|Save.*(?:Table|CSV)|另存为|导出|保存.*(?:表|CSV))",
+      "match": {
+        "name": "^(?:&?Save|保存|&?OK|确定)(?:\\(|$)",
+        "type": "Button",
+        "enabled": true
+      },
+      "mouse": true
+    },
+    {
+      "id": "wait-for-exported-table",
+      "op": "file",
+      "source": "${report}",
+      "timeoutMs": 30000
+    }
+  ],
+  "mapping": {
+    "kind": "csv",
+    "separator": ",",
+    "columns": {
+      "maxDropMv": {
+        "header": "(?:IR Drop|Voltage Drop|压降|电压降)\\s*\\(mV\\)",
+        "aggregate": "maxAbs"
+      }
+    }
+  },
+  "mockMetrics": {
+    "maxDropMv": 27.5
+  }
+}

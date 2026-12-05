@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0",
+  "uid": "cap-cadence-verify-pspice",
+  "id": "cadence.verify.pspice",
+  "name": "Capture PSpice Simulation",
+  "version": "1.0.0",
+  "appliesTo": {
+    "app": "capture-x",
+    "versions": [
+      "25.1-*"
+    ]
+  },
+  "check": "pspice",
+  "recipe": "recipes/pspice.json",
+  "params": {
+    "input": {
+      "type": "file",
+      "extensions": [
+        ".acverify"
+      ],
+      "required": true
+    },
+    "out": {
+      "type": "directory"
+    }
+  },
+  "outputs": {
+    "verdict": {
+      "type": "string",
+      "required": true
+    },
+    "metrics": {
+      "type": "map"
+    },
+    "report": {
+      "type": "file",
+      "extensions": [
+        ".json"
+      ],
+      "required": true
+    },
+    "artifacts": {
+      "type": "list"
+    }
+  },
+  "drivers": [
+    {
+      "id": "desktop",
+      "kind": "desktop",
+      "priority": 10,
+      "action": "verification"
+    },
+    {
+      "id": "mock",
+      "kind": "mock",
+      "priority": 100
+    }
+  ],
+  "verify": [
+    "file_exists(outputs.report)"
+  ],
+  "evidence": [
+    "trace",
+    "report"
+  ],
+  "cli": {
+    "command": [
+      "verify",
+      "pspice"
+    ],
+    "summary": "Capture PSpice Simulation",
+    "standalone": true,
+    "positional": [
+      "input"
+    ]
+  }
+}

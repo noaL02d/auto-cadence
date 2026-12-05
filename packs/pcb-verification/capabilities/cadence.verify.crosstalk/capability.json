@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0",
+  "uid": "cap-cadence-verify-crosstalk",
+  "id": "cadence.verify.crosstalk",
+  "name": "Aurora Crosstalk",
+  "version": "1.0.0",
+  "appliesTo": {
+    "app": "allegro-x",
+    "versions": [
+      "25.1-*"
+    ]
+  },
+  "check": "crosstalk",
+  "recipe": "recipes/crosstalk.json",
+  "params": {
+    "input": {
+      "type": "file",
+      "extensions": [
+        ".acverify"
+      ],
+      "required": true
+    },
+    "out": {
+      "type": "directory"
+    }
+  },
+  "outputs": {
+    "verdict": {
+      "type": "string",
+      "required": true
+    },
+    "metrics": {
+      "type": "map"
+    },
+    "report": {
+      "type": "file",
+      "extensions": [
+        ".json"
+      ],
+      "required": true
+    },
+    "artifacts": {
+      "type": "list"
+    }
+  },
+  "drivers": [
+    {
+      "id": "desktop",
+      "kind": "desktop",
+      "priority": 10,
+      "action": "verification"
+    },
+    {
+      "id": "mock",
+      "kind": "mock",
+      "priority": 100
+    }
+  ],
+  "verify": [
+    "file_exists(outputs.report)"
+  ],
+  "evidence": [
+    "trace",
+    "report"
+  ],
+  "cli": {
+    "command": [
+      "verify",
+      "crosstalk"
+    ],
+    "summary": "Aurora Crosstalk",
+    "standalone": true,
+    "positional": [
+      "input"
+    ]
+  }
+}

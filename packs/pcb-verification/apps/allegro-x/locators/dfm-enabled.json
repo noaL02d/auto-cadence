@@ -1,0 +1,10 @@
+{
+  "id": "allegro-x.dfm-enabled",
+  "app": "allegro-x",
+  "strategy": "uia",
+  "match": {
+    "name": "^(?:Online DFM Checks?|在线 DFM 检查)(?:\\s|\\(|$)",
+    "type": "CheckBox",
+    "toggle": 1
+  }
+}

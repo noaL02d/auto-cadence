@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.0",
+  "id": "board-b",
+  "board": "board-b.brd",
+  "checks": [
+    "drc",
+    "connectivity"
+  ]
+}

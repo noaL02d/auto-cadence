@@ -131,6 +131,7 @@ Json init_workspace(const std::filesystem::path& directory, bool force,
         copy_tree(pack_root / "apps", home / "apps", copied);
         copy_tree(pack_root / "schemas", home / "schemas", copied);
         copy_tree(pack_root / "strategies", home / "strategies", copied);
+        copy_tree(pack_root / "packs", home / "packs", copied);
         for (const auto& item : copied) packs.push(Json(item));
     }
 
@@ -143,7 +144,12 @@ Json init_workspace(const std::filesystem::path& directory, bool force,
         created.push(Json("workflows/hello"));
     } else {
         std::vector<std::string> copied;
-        const std::string id = chosen == "allegro" ? "allegro-open-close" : "router-autoroute";
+        std::string id = chosen == "allegro" ? "allegro-open-close" : "router-autoroute";
+        if (chosen == "router" && !pack_root.empty() &&
+            !std::filesystem::is_directory(pack_root / "workflows" / id, ec) &&
+            std::filesystem::is_directory(pack_root / "workflows" / "default-router", ec)) {
+            id = "default-router";
+        }
         copy_template_workflow(pack_root, home / "workflows", id, copied);
         created.push(Json("workflows/" + (copied.empty() ? std::string("hello") : id)));
     }

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0",
+  "id": "pcb-verification",
+  "checks": [
+    {
+      "id": "drc",
+      "capability": "cadence.verify.drc"
+    },
+    {
+      "id": "dfm",
+      "capability": "cadence.verify.dfm"
+    },
+    {
+      "id": "connectivity",
+      "capability": "cadence.verify.connectivity"
+    },
+    {
+      "id": "netlist",
+      "capability": "cadence.verify.netlist"
+    },
+    {
+      "id": "impedance",
+      "capability": "cadence.verify.impedance"
+    },
+    {
+      "id": "crosstalk",
+      "capability": "cadence.verify.crosstalk"
+    },
+    {
+      "id": "return-path",
+      "capability": "cadence.verify.return-path"
+    },
+    {
+      "id": "ir-drop",
+      "capability": "cadence.verify.ir-drop"
+    },
+    {
+      "id": "pspice",
+      "capability": "cadence.verify.pspice"
+    }
+  ]
+}

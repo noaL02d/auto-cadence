@@ -1,0 +1,35 @@
+{
+  "id": "allegro-x",
+  "name": "Allegro X PCB Editor",
+  "processes": [
+    "allegro.exe"
+  ],
+  "versions": [
+    "25.1-*"
+  ],
+  "locales": [
+    "en-US",
+    "zh-CN"
+  ],
+  "inputMode": "foreground",
+  "executables": {
+    "editor": "${CADENCE_ROOT}/tools/bin/allegro.exe"
+  },
+  "licenseEvidence": "Allegro Enterprise PCB Designer|Allegro X.*Enterprise",
+  "requiredProduct": "Allegro Enterprise PCB Designer|Allegro X.*Enterprise",
+  "windows": [
+    {
+      "id": "main",
+      "process": "allegro.exe",
+      "titleRegex": "Allegro Enterprise PCB Designer|Allegro X.*Enterprise",
+      "productDialog": "Product (Choices|Selection)|产品选择",
+      "productStrategy": "highest"
+    }
+  ],
+  "companionProductDialog": "(?:Sigrity|Aurora).*Product (Choices|Selection)|(?:Sigrity|Aurora).*产品选择",
+  "journals": ["allegro.jrl", "batch_drc.log"],
+  "requiredCompanionProduct": "(?:Sigrity|Aurora).*(?:Aurora|Enterprise|SI|PI)|Allegro Enterprise PCB Designer",
+  "companions": [
+    "aurora.exe"
+  ]
+}

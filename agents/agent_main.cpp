@@ -4,6 +4,7 @@
 #include <UIAutomation.h>
 #include <psapi.h>
 #include <shellapi.h>
+#include <tlhelp32.h>
 #include <algorithm>
 #include <cctype>
 #include <cwctype>
@@ -105,6 +106,60 @@ struct WindowRow {
     RECT rect{};
     bool visible{};
 };
+
+bool ProcessInJob(DWORD pid, HANDLE job) {
+    HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    if (!process) return false;
+    BOOL member = FALSE;
+    const BOOL checked = IsProcessInJob(process, job, &member);
+    CloseHandle(process);
+    return checked && member;
+}
+
+struct JobHandle {
+    HANDLE handle = nullptr;
+    ~JobHandle() { if (handle) CloseHandle(handle); }
+};
+
+unsigned long long FileTimeNumber(const FILETIME& time) {
+    return (static_cast<unsigned long long>(time.dwHighDateTime) << 32) | time.dwLowDateTime;
+}
+
+bool SameProcessImage(HANDLE process, std::wstring expected) {
+    std::replace(expected.begin(), expected.end(), L'/', L'\\');
+    std::wstring actual(32768, L'\0');
+    auto length = static_cast<DWORD>(actual.size());
+    if (!QueryFullProcessImageNameW(process, 0, actual.data(), &length)) return false;
+    actual.resize(length);
+    return _wcsicmp(actual.c_str(), expected.c_str()) == 0;
+}
+
+bool SameDesktopSession(DWORD process) {
+    DWORD caller = 0;
+    DWORD target = 0;
+    return ProcessIdToSessionId(GetCurrentProcessId(), &caller) &&
+           ProcessIdToSessionId(process, &target) && caller == target;
+}
+
+bool CompanionAlreadyRunning(const std::wstring& exe) {
+    const auto separator = exe.find_last_of(L"\\/");
+    const auto image = exe.substr(separator == std::wstring::npos ? 0 : separator + 1);
+    const HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot == INVALID_HANDLE_VALUE) throw std::runtime_error("cannot enumerate desktop processes");
+    PROCESSENTRY32W entry{};
+    entry.dwSize = sizeof(entry);
+    bool existing = false;
+    for (BOOL more = Process32FirstW(snapshot, &entry); more; more = Process32NextW(snapshot, &entry)) {
+        if (_wcsicmp(entry.szExeFile, image.c_str()) != 0 || !SameDesktopSession(entry.th32ProcessID))
+            continue;
+        const HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, entry.th32ProcessID);
+        existing = !process || SameProcessImage(process, exe);
+        if (process) CloseHandle(process);
+        if (existing) break;
+    }
+    CloseHandle(snapshot);
+    return existing;
+}
 
 std::vector<WindowRow> EnumTopWindows() {
     std::vector<WindowRow> rows;
@@ -234,6 +289,7 @@ struct UiaItem {
     bool selected{};
     bool invokable{};
     bool editable{};
+    int toggle = -1;
 };
 
 std::vector<UiaItem> DumpUia(HWND hwnd, const std::wstring& typeFilter = L"", int maxItems = 900) {
@@ -277,6 +333,7 @@ std::vector<UiaItem> DumpUia(HWND hwnd, const std::wstring& typeFilter = L"", in
             bool selected = false;
             bool invokable = false;
             bool editable = false;
+            int toggle = -1;
             IUnknown* pattern = nullptr;
             if (SUCCEEDED(e->GetCurrentPattern(UIA_ValuePatternId, &pattern)) && pattern) {
                 auto* value = static_cast<IUIAutomationValuePattern*>(pattern);
@@ -296,12 +353,19 @@ std::vector<UiaItem> DumpUia(HWND hwnd, const std::wstring& typeFilter = L"", in
             if (SUCCEEDED(e->GetCurrentPattern(UIA_InvokePatternId, &pattern)) && pattern) {
                 invokable = true;
                 pattern->Release();
+                pattern = nullptr;
+            }
+            if (SUCCEEDED(e->GetCurrentPattern(UIA_TogglePatternId, &pattern)) && pattern) {
+                ToggleState state;
+                if (SUCCEEDED(static_cast<IUIAutomationTogglePattern*>(pattern)->get_CurrentToggleState(&state)))
+                    toggle = static_cast<int>(state);
+                pattern->Release();
             }
             std::wstring path = id ? std::wstring(id) : L"";
             out.push_back({e, 0, name ? name : L"", id ? id : L"", ControlTypeName(type),
                            cls ? cls : L"", path, valueText ? valueText : L"", help ? help : L"",
                            rect, enabled != FALSE, offscreen != FALSE, keyboardFocusable != FALSE,
-                           focused != FALSE, selected, invokable, editable});
+                           focused != FALSE, selected, invokable, editable, toggle});
             if (name) SysFreeString(name);
             if (id) SysFreeString(id);
             if (cls) SysFreeString(cls);
@@ -337,6 +401,7 @@ void PrintUiaJson(const std::vector<UiaItem>& items) {
                   << ",\"selected\":" << (x.selected ? "true" : "false")
                   << ",\"invokable\":" << (x.invokable ? "true" : "false")
                   << ",\"editable\":" << (x.editable ? "true" : "false")
+                  << ",\"toggle\":" << x.toggle
                   << ",\"x\":" << x.rect.left << ",\"y\":" << x.rect.top
                   << ",\"width\":" << (x.rect.right - x.rect.left)
                   << ",\"height\":" << (x.rect.bottom - x.rect.top) << "}";
@@ -548,6 +613,39 @@ bool ClickUiaElement(IUIAutomationElement* e, HWND hwnd, bool foreground) {
     return foreground ? ClickForeground(hwnd, p.x, p.y) : ClickBackground(hwnd, p.x, p.y);
 }
 
+bool HitProcess(HWND owner, POINT point) {
+    DWORD ownerPid = 0, hitPid = 0;
+    GetWindowThreadProcessId(owner, &ownerPid);
+    const HWND hit = WindowFromPoint(point);
+    if (hit) GetWindowThreadProcessId(hit, &hitPid);
+    return ownerPid && hitPid == ownerPid;
+}
+
+bool ClickManagedElement(const UiaItem& item, HWND owner, const RECT* viewport) {
+    SetForegroundWindow(owner);
+    for (int attempt = 0; attempt < 18; ++attempt) {
+        RECT target{};
+        if (FAILED(item.element->get_CurrentBoundingRectangle(&target))) return false;
+        POINT point{(target.left + target.right) / 2, (target.top + target.bottom) / 2};
+        if (item.type == L"Text" || item.type == L"Hyperlink") {
+            point.x = target.left + std::min<LONG>(42, (target.right - target.left) / 2);
+        }
+        if ((!viewport || PtInRect(viewport, point)) && HitProcess(owner, point)) {
+            ScreenToClient(owner, &point);
+            return ClickForeground(owner, point.x, point.y);
+        }
+        if (!viewport) return false;
+        const POINT scroll{(viewport->left + viewport->right) / 2,
+                           (viewport->top + viewport->bottom) / 2};
+        if (!HitProcess(owner, scroll)) return false;
+        SetCursorPos(scroll.x, scroll.y);
+        mouse_event(MOUSEEVENTF_WHEEL, 0, 0,
+                    static_cast<DWORD>(point.y < viewport->top ? WHEEL_DELTA : -WHEEL_DELTA), 0);
+        Sleep(160);
+    }
+    return false;
+}
+
 bool IsSelected(IUIAutomationElement* e) {
     if (!e) return false;
     IUnknown* p = nullptr;
@@ -657,6 +755,9 @@ bool SelectMfcProduct(HWND hwnd, const std::wstring& itemText, bool highest,
     }
     if (idx < 0) return false;
     SendMessageW(list, LB_SETCURSEL, (WPARAM)idx, 0);
+    DWORD_PTR ignored = 0;
+    SendMessageTimeoutW(hwnd, WM_COMMAND, MAKEWPARAM(GetDlgCtrlID(list), LBN_SELCHANGE),
+                        reinterpret_cast<LPARAM>(list), SMTO_ABORTIFHUNG, 1500, &ignored);
     HWND button = nullptr;
     EnumChildWindows(hwnd, [](HWND h, LPARAM lp) -> BOOL {
         wchar_t cls[128]{}, txt[256]{};
@@ -669,7 +770,8 @@ bool SelectMfcProduct(HWND hwnd, const std::wstring& itemText, bool highest,
         }
         return TRUE;
     }, reinterpret_cast<LPARAM>(&button));
-    if (button) SendMessageW(button, BM_CLICK, 0, 0);
+    if (!button || !IsWindowEnabled(button) || !PostMessageW(button, BM_CLICK, 0, 0))
+        return false;
     if (selectedName) *selectedName = chosen;
     return true;
 }
@@ -708,6 +810,8 @@ std::wstring QuoteArg(const std::wstring& arg) {
 bool SelectProductOnWindow(HWND hwnd, const std::wstring& itemText, bool highest, bool foreground,
                            std::wstring* selectedName = nullptr) {
     if (!hwnd) return false;
+    if (foreground && ClassName(hwnd) == L"#32770" &&
+        SelectMfcProduct(hwnd, itemText, highest, selectedName)) return true;
     bool ok = false;
     auto items = DumpUia(hwnd);
     UiaItem* target = nullptr;
@@ -741,19 +845,29 @@ bool SelectProductOnWindow(HWND hwnd, const std::wstring& itemText, bool highest
     if (!ok) ok = SelectMfcProduct(hwnd, itemText, highest, selectedName);
     if (ok) {
         Sleep(250);
-        auto buttons = DumpUia(hwnd);
-        UiaItem* okButton = nullptr;
-        for (auto& x : buttons) {
-            if (x.type == L"Button" && x.enabled &&
-                (RegexMatch(x.name, L"^(OK|Select|确定|确认)$") || RegexMatch(x.name, L"OK|Select|确定|确认"))) {
-                okButton = &x;
-                break;
+        if (!IsWindow(hwnd)) {
+            for (auto& e : items) e.element->Release();
+            return true;
+        }
+        const auto confirm = [&]() {
+            auto buttons = DumpUia(hwnd, L"Button");
+            bool confirmed = false;
+            for (auto& button : buttons) {
+                if (!button.enabled || button.offscreen ||
+                    !RegexMatch(button.name, L"^(OK|Select|确定|确认)(\\s|\\(|$)")) continue;
+                confirmed = (foreground && ClickManagedElement(button, hwnd, nullptr)) ||
+                            InvokeElement(button.element);
+                if (confirmed) break;
             }
+            for (auto& button : buttons) button.element->Release();
+            return confirmed;
+        };
+        ok = confirm();
+        if (!ok && target && ClickManagedElement(*target, hwnd, nullptr)) {
+            Sleep(180);
+            ok = confirm();
         }
-        if (okButton) {
-            if (!InvokeElement(okButton->element)) ClickUiaElement(okButton->element, hwnd, foreground);
-        }
-        for (auto& e : buttons) e.element->Release();
+        if (!ok) ok = SelectMfcProduct(hwnd, itemText, highest, selectedName);
     }
     for (auto& e : items) e.element->Release();
     return ok;
@@ -774,10 +888,11 @@ std::vector<std::wstring> SplitPath(const std::wstring& path) {
     return parts;
 }
 
-bool ClickMenuItemByName(HWND hwnd, const std::wstring& name) {
+bool ClickMenuItemByName(HWND hwnd, const std::wstring& name, HANDLE job = nullptr) {
     std::vector<HWND> windows{hwnd};
     for (auto& row : EnumTopWindows()) {
-        if (row.visible && row.hwnd != hwnd) windows.push_back(row.hwnd);
+        if (row.visible && row.hwnd != hwnd && (!job || ProcessInJob(row.pid, job)))
+            windows.push_back(row.hwnd);
     }
     for (HWND window : windows) {
         auto items = DumpUia(window, L"MenuItem", 4000);
@@ -791,7 +906,8 @@ bool ClickMenuItemByName(HWND hwnd, const std::wstring& name) {
         bool ok = false;
         if (target) {
             target->element->SetFocus();
-            ok = ClickUiaElement(target->element, window, true);
+            ok = job ? ClickManagedElement(*target, window, nullptr)
+                     : ClickUiaElement(target->element, window, true);
             if (!ok) ok = InvokeElement(target->element);
         }
         for (auto& e : items) e.element->Release();
@@ -818,11 +934,67 @@ int wmain(int argc, wchar_t** argv) {
     int code = 0;
 
     try {
-        if (cmd == L"list-windows") {
+        const auto jobName = ArgValue(args, L"--job");
+        JobHandle job;
+        if (!jobName.empty()) {
+            const DWORD access = cmd == L"launch" || cmd == L"adopt-companion"
+                ? JOB_OBJECT_ASSIGN_PROCESS | JOB_OBJECT_QUERY : JOB_OBJECT_QUERY;
+            job.handle = OpenJobObjectW(access, FALSE, jobName.c_str());
+            if (!job.handle) throw std::runtime_error("managed desktop job is unavailable");
+            const HWND target = (HWND)(intptr_t)ArgLong(args, L"--hwnd");
+            if (target) {
+                DWORD pid = 0;
+                GetWindowThreadProcessId(target, &pid);
+                if (!ProcessInJob(pid, job.handle))
+                    throw std::runtime_error("window is outside the managed desktop job");
+            }
+        }
+        if (cmd == L"companion-baseline") {
+            const auto exe = ArgValue(args, L"--exe");
+            if (exe.empty()) throw std::runtime_error("companion image path is required");
+            FILETIME now{};
+            GetSystemTimeAsFileTime(&now);
+            std::cout << "{\"existing\":" << (CompanionAlreadyRunning(exe) ? "true" : "false")
+                      << ",\"start\":\"" << FileTimeNumber(now) << "\"}";
+        } else if (cmd == L"adopt-companion") {
+            const auto exe = ArgValue(args, L"--exe");
+            const auto title = ArgValue(args, L"--title");
+            const auto start = ArgLong(args, L"--start", 0);
+            if (!job.handle || exe.empty() || title.empty() || start <= 0)
+                throw std::runtime_error("companion adoption needs a job, executable, title, and baseline");
+            const WindowRow* selected = nullptr;
+            JobHandle process;
+            for (const auto& row : rows) {
+                if (!row.visible || !SameDesktopSession(row.pid) || !RegexMatch(row.title, title))
+                    continue;
+                JobHandle candidate;
+                candidate.handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SET_QUOTA |
+                                               PROCESS_TERMINATE, FALSE, row.pid);
+                FILETIME created{}, exited{}, kernel{}, user{};
+                if (!candidate.handle || !SameProcessImage(candidate.handle, exe) ||
+                    !GetProcessTimes(candidate.handle, &created, &exited, &kernel, &user) ||
+                    FileTimeNumber(created) < static_cast<unsigned long long>(start)) continue;
+                if (selected && selected->pid != row.pid)
+                    throw std::runtime_error("more than one new Cadence companion is visible");
+                if (selected) continue;
+                selected = &row;
+                process.handle = candidate.handle;
+                candidate.handle = nullptr;
+            }
+            if (selected) {
+                if (!ProcessInJob(selected->pid, job.handle) &&
+                    !AssignProcessToJobObject(job.handle, process.handle))
+                    throw std::runtime_error("cannot place the new Cadence companion in the managed job");
+                PrintWindowJson(*selected);
+            } else {
+                std::cout << "{}";
+            }
+        } else if (cmd == L"list-windows") {
             auto filter = ArgValue(args, L"--filter");
             std::cout << "[";
             bool first = true;
             for (auto& r : rows) {
+                if (job.handle && !ProcessInJob(r.pid, job.handle)) continue;
                 if (!filter.empty() && !RegexMatch(r.title, filter) && !RegexMatch(r.process, filter)) continue;
                 if (!first) std::cout << ",";
                 first = false;
@@ -928,9 +1100,11 @@ int wmain(int argc, wchar_t** argv) {
             auto type = ArgValue(args, L"--type");
             auto path = ArgValue(args, L"--path");
             auto afterId = ArgValue(args, L"--after-id");
+            auto scrollWithin = ArgValue(args, L"--scroll-within");
             auto editableArg = ArgValue(args, L"--editable");
             int wantedIndex = (int)ArgLong(args, L"--index", -1);
             bool foreground = ArgValue(args, L"--mode", L"background") == L"foreground";
+            const bool pointerOnly = ArgValue(args, L"--mouse", L"false") == L"true";
             bool includeOffscreen = ArgValue(args, L"--include-offscreen", L"false") == L"true";
             auto items = DumpUia(hwnd, type, 2500);
             UiaItem* target = nullptr;
@@ -954,6 +1128,7 @@ int wmain(int argc, wchar_t** argv) {
                 auto& x = items[i];
                 if (wantedIndex >= 0 && i != wantedIndex) continue;
                 if (!includeOffscreen && x.offscreen) continue;
+                if (job.handle && !x.enabled) continue;
                 if (!id.empty() && !RegexMatch(x.automationId, id)) continue;
                 if (!name.empty() && !RegexMatch(x.name, name)) continue;
                 if (!type.empty() && !RegexMatch(x.type, type)) continue;
@@ -965,19 +1140,33 @@ int wmain(int argc, wchar_t** argv) {
             }
             bool ok = false;
             if (target) {
+                const RECT* viewport = nullptr;
+                auto scroll = scrollWithin.empty() ? std::vector<UiaItem>{} : DumpUia(hwnd, L"", 4000);
+                for (auto& candidate : scroll) {
+                    if (!candidate.offscreen && RegexMatch(candidate.automationId, scrollWithin)) {
+                        viewport = &candidate.rect;
+                        break;
+                    }
+                }
                 target->element->SetFocus();
-                if (target->type == L"MenuItem") {
+                if (job.handle && (pointerOnly || target->type == L"Text" || target->type == L"Hyperlink" ||
+                                   target->type == L"MenuItem")) {
+                    ok = ClickManagedElement(*target, hwnd, viewport);
+                } else if (target->type == L"MenuItem") {
                     // Menus in Qt/MFC hosts often advertise InvokePattern but require
                     // a real pointer click to open their popup.
                     ok = ClickUiaElement(target->element, hwnd, true);
                 } else if (target->type == L"ListItem") {
                     InvokeElement(target->element);
                     ok = IsSelected(target->element);
-                    if (!ok) ok = ClickUiaElement(target->element, hwnd, true);
+                    if (!ok) ok = job.handle ? ClickManagedElement(*target, hwnd, viewport)
+                                             : ClickUiaElement(target->element, hwnd, true);
                 } else {
                     ok = InvokeElement(target->element);
-                    if (!ok) ok = ClickUiaElement(target->element, hwnd, foreground);
+                    if (!ok) ok = job.handle ? ClickManagedElement(*target, hwnd, viewport)
+                                             : ClickUiaElement(target->element, hwnd, foreground);
                 }
+                for (auto& e : scroll) e.element->Release();
             }
             if (!ok) { code = 2; std::cerr << "uia click target not found or click failed"; }
             else PrintUiaJson(target ? std::vector<UiaItem>{*target} : std::vector<UiaItem>{});
@@ -987,8 +1176,18 @@ int wmain(int argc, wchar_t** argv) {
             auto name = ArgValue(args, L"--name");
             auto id = ArgValue(args, L"--id");
             auto text = ArgValue(args, L"--text");
-            auto items = DumpUia(hwnd);
-            auto* target = FindUia(items, id, name);
+            auto type = ArgValue(args, L"--type");
+            auto items = DumpUia(hwnd, type);
+            auto* target = job.handle ? nullptr : FindUia(items, id, name);
+            if (job.handle) {
+                for (auto& item : items) {
+                    if (item.enabled && item.editable && !item.offscreen &&
+                        RegexMatch(item.automationId, id) && RegexMatch(item.name, name)) {
+                        target = &item;
+                        break;
+                    }
+                }
+            }
             if (!target || !SetElementText(target->element, text)) { code = 2; std::cerr << "uia text target not found"; }
             else PrintUiaJson({*target});
             for (auto& e : items) e.element->Release();
@@ -1042,6 +1241,7 @@ int wmain(int argc, wchar_t** argv) {
                     bool bestIsDialog = false;
                     for (auto& row : windows) {
                         if (!row.visible) continue;
+                        if (job.handle && !ProcessInJob(row.pid, job.handle)) continue;
                         if (pid > 0 && (long long)row.pid != pid) continue;
                         if (!RegexMatch(row.title, title)) continue;
                         const bool dialog =
@@ -1084,6 +1284,12 @@ int wmain(int argc, wchar_t** argv) {
             auto waitTitle = ArgValue(args, L"--wait-title");
             auto productDialog = ArgValue(args, L"--product-dialog");
             auto strategy = ArgValue(args, L"--product-strategy", L"highest");
+            auto licenseEvidence = ArgValue(args, L"--license-evidence");
+            auto requiredProduct = ArgValue(args, L"--required-product");
+            const bool foregroundProducts = ArgValue(args, L"--foreground-products", L"false") == L"true";
+            auto startupDialog = ArgValue(args, L"--startup-dialog");
+            auto startupButton = ArgValue(args, L"--startup-button");
+            auto startupFailure = ArgValue(args, L"--startup-failure-dialog");
             auto timeoutMs = ArgLong(args, L"--timeout-ms", 120000);
             auto extra = ArgValues(args, L"--args");
             if (exe.empty()) { std::cerr << "launch needs --exe"; code = 2; }
@@ -1093,10 +1299,19 @@ int wmain(int argc, wchar_t** argv) {
                 STARTUPINFOW si{};
                 si.cb = sizeof(si);
                 PROCESS_INFORMATION pi{};
-                if (!CreateProcessW(nullptr, cmdline.data(), nullptr, nullptr, FALSE, 0, nullptr,
+                if (!CreateProcessW(job.handle ? exe.c_str() : nullptr, cmdline.data(), nullptr, nullptr, FALSE,
+                                    job.handle ? CREATE_SUSPENDED : 0, nullptr,
                                     cwd.empty() ? nullptr : cwd.c_str(), &si, &pi)) {
                     std::cerr << "CreateProcess failed " << GetLastError();
                     code = 3;
+                } else if (job.handle &&
+                           (!AssignProcessToJobObject(job.handle, pi.hProcess) ||
+                            ResumeThread(pi.hThread) == (DWORD)-1)) {
+                    TerminateProcess(pi.hProcess, 1);
+                    CloseHandle(pi.hThread);
+                    CloseHandle(pi.hProcess);
+                    std::cerr << "could not start a process in the managed desktop job";
+                    code = 5;
                 } else {
                     CloseHandle(pi.hThread);
                     const ULONGLONG deadline = GetTickCount64() + (ULONGLONG)(timeoutMs > 1000 ? timeoutMs : 1000);
@@ -1104,35 +1319,90 @@ int wmain(int argc, wchar_t** argv) {
                     WindowRow mainRow{};
                     bool selected = false;
                     bool exited = false;
+                    bool pendingChoice = false;
+                    HWND crashDialog = nullptr;
+                    std::wstring selectedName;
+                    const auto separator = exe.find_last_of(L"\\/");
+                    const auto image = exe.substr(separator == std::wstring::npos ? 0 : separator + 1);
                     while (GetTickCount64() < deadline) {
-                        if (WaitForSingleObject(pi.hProcess, 0) == WAIT_OBJECT_0) { exited = true; break; }
+                        exited = WaitForSingleObject(pi.hProcess, 0) == WAIT_OBJECT_0;
+                        if (exited) {
+                            JOBOBJECT_BASIC_ACCOUNTING_INFORMATION accounting{};
+                            if (!job.handle ||
+                                !QueryInformationJobObject(job.handle, JobObjectBasicAccountingInformation,
+                                                           &accounting, sizeof(accounting), nullptr) ||
+                                accounting.ActiveProcesses == 0) break;
+                        }
                         auto current = EnumTopWindows();
+                        if (job.handle && !startupFailure.empty()) {
+                            for (const auto& row : current) {
+                                if (row.visible && ProcessInJob(row.pid, job.handle) &&
+                                    RegexMatch(row.title, startupFailure)) {
+                                    crashDialog = row.hwnd;
+                                    break;
+                                }
+                            }
+                            if (crashDialog) break;
+                        }
+                        if (job.handle && !startupDialog.empty() && !startupButton.empty()) {
+                            for (const auto& row : current) {
+                                if (!row.visible || !ProcessInJob(row.pid, job.handle) ||
+                                    !RegexMatch(row.title, startupDialog)) continue;
+                                auto controls = DumpUia(row.hwnd, L"Button");
+                                for (const auto& control : controls) {
+                                    if (control.enabled && !control.offscreen && RegexMatch(control.name, startupButton)) {
+                                        InvokeElement(control.element);
+                                        break;
+                                    }
+                                }
+                                for (auto& control : controls) control.element->Release();
+                            }
+                        }
                         bool product_dialog_visible = false;
                         if (!productDialog.empty() && !selected) {
                             for (auto& r : current) {
-                                if (!r.visible) continue;
+                                if (!r.visible ||
+                                    (job.handle && !ProcessInJob(r.pid, job.handle))) continue;
                                 if (!RegexMatch(r.title, productDialog)) continue;
                                 product_dialog_visible = true;
                                 bool highest = _wcsicmp(strategy.c_str(), L"highest") == 0;
                                 selected = SelectProductOnWindow(
-                                    r.hwnd, highest ? L"" : strategy, highest, false);
+                                    r.hwnd, highest ? requiredProduct : strategy, highest, foregroundProducts,
+                                    &selectedName);
                                 if (selected) { product_dialog_visible = false; break; }
                             }
                         }
+                        pendingChoice = product_dialog_visible;
                         for (auto& r : current) {
-                            if (!r.visible || r.pid != pi.dwProcessId) continue;
+                            const bool correctProcess = r.pid == pi.dwProcessId ||
+                                (job.handle && _wcsicmp(r.process.c_str(), image.c_str()) == 0 &&
+                                 ProcessInJob(r.pid, job.handle));
+                            if (!r.visible || !correctProcess) continue;
                             if (waitTitle.empty() || !RegexMatch(r.title, waitTitle)) continue;
                             if (!productDialog.empty() && RegexMatch(r.title, productDialog)) continue;
                             mainHwnd = r.hwnd;
                             mainRow = r;
                             break;
                         }
-                        if (mainHwnd && (selected || !product_dialog_visible)) break;
+                        const bool verifiedTitle = !job.handle || licenseEvidence.empty() ||
+                                                   RegexMatch(mainRow.title, licenseEvidence);
+                        if (mainHwnd && !product_dialog_visible && (selected || verifiedTitle)) break;
                         Sleep(250);
                     }
-                    if (mainHwnd) {
+                    if (crashDialog) {
+                        std::cout << "{\"ok\":false,\"startupCrash\":true,\"handle\":"
+                                  << (long long)(intptr_t)crashDialog << "}";
+                    } else if (job.handle && (pendingChoice || mainHwnd) &&
+                        (pendingChoice || (!licenseEvidence.empty() && !selected &&
+                                           !RegexMatch(mainRow.title, licenseEvidence)))) {
+                        std::cout << "{\"ok\":false,\"licenseVerified\":false,"
+                                     "\"handle\":" << (long long)(intptr_t)mainHwnd << "}";
+                    } else if (mainHwnd) {
                         std::cout << "{\"ok\":true,\"handle\":" << (long long)(intptr_t)mainHwnd
-                                  << ",\"pid\":" << pi.dwProcessId
+                                  << ",\"pid\":" << mainRow.pid
+                                  << ",\"selectedProduct\":" << J(Utf8(selectedName))
+                                  << ",\"licenseVerified\":" << (selected || !licenseEvidence.empty()
+                                                                      ? "true" : "false")
                                   << ",\"title\":" << J(Utf8(mainRow.title))
                                   << ",\"processName\":" << J(Utf8(mainRow.process)) << "}";
                     } else if (exited) {
@@ -1156,7 +1426,7 @@ int wmain(int argc, wchar_t** argv) {
                 bool ok = true;
                 for (auto& part : SplitPath(path)) {
                     if (part.empty()) continue;
-                    if (!ClickMenuItemByName(hwnd, part)) { ok = false; break; }
+                    if (!ClickMenuItemByName(hwnd, part, job.handle)) { ok = false; break; }
                     ++clicked;
                 }
                 if (!ok) { std::cerr << "menu item not found"; code = 2; }

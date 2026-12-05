@@ -1,0 +1,10 @@
+{
+  "id": "allegro-x.file-name",
+  "app": "allegro-x",
+  "strategy": "uia",
+  "match": {
+    "id": "^(?:1001|1148|.*fileNameEdit|.*FileNameControlHost.*)$",
+    "type": "Edit",
+    "enabled": true
+  }
+}

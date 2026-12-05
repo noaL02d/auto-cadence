@@ -199,3 +199,25 @@ workflow router-autoroute(version: 2, name: "Router autoroute") {
 ```
 
 `formatter` 是幂等的；仓库中的内置 workflow 均通过 `ac workflow fmt --check`。
+
+### PCB 验证步骤
+
+安装 [PCB 验证插件](../packs/pcb-verification/README.md) 后，workflow 可以直接复用 `cadence.verify.*`。检查返回业务判定，workflow 可以用 `assert` 把指定结果设为继续执行的条件。
+
+```text
+workflow verify-board(version: 2) {
+  params {
+    input: file[.acverify] required
+  }
+  [drc] call cadence.verify.drc(input: input) as drc
+  assert drc.verdict == "pass", "DRC acceptance failed"
+}
+```
+
+用 `ac workflow create verify-board` 和 `ac workflow apply verify-board verify-board.cflow` 注册后，可执行以下命令。
+
+```bash
+ac run start verify-board --input packs/pcb-verification/examples/board-a.acverify --mock
+```
+
+只需依次跑一组预定义检查并汇总多板结果时，可使用 `ac run suite pcb-verification jobs.json`。

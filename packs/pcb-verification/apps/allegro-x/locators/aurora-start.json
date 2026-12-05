@@ -1,0 +1,10 @@
+{
+  "id": "allegro-x.aurora-start",
+  "app": "allegro-x",
+  "strategy": "uia",
+  "match": {
+    "id": "(^|\\.)(StartSimTask|StartAnalysisTask)$",
+    "name": "Start Analysis|Run Analysis|开始分析|运行分析",
+    "enabled": true
+  }
+}

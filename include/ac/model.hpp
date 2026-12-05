@@ -66,6 +66,7 @@ struct Capability {
     std::vector<CapabilityDriverSpec> drivers;
     CapabilityCli cli;
     Json raw = Json::object();
+    fs::path pack_root;
 
     const CapabilityPort* param(const std::string& name) const;
     const CapabilityPort* output(const std::string& name) const;

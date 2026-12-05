@@ -1,0 +1,10 @@
+{
+  "id": "allegro-x.status-ok",
+  "app": "allegro-x",
+  "strategy": "uia",
+  "match": {
+    "name": "^(?:OK|确定)(?:\\s|\\(|$)",
+    "type": "Button",
+    "enabled": true
+  }
+}

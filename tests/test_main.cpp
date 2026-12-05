@@ -33,6 +33,7 @@
 #include "ac/shell.hpp"
 #include "ac/util.hpp"
 #include "ac/validator.hpp"
+#include "ac/verification.hpp"
 #include "ac/workflow_service.hpp"
 #include "ac/workspace.hpp"
 
@@ -1030,7 +1031,9 @@ void test_completion_repo() {
 
 void test_repo_run_service() {
     const fs::path home = AC_TEST_HOME;
-    if (!fs::exists(home / "workflows" / "router-autoroute" / "workflow.json")) {
+    const std::string router_id = fs::exists(home / "workflows" / "router-autoroute" / "workflow.json")
+        ? "router-autoroute" : "default-router";
+    if (!fs::exists(home / "workflows" / router_id / "workflow.json")) {
         std::cerr << "skip repo run test: workflows not found at " << home << "\n";
         return;
     }
@@ -1039,7 +1042,7 @@ void test_repo_run_service() {
     ac::RunService runs(workspace);
 
     ac::RunRequest request;
-    request.workflow_id = "router-autoroute";
+    request.workflow_id = router_id;
     request.inputs = {ac::util::path_to_utf8(home / "testdata" / "lesson1.dsn")};
     request.mock = true;
     request.output_root = output;
@@ -1097,6 +1100,147 @@ void test_run_param_mapping() {
     CHECK_EQ(three["boards"].elements().size(), std::size_t(3));
 }
 
+void test_verification_suite() {
+    const fs::path home = temp_dir("ac_verify_test");
+    const fs::path source = fs::path(AC_TEST_HOME) / "packs" / "pcb-verification";
+    ac::util::ensure_dir(home / "packs");
+    fs::copy(source, home / "packs" / "pcb-verification", fs::copy_options::recursive);
+    ac::Workspace workspace(home);
+    CHECK(workspace.load_errors().empty());
+    CHECK(workspace.suite("pcb-verification") != nullptr);
+    CHECK(workspace.capabilities().find("cadence.verify.pspice") != nullptr);
+
+    const ac::Json::Object all_cases{
+        {"schemaVersion", "1.0"},
+        {"cases", ac::Json::Array{"a/board.acverify", "missing.acverify", "b/board.acverify"}}};
+    const auto write_json = [](const auto& path, const ac::Json& json) {
+        ac::util::ensure_dir(path.parent_path());
+        ac::util::write_file(path, json.dump(2));
+    };
+    write_json(home / "jobs.json", all_cases);
+    ac::Json board = ac::Json::Object{{"schemaVersion", "1.0"}, {"id", "same id"},
+        {"checks", ac::Json::Array{"impedance", "crosstalk", "drc"}},
+        {"limits", ac::Json::Object{{"impedance", ac::Json::Object{{"maxOhms",
+            ac::Json::Object{{"max", 45}}}}}}}};
+    write_json(home / "a" / "board.acverify", board);
+    board["checks"] = ac::Json::Array{"drc"};
+    board["limits"] = ac::Json::object();
+    write_json(home / "b" / "board.acverify", board);
+    ac::RunService service(workspace);
+    ac::SuiteRunRequest suite{"pcb-verification", home / "jobs.json", home / "runs", true};
+    const auto result = service.start_suite(suite);
+    CHECK_EQ(result.info.status, "failed");
+    CHECK_EQ(result.inputs, 3);
+    CHECK_EQ(result.failed, 2);
+    CHECK_EQ(result.succeeded, 1);
+    const auto detail = ac::load_json_file(result.info.dir / "suite-result.json");
+    CHECK_EQ(detail["counts"].get_int("pass"), 2);
+    CHECK_EQ(detail["counts"].get_int("fail"), 1);
+    CHECK_EQ(detail["counts"].get_int("error"), 1);
+    CHECK_EQ(detail["counts"].get_int("not_evaluated"), 1);
+    CHECK_EQ(detail["cases"].elements().size(), std::size_t(3));
+    CHECK(detail["cases"].elements()[0]["checks"].elements()[0].get_string("report") !=
+          detail["cases"].elements()[2]["checks"].elements()[0].get_string("report"));
+    for (const auto* file : {"plan.json", "run.json", "events.jsonl", "ui-trace.jsonl", "session.json"}) {
+        CHECK(fs::is_regular_file(result.info.dir / file));
+    }
+
+    ac::CapabilityRunRequest direct;
+    direct.capability_id = "cadence.verify.impedance";
+    direct.command = "verify impedance";
+    direct.params["input"] = ac::util::path_to_utf8(home / "a" / "board.acverify");
+    direct.output_root = home / "runs";
+    direct.mock = true;
+    auto rejected = service.start_capability(direct);
+    CHECK(!rejected.ok());
+    CHECK_EQ(rejected.outputs.get_string("verdict"), "fail");
+
+    ac::Json unknown_bound = ac::Json::Object{{"missing", ac::Json::Object{{"max", 1}}}};
+    CHECK_THROWS(ac::assess_verification(ac::Json::Object{{"maxOhms", 51.2}}, unknown_bound));
+
+    // A rejected pack must never displace commands or registrations from a prior pack.
+    const auto bad = home / "packs" / "zz-conflict";
+    fs::copy(source, bad, fs::copy_options::recursive);
+    write_json(bad / "pack.json", ac::Json::Object{{"schemaVersion", "1.0"}, {"id", "zz-conflict"}});
+    ac::Workspace with_conflict(home);
+    CHECK_EQ(with_conflict.load_errors().size(), std::size_t(1));
+    CHECK_EQ(with_conflict.capabilities().all().size(), workspace.capabilities().all().size());
+    fs::remove_all(home);
+}
+
+void test_verification_report_and_desktop_cleanup() {
+    const fs::path root = temp_dir("ac_verify_desktop");
+    const auto output = root / "results.csv";
+    auto mapping = ac::Json::parse(R"json({
+        "kind":"csv","columns":{
+            "maxOhms":{"header":"Impedance","aggregate":"max"},
+            "minOhms":{"header":"Impedance","aggregate":"min"}
+        }
+    })json");
+    ac::util::write_file(output, "\"Net, label\",Impedance\r\nclk,48.2\r\ndata,51.4\r\n");
+    const auto metrics = ac::parse_verification_metrics(output, mapping);
+    CHECK_EQ(metrics.get_number("maxOhms"), 51.4);
+    CHECK_EQ(metrics.get_number("minOhms"), 48.2);
+    ac::util::write_file(output, "Net,Impedance\r\nclk,\r\n");
+    CHECK_THROWS(ac::parse_verification_metrics(output, mapping));
+
+    ac::AppProfile app;
+    app.executables["editor"] = ac::util::path_to_utf8(output);
+    app.raw["licenseEvidence"] = "Enterprise";
+    app.windows.push_back(ac::AppWindow{"main", "Cadence", "", "", "", "highest"});
+    const ac::Json values = ac::Json::Object{{"work", ac::util::path_to_utf8(root)},
+                                             {"report", ac::util::path_to_utf8(output)}};
+    const auto recipe = ac::Json::parse(R"json({"steps":[{"op":"menu","path":"Tools/Update"}]})json");
+    ac::DriverResult result;
+    std::vector<std::string> calls;
+    bool running = false;
+    const ac::DesktopCall fake = [&](const auto& command, const auto& args, int, ac::Error* error)
+            -> ac::Json {
+        calls.push_back(command);
+        if (command == "probe") return ac::Json::Object{{"interactive", true}};
+        CHECK(!args.get_string("job").empty());
+        if (command == "launch") {
+            running = true;
+            return ac::Json::Object{{"handle", 41}, {"licenseVerified", true}, {"title", "Cadence"}};
+        }
+        if (command == "click-menu") {
+            *error = ac::Error{"desktop", "TEST", "menu blocked"};
+            return {};
+        }
+        if (command == "close-window") running = false;
+        if (command == "list-windows" && running)
+            return ac::Json::Array{ac::Json::Object{{"handle", 41}, {"visible", true}}};
+        if (command == "capture")
+            ac::util::write_file(ac::util::u8path(args.get_string("out")), "mock screenshot");
+        return ac::Json::array();
+    };
+    CHECK_THROWS(ac::execute_desktop_recipe(fake, recipe, app, values, root, 7000, result));
+    CHECK(std::find(calls.begin(), calls.end(), "launch") == calls.end());
+    // Use an independently existing executable path in the fake app profile.
+    const auto exe = root / "program.exe";
+    ac::util::write_file(exe, "");
+    app.executables["editor"] = ac::util::path_to_utf8(exe);
+    fs::remove(output);
+    CHECK_THROWS(ac::execute_desktop_recipe(fake, recipe, app, values, root, 7000, result));
+    CHECK(std::find(calls.begin(), calls.end(), "close-window") != calls.end());
+    CHECK(fs::is_regular_file(root / "failure.png"));
+
+    calls.clear();
+    app.executables["detachedCompanion"] = ac::util::path_to_utf8(exe);
+    const ac::DesktopCall preexisting = [&](const auto& command, const auto&, int, ac::Error*)
+            -> ac::Json {
+        calls.push_back(command);
+        if (command == "probe") return ac::Json::Object{{"interactive", true}};
+        if (command == "companion-baseline")
+            return ac::Json::Object{{"existing", true}, {"start", "123"}};
+        return ac::Json::array();
+    };
+    CHECK_THROWS(ac::execute_desktop_recipe(preexisting, recipe, app, values, root, 7000, result));
+    CHECK(std::find(calls.begin(), calls.end(), "launch") == calls.end());
+    CHECK(std::find(calls.begin(), calls.end(), "adopt-companion") == calls.end());
+    fs::remove_all(root);
+}
+
 }  // namespace
 
 int main() {
@@ -1123,6 +1267,8 @@ int main() {
     run_test("repo-capability-run", test_repo_capability_run);
     run_test("repo-completion", test_completion_repo);
     run_test("repo-run-service", test_repo_run_service);
+    run_test("verification-suite", test_verification_suite);
+    run_test("verification-desktop-cleanup", test_verification_report_and_desktop_cleanup);
 #endif
 
     if (ac::g_failures == 0) {

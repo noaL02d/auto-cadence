@@ -31,6 +31,13 @@ struct CapabilityRunRequest {
     bool plan_only = false;
 };
 
+struct SuiteRunRequest {
+    std::string suite_id;
+    fs::path manifest;
+    fs::path output_root;
+    bool mock = false;
+};
+
 struct CapabilityRunResult {
     ExecutionPlan plan;
     RunSummary summary;
@@ -49,6 +56,7 @@ public:
     explicit RunService(Workspace& workspace) : workspace_(workspace) {}
 
     RunSummary start(const RunRequest& request);
+    RunSummary start_suite(const SuiteRunRequest& request);
     CapabilityRunResult start_capability(const CapabilityRunRequest& request);
     Json status(const std::string& run_id) const;
     Json events(const std::string& run_id) const;

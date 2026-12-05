@@ -1,5 +1,11 @@
 # 扩展指南
 
+## 工作区插件
+
+将插件目录放到 `<workspace>/packs/<id>/`。`pack.json` 的 `id` 与目录名一致，`schemaVersion` 为 `1.0`。应用档案、定位器和 capability 放在插件的 `apps/` 和 `capabilities/` 中，沿用工作区的清单格式。加载器会校验版本、引用及应用、定位器、capability、命令和 suite 名称冲突。使用 `ac capability lint` 检查安装情况。
+
+PCB 验证包在 `recipes/` 中定义桌面操作、输入和结果映射，并在 `pack.json` 的 `suites` 中列出批次定义文件。Capability 清单的 `recipe` 路径相对插件根目录。定位器与配方文件可直接更新，下次启动时加载。已有操作包括等候窗口、点击菜单和控件、填写字段、读取结果及等待文件。参考[PCB 验证包](../packs/pcb-verification/pack.json)和 [DRC 配方](../packs/pcb-verification/recipes/drc.json)。
+
 ## 1. 新增一个 capability
 
 1. **命名**：动宾结构，`<app>.<domain>.<action>`，例如 `allegro.export.gerber`。

@@ -1,6 +1,6 @@
 # auto-cadence
 
-面向 Cadence 全家桶的**意图驱动自动化内核**。产品面是 CLI / 脚本 / 未来的 MCP server；GUI 只是 capability 背后的一种传输方式。C++20 重写，核心可移植、无第三方运行时依赖，Windows 驱动通过独立的 `ac-agent.exe` 访问 Win32 / UI Automation。
+`auto-cadence` 把 Cadence 的布线、版图检查、制造输出和电路仿真编排成可重复执行的命令与工作流。每次运行都会生成结果和执行证据，便于比较不同板次。C++20 核心支持在 Linux 上运行 mock，Windows 上可通过 `ac-agent.exe` 操作 Cadence GUI。
 
 > 本仓库只支持 v2 模型（workflow AST + capability + app/locator + driver）。旧的 `profile.json`、`kind: native/maa` 不再兼容。
 
@@ -48,7 +48,7 @@ ctest --preset linux-debug
 ## 快速开始（无需 Cadence）
 
 ```bash
-# 工作区根目录必须包含 workflows/ capabilities/ apps/ strategies/
+# 在仓库根目录运行
 ac doctor
 ac workflow list
 ac workflow cat pcb-review
@@ -85,6 +85,17 @@ ac exec --mock                        # 已 workflow select/open 时省略 id
 
 `--home <dir>` 可显式指定工作区根目录；否则依次使用 `AC_HOME`、当前目录或上级目录。
 
+## PCB 验证插件
+
+随仓库提供的插件覆盖 Allegro DRC、DFM、连通性、Capture Design Sync 网表对照、四项 Aurora 分析及 PSpice 仿真。同一项检查可单独执行，也可写进 `.cflow`。批次按照 `jobs.json` 的顺序运行多块板，逐项保留报告、求解日志或波形。
+
+```bash
+ac verify drc packs/pcb-verification/examples/board-a.acverify --mock
+ac run suite pcb-verification packs/pcb-verification/examples/jobs.json --mock
+```
+
+其他工作区可把完整的 `pcb-verification` 目录复制到 `packs/`，下次启动时自动发现。真实运行使用 Windows 和已配置的 Cadence 工程。查看[案例格式、运行条件与实机验收范围](packs/pcb-verification/README.md)。
+
 ## 目录
 
 ```text
@@ -102,6 +113,7 @@ auto-cadence
 ├─ workflows/<id>/           workflow.json（AST）+ workflow.cflow（DSL）
 ├─ capabilities/<id>/        capability.json
 ├─ apps/<app>/               app.json + locators/*.json
+├─ packs/<pack-id>/          插件清单、能力、桌面配方和批次定义
 ├─ strategies/               Router 参数集
 ├─ schemas/                  JSON Schema
 ├─ testdata/                 可安全提交的小样本
@@ -163,7 +175,7 @@ workflow step add|modify|move|delete|enable|disable
 workflow var set|delete|list
 exec [workflow]                     # run with the selected files
 <app> <command> ...                 # capability 自带命令，例如 router autoroute / allegro gerber
-run start|status|events|list|cancel|artifacts|artifact
+run start|suite|status|events|list|cancel|artifacts|artifact
 session list|show|close|clean
 capability list|view|health|commands|which|run|lint
 app list|view|probe|locators
@@ -214,6 +226,7 @@ runs/<run-id>/
   ui-trace.jsonl  每次 driver 尝试、耗时、置信度
   session.json    应用会话快照
   run.json        汇总、错误、产物
+  suite-result.json  验证批次的逐案与逐项汇总
   artifacts/      driver 产物（批处理工具输出可能位于工作目录）
 ```
 
@@ -225,3 +238,4 @@ runs/<run-id>/
 - [Capability 契约](docs/CAPABILITIES.md)
 - [扩展指南](docs/EXTENDING.md)
 - [实现状态](docs/STATUS.md)
+- [PCB 验证插件](packs/pcb-verification/README.md)

@@ -107,6 +107,7 @@ ac capability run cadence.router.autoroute --input lesson1.dsn --mock
 | `menu` | `path`，例如 `File/Export/Gerber` | 逐级点击菜单 |
 | `uia` | `name`、`id`、`type`、`path`、`index`、`mode` | UIA 点击/Invoke |
 | `type` | `text` | 向窗口发送 Unicode 文本 |
+| `verification` | `input`、`out`，由 manifest 引用配方 | 在独立工作副本运行多步 Windows GUI 验证并写出判定报告 |
 
 ### cli
 
@@ -168,6 +169,19 @@ Mock 是显式契约测试，不会作为生产环境的静默回退：只有 `-
 | `pcb.database.check` | allegro | cli / mock | `stdout` |
 | `cadence.router.autoroute` | router | app runtime / mock | `route`, `status`, `completion`, `unconnected`, `vias`, `selectedProduct` |
 | `desktop.capture` | allegro | desktop / mock | `image` |
+
+### PCB 验证插件
+
+插件提供 `cadence.verify.<check>`。输入为 `.acverify` 案例，输出包括 `verdict`、`report`、产物路径和可用的 `metrics`。板内检查 ID 如下。
+
+| 应用 | 检查 ID |
+|---|---|
+| Allegro X PCB Editor | `drc`、`dfm`、`connectivity` |
+| Capture Design Sync | `netlist` |
+| Allegro X / Sigrity Aurora | `impedance`、`crosstalk`、`return-path`、`ir-drop` |
+| Capture / PSpice | `pspice` |
+
+`.cflow` 中可检查 `result.verdict`，把 `fail` 或 `error` 纳入工作流自己的停止条件。批次入口会自动汇总判定。实验环境、项目配置及验证进展见[插件手册](../packs/pcb-verification/README.md)。
 
 ## 5. Router 的特殊性
 

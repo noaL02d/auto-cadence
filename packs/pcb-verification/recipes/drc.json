@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "1.0",
+  "stageBoard": true,
+  "launchArgs": [
+    "${board}"
+  ],
+  "rawFile": "board-status.txt",
+  "steps": [
+    {
+      "id": "confirm-board-format-upgrade",
+      "op": "click",
+      "locator": "allegro-x.board-upgrade",
+      "window": "^(?:Allegro Enterprise PCB Designer|Allegro X.*Enterprise)$",
+      "timeoutMs": 25000,
+      "optional": true,
+      "guard": "(?:created|saved).*version|使用版本.*创建|当前软件.*兼容",
+      "skipWhenWindow": "${boardName}"
+    },
+    {
+      "id": "board-loaded",
+      "op": "wait",
+      "window": "${boardName}",
+      "timeoutMs": 40000
+    },
+    {
+      "id": "open-board-status",
+      "op": "menu",
+      "path": "^(?:&?Display|显示)/^(?:&?Status|状态)(?:\\s|\\(|\\.|…|$)",
+      "window": "${boardName}"
+    },
+    {
+      "id": "update-dynamic-shapes",
+      "op": "click",
+      "locator": "allegro-x.shape-update",
+      "window": "^(?:Status|Design Status|状态|设计状态)$",
+      "timeoutMs": 45000
+    },
+    {
+      "id": "update-drc",
+      "op": "click",
+      "locator": "allegro-x.drc-update",
+      "window": "^(?:Status|Design Status|状态|设计状态)$",
+      "timeoutMs": 45000
+    },
+    {
+      "id": "drc-up-to-date",
+      "op": "wait",
+      "window": "^(?:Status|Design Status|状态|设计状态)$",
+      "locator": "allegro-x.drc-finished",
+      "timeoutMs": 90000
+    },
+    {
+      "id": "capture-board-status",
+      "op": "read",
+      "to": "board-status.txt",
+      "window": "^(?:Status|Design Status|状态|设计状态)$"
+    }
+  ],
+  "mapping": {
+    "kind": "text",
+    "complete": "(?:Up To Date|Up-to-Date|最新|已更新|最新状态)",
+    "fields": {
+      "drcErrors": "(?:^|\\n)(?:DRC Errors?|DRC 错误)[：:]*[ \\t]*\\r?\\n(?:Up To Date|Up-to-Date|最新|已更新|最新状态)[ \\t]*\\r?\\n([0-9]+)",
+      "shortingErrors": "(?:^|\\n)(?:Shorting Errors?|短路错误)[：:]*[ \\t]*\\r?\\n([0-9]+)",
+      "unroutedConnections": "(?:^|\\n)(?:Unrouted Connections?|未布线的连接)[：:]*[ \\t]*\\r?\\n([0-9]+)",
+      "unplacedComponents": "(?:^|\\n)(?:Unplaced (?:Components?|Symbols?)|未放置的 Symbol)[：:]*[ \\t]*\\r?\\n([0-9]+)",
+      "outOfDateShapes": "(?:^|\\n)(?:Out of Date Shapes?|过期形状)[：:]*[ \\t]*\\r?\\n([0-9]+)"
+    }
+  },
+  "mockMetrics": {
+    "drcErrors": 0,
+    "shortingErrors": 0,
+    "outOfDateShapes": 0
+  },
+  "defaultLimits": {
+    "drcErrors": {
+      "max": 0
+    },
+    "shortingErrors": {
+      "max": 0
+    },
+    "outOfDateShapes": {
+      "max": 0
+    }
+  }
+}

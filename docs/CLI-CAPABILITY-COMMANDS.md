@@ -1,6 +1,6 @@
 # Capability 命令设计（提案）
 
-> 状态：无状态 capability 命令已实现（`router autoroute`、Allegro 导出/报告/检查等）；有状态图形界面能力的直接调用仍待研究。
+> 无状态 capability 命令已实现，包括 `router autoroute`、Allegro 导出和 `verify <check>`。`verify` 在一次调用中建立并清理自己的桌面会话。用法见[PCB 验证批次](CLI.md#64-pcb-验证批次)。
 > 命令契约以 `docs/CLI.md` 为准；本文解释 capability 命令的设计理由、清单字段和实现落点。
 > 已确认：命令采用**顶层 app 分组**；直接命令行调用**只开放无状态能力**；需要活动 GUI 会话的能力（open/close/snapshot）暂不直接开放，后续单独研究。
 

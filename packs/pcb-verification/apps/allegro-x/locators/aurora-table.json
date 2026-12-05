@@ -1,0 +1,9 @@
+{
+  "id": "allegro-x.aurora-table",
+  "app": "allegro-x",
+  "strategy": "uia",
+  "match": {
+    "id": "(^|\\.)(Table|ViewTable|ResultsTable|ResultTable)$",
+    "enabled": true
+  }
+}
